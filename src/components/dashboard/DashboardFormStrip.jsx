@@ -1,3 +1,4 @@
+import { useTranslation } from "@/hooks/useTranslation";
 import { cn } from "@/lib/utils";
 
 const CLIP_8 =
@@ -17,6 +18,7 @@ function ratingStyle(value) {
 }
 
 export default function DashboardFormStrip({ label, mode = "outcome", items = [], emptyLabel }) {
+  const { t, language } = useTranslation();
   if (!items?.length) {
     return emptyLabel ? (
       <div>
@@ -41,16 +43,18 @@ export default function DashboardFormStrip({ label, mode = "outcome", items = []
                 key={`${item}-${i}`}
                 className={cn(CLIP_8, "flex h-9 w-9 items-center justify-center text-xs font-black", ratingStyle(item))}
               >
-                {Number(item).toFixed(1)}
+                {Number(item).toLocaleString(language, { minimumFractionDigits: 1, maximumFractionDigits: 1 })}
               </span>
             );
           }
 
           const outcome = String(item || "draw").toLowerCase();
-          const letter = outcome === "win" ? "W" : outcome === "loss" ? "L" : "D";
+          const labelKey = outcome === "win" ? "Win" : outcome === "loss" ? "Loss" : "Draw";
+          const letter = t(`commonPages.dashboard${labelKey}Short`);
           return (
             <span
               key={`${outcome}-${i}`}
+              title={t(`commonPages.dashboard${labelKey}`)}
               className={cn(CLIP_8, "flex h-9 w-9 items-center justify-center text-xs font-black", OUTCOME_STYLE[outcome] || OUTCOME_STYLE.draw)}
             >
               {letter}

@@ -20,7 +20,7 @@ body.stage-red-settings {
 .stage-red-settings .stage-settings [class*="border-cyan-"] {border-color:#a27b4380}
 .stage-red-settings .stage-settings [class*="shadow-"] {--tw-shadow-color:#e4bf7326}
 .stage-red-settings .stage-settings button[class*="border-cyan-"] {box-shadow:0 0 20px -8px #e4bf7380}
-.stage-red-settings .stage-settings button.bg-amber-500 {background:linear-gradient(120deg,#efd69b,#c69a50);color:#28131a}
+.stage-red-settings .stage-settings button.bg-amber-500 {background:#e4bf73;color:#28131a}
 .stage-red-settings .stage-settings [class*="text-white/"] {color:#cfaeb5}
 .stage-red-settings .stage-settings [class*="text-white/90"] {color:#f4e5e7}
 .stage-red-settings .stage-settings [class*="border-white/"] {border-color:#a27b4340}
@@ -32,7 +32,7 @@ body.stage-red-settings {
 .stage-red-settings :is([role=dialog],[role=alertdialog]) [class*="bg-cyan-"] {background-color:#e4bf7314}
 .stage-red-settings :is([role=dialog],[role=alertdialog]) [class*="border-cyan-"] {border-color:#a27b4380}
 .stage-red-settings :is([role=dialog],[role=alertdialog]) [class*="text-white/"] {color:#dfc3c9}
-.stage-red-settings :is(.stage-settings,[role=dialog]) button.bg-cyan-400 {background:linear-gradient(120deg,#efd69b,#c69a50);color:#28131a}
+.stage-red-settings :is(.stage-settings,[role=dialog]) button.bg-cyan-400 {background:#e4bf73;color:#28131a}
 .stage-red-settings .swal2-title,.stage-red-settings .swal2-html-container {color:#f4e5e7!important}
 .stage-red-settings .swal2-confirm {background:#e4bf73!important;color:#28131a!important}
 .stage-red-settings :focus-visible {outline:2px solid #e4bf73!important;outline-offset:3px;--tw-ring-color:#e4bf73}

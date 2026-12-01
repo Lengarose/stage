@@ -1,3 +1,4 @@
+import { localizedCountry } from "@/lib/localizedCountry";
 import { useState, useRef, useId, useEffect } from "react";
 import { stageClient } from "@/api/stageClient";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -17,7 +18,7 @@ const labelCls = "text-[10px] text-white/45 uppercase tracking-widest mb-1 block
 const selectCls = "bg-white/10 border-white/20 text-white text-sm rounded-xl h-10 focus:ring-0 focus:border-white/40";
 
 export default function ClubSetup({ onSkip, onComplete, onPhaseChange, player, user, required = false }) {
-  const { t } = useTranslation();
+  const { t, language } = useTranslation();
   const [step, setStep] = useState(required ? "club_profile" : "choice");
   const [name, setName] = useState("");
   const [tag, setTag] = useState("");
@@ -70,7 +71,7 @@ export default function ClubSetup({ onSkip, onComplete, onPhaseChange, player, u
       setPendingLogo(file_url);
     } catch (err) {
       console.error("Failed to upload club logo:", err);
-      setError(err?.data?.error || err?.message || t("commonPages.obErrLogoUpload"));
+      setError(t("commonPages.obErrLogoUpload"));
     } finally {
       setUploading(false);
       e.target.value = "";
@@ -108,7 +109,7 @@ export default function ClubSetup({ onSkip, onComplete, onPhaseChange, player, u
       onComplete(club, founderState);
     } catch (err) {
       console.error("Failed to create club:", err);
-      setError(err?.data?.error || err?.data?.message || err?.message || JSON.stringify(err) || "Unknown error — check console");
+      setError(t("commonPages.obErrClub"));
       setSaving(false);
     }
   }
@@ -175,7 +176,7 @@ export default function ClubSetup({ onSkip, onComplete, onPhaseChange, player, u
       )}
 
       <div>
-        <h2 className="text-xl font-black uppercase tracking-wide text-white mb-1">Create Club Profile</h2>
+        <h2 className="text-xl font-black uppercase tracking-wide text-white mb-1">{t("commonPages.obCreateYourClub")}</h2>
         <p className="text-white/40 text-xs">{t("commonPages.obBuildEmpire")}</p>
       </div>
 
@@ -250,7 +251,7 @@ export default function ClubSetup({ onSkip, onComplete, onPhaseChange, player, u
           <Select value={region} onValueChange={setRegion}>
             <SelectTrigger className={selectCls}><SelectValue /></SelectTrigger>
             <SelectContent>
-              {REGIONS.map(r => <SelectItem key={r} value={r}>{r}</SelectItem>)}
+              {REGIONS.map(r => <SelectItem key={r} value={r}>{t(`commonPages.obRegion${r}`, r)}</SelectItem>)}
             </SelectContent>
           </Select>
         </div>
@@ -271,7 +272,7 @@ export default function ClubSetup({ onSkip, onComplete, onPhaseChange, player, u
           </SelectTrigger>
           <SelectContent>
             {COUNTRIES.map(c => (
-              <SelectItem key={c.code} value={c.code}>{c.name}</SelectItem>
+              <SelectItem key={c.code} value={c.code}>{localizedCountry(c, language)}</SelectItem>
             ))}
           </SelectContent>
         </Select>

@@ -200,6 +200,7 @@ async function runStartupMigrations() {
   // Tournament credits are user-scoped (one pot for player + club tournaments).
   await addCol('users', 'credits', 'INT NULL DEFAULT 0');
   await addCol('users', 'credits_refreshed_at', 'DATETIME NULL');
+  await addCol('users', 'language', "ENUM('en','fr','es','pt','nl') NOT NULL DEFAULT 'en'");
   await addCol('users', 'timezone', "VARCHAR(80) NULL DEFAULT 'Europe/Brussels'");
   await addCol('users', 'location', 'TEXT NULL');
   await addCol('matches', 'timezone', 'VARCHAR(80) NULL');

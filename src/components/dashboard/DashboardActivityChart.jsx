@@ -1,3 +1,5 @@
+import { useTranslation } from "@/hooks/useTranslation";
+import { dashboardDate, dashboardNumber } from "@/lib/dashboardLocalization";
 import { CLIP_12 } from "@/components/landing/clips";
 import { cn } from "@/lib/utils";
 import {
@@ -13,6 +15,7 @@ import {
 } from "recharts";
 
 function ChartTooltip({ active, payload, label }) {
+  const { language } = useTranslation();
   if (!active || !payload?.length) return null;
   return (
     <div
@@ -21,7 +24,7 @@ function ChartTooltip({ active, payload, label }) {
       <p className="font-bold text-white mb-1">{label}</p>
       {payload.map((p) => (
         <p key={p.name} style={{ color: p.color }} className="font-medium">
-          {p.name}: {p.value}
+          {p.name}: {dashboardNumber(p.value, language, 1)}
         </p>
       ))}
     </div>
@@ -29,6 +32,8 @@ function ChartTooltip({ active, payload, label }) {
 }
 
 export default function DashboardActivityChart({ timeline, weekly, ratingLabel, matchesLabel, emptyLabel }) {
+  const { t, language } = useTranslation();
+  const localizedWeekly = (weekly || []).map(bucket => ({ ...bucket, label: bucket.start ? dashboardDate(bucket.start, language, bucket.label, { day: '2-digit', month: 'short' }) : bucket.label }));
   const hasTimeline = timeline?.length > 0;
   const hasWeekly = weekly?.some((w) => w.matches > 0);
 
@@ -56,7 +61,7 @@ export default function DashboardActivityChart({ timeline, weekly, ratingLabel, 
               <Line
                 type="monotone"
                 dataKey="rating"
-                name="Rating"
+                name={t("commonPages.dashboardRating")}
                 stroke="#22d3ee"
                 strokeWidth={2}
                 dot={{ r: 3, fill: "#22d3ee" }}
@@ -72,7 +77,7 @@ export default function DashboardActivityChart({ timeline, weekly, ratingLabel, 
             {matchesLabel}
           </p>
           <ResponsiveContainer width="100%" height={220}>
-            <BarChart data={weekly} margin={{ top: 4, right: 8, left: -16, bottom: 0 }}>
+            <BarChart data={localizedWeekly} margin={{ top: 4, right: 8, left: -16, bottom: 0 }}>
               <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.08)" />
               <XAxis dataKey="label" tick={{ fill: "rgba(255,255,255,0.4)", fontSize: 10 }} />
               <YAxis allowDecimals={false} tick={{ fill: "rgba(255,255,255,0.4)", fontSize: 10 }} width={28} />

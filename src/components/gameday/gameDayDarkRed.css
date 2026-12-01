@@ -29,10 +29,10 @@ body.stage-red-gameday {
 .stage-red-gameday :is(.gameday-page,[role="dialog"],.gameday-result-modal) :is([class~="text-white/40"],[class~="text-white/45"],[class~="text-white/50"],[class~="text-white/55"],[class~="text-slate-400"],[class~="text-slate-500"]) {color:#cfaeb5}
 .stage-red-gameday :is(.gameday-page,[role="dialog"],.gameday-result-modal) :is([class*="border-cyan-"],[class*="border-blue-"],[class*="border-white/"]) {border-color:#a27b4355}
 .stage-red-gameday :is(.gd-kickoff,.gd-intro-tools .gd-arrange,.gd-chat-compose button,.swal2-confirm),
-.stage-red-gameday [role="dialog"] button:is([class~="bg-primary"],[class~="bg-white"],[class~="bg-[#d8dee8]"]) {background:linear-gradient(120deg,#efd69b,#c69a50)!important;color:#28131a!important}
+.stage-red-gameday [role="dialog"] button:is([class~="bg-primary"],[class~="bg-white"],[class~="bg-[#d8dee8]"]) {background:#e4bf73!important;color:#28131a!important}
 .stage-red-gameday .gd-action-modal :is(.bg-secondary,[class*="bg-secondary/"]) {background:#401724}
 .stage-red-gameday :is(.gd-action-modal .text-foreground,.gd-chat-header strong,.gd-chat-message p) {color:#f4e5e7}
-.stage-red-gameday .gameday-page [class~="bg-[#00e5ff]"] {background:#e4bf73;color:#28131a}
+.stage-red-gameday .gameday-page :is(button,a)[class~="bg-[#00e5ff]"] {background:#e4bf73;color:#28131a}
 .stage-red-gameday .gameday-page [aria-label="Your next step"] {background:#280e18d9}
 .stage-red-gameday .gd-action-modal .text-muted-foreground {color:#cfaeb5}
 .stage-red-gameday .gd-chat-message>div:last-child {background:#35121d;border-color:#a27b4355}
@@ -57,5 +57,5 @@ body.stage-red-gameday {
 .stage-red-gameday ::-webkit-scrollbar-track {background:#220c14}
 .stage-red-gameday ::-webkit-scrollbar-thumb {background:linear-gradient(#e4bf73,#9a7238);border:2px solid #220c14;border-radius:2px}
 
-.stage-red-gameday .gameday-result-modal button.bg-success {background:linear-gradient(120deg,#efd69b,#c69a50);color:#28131a}
+.stage-red-gameday .gameday-result-modal button.bg-success {background:#e4bf73;color:#28131a}
 .stage-red-gameday :is(.gameday-page,[role="dialog"],.gameday-result-modal) .text-destructive {color:#ffadb5}

@@ -30,10 +30,9 @@
 
 .home-red-theme .home-stage-word {display:inline-block;margin-top:.08em;color:#00d4ff!important;text-shadow:0 0 48px rgba(0,212,255,.45)}
 .theme-red .home-red-theme .home-stage-word {
-  color:#c93449!important;
-  -webkit-text-stroke:3px #e4bf73;
-  paint-order:stroke fill;
-  text-shadow:0 2px 0 #6f251e,0 0 28px #e4bf7333;
+  color:#f4d164!important;
+  -webkit-text-stroke:0;
+  text-shadow:0 0 48px rgba(244,209,100,.45);
 }
 
 /* Layered oxblood surfaces and static metallic edges: no distracting shimmer. */

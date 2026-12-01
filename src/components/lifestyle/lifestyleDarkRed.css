@@ -18,7 +18,7 @@ body.stage-red-lifestyle {
 .stage-red-lifestyle .ls-hero {background:#280e18}
 .stage-red-lifestyle .ls-hero-shade {background:linear-gradient(90deg,#19090ef0,#19090ea6 38%,#19090e1f 75%),linear-gradient(0deg,#19090e,transparent 40%)}
 .stage-red-lifestyle :is(.ls-hero-copy>p:not(.ls-eyebrow),.ls-hero-note) {color:#dfc3c9}
-.stage-red-lifestyle .ls-primary {background:linear-gradient(120deg,#efd69b,#c69a50);color:#28131a}
+.stage-red-lifestyle .ls-primary {background:#e4bf73;color:#28131a}
 .stage-red-lifestyle .ls-primary:hover {background:#f1d69b}
 .stage-red-lifestyle .ls-slide-controls button {background:#280e18aa;border-color:#a27b4366;color:#f4e5e7}
 .stage-red-lifestyle .ls-slide-controls button:hover {background:#6b452955}
@@ -36,7 +36,7 @@ body.stage-red-lifestyle {
 .stage-red-lifestyle :is(.lifestyle-store,[role=dialog]) [class*="text-blue-"] {color:#e4bf73}
 .stage-red-lifestyle :is(.lifestyle-store,[role=dialog]) [class*="border-blue-"] {border-color:#a27b4366}
 .stage-red-lifestyle :is(.lifestyle-store,[role=dialog]) :is([class~="bg-blue-500/10"],[class~="bg-blue-500/15"]) {background:#b38a4b18}
-.stage-red-lifestyle :is(.lifestyle-store,[role=dialog]) button:is(.bg-primary,.bg-blue-500,.bg-emerald-500,.bg-amber-500,.bg-rose-500),.stage-red-lifestyle .swal2-confirm {background:linear-gradient(120deg,#efd69b,#c69a50)!important;color:#28131a!important}
+.stage-red-lifestyle :is(.lifestyle-store,[role=dialog]) button:is(.bg-primary,.bg-blue-500,.bg-emerald-500,.bg-amber-500,.bg-rose-500),.stage-red-lifestyle .swal2-confirm {background:#e4bf73!important;color:#28131a!important}
 .stage-red-lifestyle input[type=checkbox] {accent-color:#e4bf73}
 .stage-red-lifestyle :focus-visible {outline:2px solid #e4bf73!important;outline-offset:3px;--tw-ring-color:#e4bf73}
 .stage-red-lifestyle,.stage-red-lifestyle * {scrollbar-color:#b38a4b #220c14}

@@ -1,3 +1,4 @@
+import { localizedCountry } from "@/lib/localizedCountry";
 import { useState, useRef, useId } from "react";
 import { stageClient } from "@/api/stageClient";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -130,7 +131,7 @@ export default function PresidentSetup({
   mode = "create",
   saving = false,
 }) {
-  const { t } = useTranslation();
+  const { t, language } = useTranslation();
   const [profile, setProfile] = useState(() => initialProfile || buildInitialPresidentProfile(player));
   const [pendingAvatar, setPendingAvatar] = useState(null);
   const [uploading, setUploading] = useState(false);
@@ -167,7 +168,7 @@ export default function PresidentSetup({
       setPendingAvatar(file_url);
     } catch (err) {
       console.error("Failed to upload manager avatar:", err);
-      setError(err?.data?.error || err?.message || t("commonPages.obErrUpload"));
+      setError(t("commonPages.obErrUpload"));
     } finally {
       setUploading(false);
       e.target.value = "";
@@ -264,7 +265,7 @@ export default function PresidentSetup({
               </SelectTrigger>
               <SelectContent>
                 {COUNTRIES.map((c) => (
-                  <SelectItem key={c.code} value={c.name}>{c.name}</SelectItem>
+                  <SelectItem key={c.code} value={c.name}>{localizedCountry(c, language)}</SelectItem>
                 ))}
               </SelectContent>
             </Select>

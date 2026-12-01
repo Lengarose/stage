@@ -1,9 +1,11 @@
+import { useTranslation } from "@/hooks/useTranslation";
 import { useState } from 'react';
 import { GripVertical, X, ChevronDown } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { CLIP_16 } from '@/components/landing/clips';
 
 export default function DashboardWidget({ id, title, children, onRemove, isDragging, dragHandleProps }) {
+  const { t } = useTranslation();
   const [collapsed, setCollapsed] = useState(false);
 
   return (
@@ -26,7 +28,7 @@ export default function DashboardWidget({ id, title, children, onRemove, isDragg
             type="button"
             onClick={() => setCollapsed(c => !c)}
             className="text-white/40 hover:text-cyan-300 transition-colors p-0.5"
-            title={collapsed ? 'Expand' : 'Collapse'}
+            title={t(collapsed ? 'commonPages.dashboardExpand' : 'commonPages.dashboardCollapse')}
           >
             <ChevronDown className={cn('w-4 h-4 transition-transform duration-200', collapsed && '-rotate-90')} />
           </button>
@@ -35,7 +37,7 @@ export default function DashboardWidget({ id, title, children, onRemove, isDragg
               type="button"
               onClick={() => onRemove(id)}
               className="text-white/40 hover:text-rose-400 transition-colors p-0.5"
-              title="Remove widget"
+              title={t("commonPages.dashboardRemoveWidget")}
             >
               <X className="w-4 h-4" />
             </button>

@@ -1,3 +1,5 @@
+import { getDutchTutorialSteps } from "./tutorialStepsNl.js";
+
 /** @typedef {'player' | 'president' | 'both'} TutorialIntent */
 /** Internal president intent remains compatible with saved accounts. */
 export function normalizeTutorialIntent(intent) {
@@ -6,8 +8,9 @@ export function normalizeTutorialIntent(intent) {
 }
 
 /** Compact onboarding map; detailed rules belong to the relevant competition. */
-export function getTutorialSteps(intent) {
+export function getTutorialSteps(intent, language = "en") {
   const manages = normalizeTutorialIntent(intent) !== "player";
+  if (language === "nl") return getDutchTutorialSteps(manages);
   return [
     {
       title: manages ? "Your Club And Your Roles" : "Your Player Journey",

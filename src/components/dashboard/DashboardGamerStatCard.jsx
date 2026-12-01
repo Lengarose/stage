@@ -1,3 +1,4 @@
+import { useTranslation } from "@/hooks/useTranslation";
 import { cn } from "@/lib/utils";
 import { GamerStatTile } from "@/components/profile/gamer/GamerProfileUI";
 
@@ -13,6 +14,7 @@ export default function DashboardGamerStatCard({ label, value, sub, accent = "cy
 }
 
 export function DashboardRankRing({ rank, winRate, size = 88 }) {
+  const { t, language } = useTranslation();
   const pct = Math.min(100, Math.max(0, Number(winRate) || 0));
   const r = (size - 8) / 2;
   const circ = 2 * Math.PI * r;
@@ -43,7 +45,7 @@ export function DashboardRankRing({ rank, winRate, size = 88 }) {
       </svg>
       <div className="absolute inset-0 flex flex-col items-center justify-center">
         <span className="font-heading text-xl font-black text-white leading-none">{rank ? `#${rank}` : "—"}</span>
-        <span className="text-[8px] font-bold uppercase tracking-wider text-white/40 mt-0.5">{pct}% WR</span>
+        <span className="text-[8px] font-bold uppercase tracking-wider text-white/40 mt-0.5">{pct.toLocaleString(language)}% {t("commonPages.dashboardWinRateShort")}</span>
       </div>
     </div>
   );

@@ -10,6 +10,7 @@ import {
 } from "lucide-react";
 import "./navigation/arenaNavigation.css";
 import "./navigation/darkRedNavigation.css";
+import "./navigation/darkPurpleNavigation.css";
 import "./profile/profileDarkRed.css";
 import LogoImg from '@/assets/Stadium Logo.png';
 import { useState, useEffect, useCallback } from "react";
@@ -106,6 +107,7 @@ const SUBSCRIPTION_LABELS = {
 const THEMES = [
   { id: "theme-dark",   label: "Dark Blue",      icon: Moon },
   { id: "theme-red",    label: "Dark Red",       icon: Palette },
+  { id: "theme-purple", label: "Dark Purple",    icon: Palette },
   { id: "theme-video",  label: "Live Dark", icon: Video },
   { id: "theme-custom", label: "Custom",    icon: Palette },
 ];
@@ -2042,6 +2044,15 @@ export default function Layout() {
     document.documentElement.classList.toggle('stage-red-home', redHome);
     return () => { document.body.classList.remove('stage-navigation-red'); document.documentElement.classList.remove('stage-red-home'); };
   }, [redHome, theme]);
+  const purpleHome = theme === 'theme-purple' && ['/', '/home'].includes(location.pathname.replace(/\/$/, '') || '/');
+  useEffect(() => {
+    document.body.classList.toggle('stage-navigation-purple', theme === 'theme-purple');
+    document.documentElement.classList.toggle('stage-purple-home', purpleHome);
+    return () => {
+      document.body.classList.remove('stage-navigation-purple');
+      document.documentElement.classList.remove('stage-purple-home');
+    };
+  }, [purpleHome, theme]);
   const [showProfileModal, setShowProfileModal] = useState(false);
   const [showClubModal,    setShowClubModal]    = useState(false);
   const [notifCount,       setNotifCount]       = useState(0);
@@ -2059,7 +2070,7 @@ export default function Layout() {
     const root = document.documentElement;
     THEMES.forEach(t => root.classList.remove(t.id));
     root.classList.add(theme);
-    const dark = ["theme-dark", "theme-red", "theme-video"].includes(theme);
+    const dark = ["theme-dark", "theme-red", "theme-purple", "theme-video"].includes(theme);
     dark ? root.classList.add("dark") : root.classList.remove("dark");
     localStorage.setItem("stage-theme", theme);
   }, [theme]);

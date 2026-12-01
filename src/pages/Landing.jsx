@@ -57,13 +57,13 @@ const PICTURES = [
   },
 ];
 
-function readStats(cms, t) {
+function readStats(cms, t, language) {
   try {
     const parsed = typeof cms?.stats_json === 'string' ? JSON.parse(cms.stats_json) : cms?.stats_json;
     if (Array.isArray(parsed) && parsed.length) {
-      return parsed.map((item) => ({
+      return parsed.map((item, index) => ({
         value: String(item?.value ?? ''),
-        label: String(item?.label ?? ''),
+        label: language === 'en' ? String(item?.label ?? '') : t(['commonPages.landV2StatPlayers', 'commonPages.landV2StatClubs', 'commonPages.landV2StatComps', 'commonPages.landV2StatMatches'][index] || 'commonPages.landV2StatMatches'),
       }));
     }
   } catch {
@@ -104,7 +104,8 @@ export default function Landing({ onSignIn }) {
   }, [reduce]);
 
   const content = landingContent(cms?.content_json);
-  const t = landingTranslate(content, translation.t);
+  const t = landingTranslate(content, translation.t, translation.language);
+  const copyCms = translation.language === "en" ? cms : null;
   const heroImage = cms?.hero_image_url || '';
   const heroZoom = cms?.hero_image_zoom ? Number(cms.hero_image_zoom) : null;
   const sections = PICTURES.map((section, index) => {
@@ -112,11 +113,11 @@ export default function Landing({ onSignIn }) {
     const cmsImage = cms?.[`section${n}_image_url`];
     return {
       ...section,
-      kicker: cms?.[`section${n}_tag`] || t(section.kickerKey),
-      title: cms?.[`section${n}_title`] || t(section.titleKey),
-      text: cms?.[`section${n}_text`] || t(section.bodyKey),
+      kicker: copyCms?.[`section${n}_tag`] || t(section.kickerKey),
+      title: copyCms?.[`section${n}_title`] || t(section.titleKey),
+      text: copyCms?.[`section${n}_text`] || t(section.bodyKey),
       image: cmsImage || section.image,
-      alt: cmsImage ? (cms?.[`section${n}_title`] || t(section.titleKey)) : t(section.altKey),
+      alt: cmsImage ? (copyCms?.[`section${n}_title`] || t(section.titleKey)) : t(section.altKey),
       objectPosition: cms?.[`section${n}_image_position`] || undefined,
       imageZoom: cms?.[`section${n}_image_zoom`] ? Number(cms[`section${n}_image_zoom`]) : null,
     };
@@ -127,8 +128,8 @@ export default function Landing({ onSignIn }) {
       <Nav onSignIn={onSignIn} logoImage={content.logo_image.url} />
       <HeroCarousel
         onSignIn={onSignIn}
-        eyebrow={cms?.hero_title || t('commonPages.landV2Eyebrow')}
-        description={cms?.hero_description || t('commonPages.landV2HeroDesc')}
+        eyebrow={copyCms?.hero_title || t('commonPages.landV2Eyebrow')}
+        description={copyCms?.hero_description || t('commonPages.landV2HeroDesc')}
         customSlides={content.slides}
         interval={content.interval}
         leadImage={heroImage ? {
@@ -137,7 +138,7 @@ export default function Landing({ onSignIn }) {
           zoom: heroZoom,
         } : null}
       />
-      <StatsStrip stats={readStats(cms, t)} />
+      <StatsStrip stats={readStats(cms, t, translation.language)} />
       <FadeIn><TierCards /></FadeIn>
       <FadeIn><RegionalLeagues onSignIn={onSignIn} /></FadeIn>
       {sections.map((section) => (
@@ -148,7 +149,7 @@ export default function Landing({ onSignIn }) {
       <FadeIn><FeatureGrid image={content.platform_image} /></FadeIn>
       <FadeIn><Steps /></FadeIn>
       <FadeIn><CtaBand onSignIn={onSignIn} /></FadeIn>
-      <Footer tagline={cms?.footer_tagline || ''} logoImage={content.logo_image.url} />
+      <Footer tagline={copyCms?.footer_tagline || ''} logoImage={content.logo_image.url} />
     </div></TranslationContext.Provider>
   );
 }

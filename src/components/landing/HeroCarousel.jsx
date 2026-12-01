@@ -108,7 +108,7 @@ export default function HeroCarousel({ onSignIn, eyebrow, description, leadImage
           {t('commonPages.landHeroYour')}
           <br />
           <span className={`${fontDisplay} ${fontItalic} text-[#00d4ff] [text-shadow:0_0_48px_rgba(0,212,255,.45)]`}>
-            {t('commonPages.landHeroStage')}
+            <span translate="no">{t('commonPages.landHeroStage')}</span>
           </span>
           <br />
           {t('commonPages.landHeroAwaits')}

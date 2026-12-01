@@ -50,7 +50,7 @@ body.stage-red-discord {background:#19090e;color:#f4e5e7;--background:340 47% 7%
 .stage-red-discord .discord-community {--discord-ink:#19090e;--discord-panel:#35121d;--discord-line:#a27b4366;--discord-copy:#dfc3c9;--discord-accent:#e4bf73!important}
 .stage-red-discord .discord-community .stage-times-hero-shade {background:linear-gradient(90deg,#19090ef5,#280e18a6 43%,#19090e18 90%),linear-gradient(0deg,#19090e,transparent 65%)}
 .stage-red-discord .discord-community .stage-times-slide-controls {background:#280e1899}
-.stage-red-discord .discord-community .stage-times-hero-copy>a,.stage-red-discord .discord-community .discord-join-panel button[class~='bg-[#5865F2]'] {background:linear-gradient(120deg,#efd69b,#c69a50);color:#28131a}
+.stage-red-discord .discord-community .stage-times-hero-copy>a,.stage-red-discord .discord-community .discord-join-panel button[class~='bg-[#5865F2]'] {background:#e4bf73;color:#28131a}
 .stage-red-discord,.stage-red-discord * {scrollbar-color:#b38a4b #220c14}
 @media(max-width:760px){.discord-spaces {grid-template-columns:1fr;gap:0;padding-top:25px;padding-bottom:15px}.discord-spaces article {padding:25px 0}.discord-spaces svg {margin-bottom:15px}.discord-section-heading {align-items:start;flex-direction:column;gap:14px}.discord-community .stage-times-hero {min-height:580px;height:80svh}.discord-community .stage-times-hero-edition {left:22px;right:22px;text-align:left;top:25px}.discord-community .stage-times-hero-copy {padding-top:100px;padding-bottom:120px}.discord-community .stage-times-slide-controls {right:22px;bottom:25px}}
 @media(prefers-reduced-motion:reduce){.discord-community .stage-times-hero-image {transition:none}}

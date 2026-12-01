@@ -3,6 +3,7 @@ import { stageClient } from "@/api/stageClient";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Trash2, Upload, Image } from "lucide-react";
+import { useTranslation } from "@/hooks/useTranslation";
 import { cn } from "@/lib/utils";
 import { prepareImageForUpload } from "@/lib/imageUpload";
 
@@ -21,6 +22,7 @@ export default function ImageUploadField({
   placeholder = "https://…",
   variant = "default",
 }) {
+  const { t } = useTranslation();
   const isGlass = variant === "glass";
   const fileRef = useRef(null);
   const inputId = useId();
@@ -32,7 +34,7 @@ export default function ImageUploadField({
 
   const uploadFile = useCallback(async (file) => {
     if (!file || !file.type.startsWith("image/")) {
-      setUploadError("Please choose an image file.");
+      setUploadError(t("commonPages.uploadInvalid"));
       return;
     }
     setUploading(true);
@@ -45,18 +47,18 @@ export default function ImageUploadField({
         fallbackName: "stage-image.jpg",
       });
       if (prepared.size > 10 * 1024 * 1024) {
-        throw new Error("This image is still too large after compression. Try a smaller image.");
+        throw new Error(t("commonPages.uploadLarge"));
       }
       const result = await stageClient.integrations.Core.UploadFile({ file: prepared });
       if (!result?.file_url) throw new Error("Upload failed — no URL returned.");
       onChange(result.file_url);
     } catch (err) {
-      const msg = err?.message || err?.data?.error || "Upload failed. Paste a URL instead.";
+      const msg = t("commonPages.uploadFailed");
       setUploadError(msg);
     } finally {
       setUploading(false);
     }
-  }, [onChange, preview]);
+  }, [onChange, preview, t]);
 
   function handleFileInput(e) {
     const file = e.target.files?.[0];
@@ -116,7 +118,7 @@ export default function ImageUploadField({
             <img src={value} alt="" className="absolute inset-0 w-full h-full object-cover pointer-events-none" />
             <div className="absolute inset-0 bg-black/40 opacity-100 md:opacity-0 md:group-hover:opacity-100 transition-opacity flex items-center justify-center">
               <p className="text-[10px] uppercase tracking-widest text-white font-semibold">
-                {uploading ? "Uploading…" : "Click or drop to replace"}
+                {uploading ? t("commonPages.uploadBusy") : t("commonPages.uploadReplace")}
               </p>
             </div>
           </>
@@ -127,7 +129,7 @@ export default function ImageUploadField({
           )}>
             <Image className="w-7 h-7" />
             <p className="text-[10px] uppercase tracking-widest font-semibold text-center">
-              {uploading ? "Uploading…" : dragOver ? "Drop image here" : "Drop image or click to browse"}
+              {uploading ? t("commonPages.uploadBusy") : dragOver ? t("commonPages.uploadDrop") : t("commonPages.uploadBrowse")}
             </p>
           </div>
         )}
@@ -168,7 +170,7 @@ export default function ImageUploadField({
           )}
         >
           <Upload className="w-3 h-3" />
-          {uploading ? "…" : "Upload"}
+          {uploading ? "…" : t("commonPages.uploadButton")}
         </label>
         {value && (
           <Button

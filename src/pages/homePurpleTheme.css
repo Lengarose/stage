@@ -1,0 +1,55 @@
+/* Dark Purple is deliberately limited to Home; navigation has its own palette. */
+.theme-purple.stage-purple-home {
+  --background:271 46% 8%;
+  --foreground:278 70% 97%;
+  --card:273 45% 18%;
+  --card-foreground:278 70% 97%;
+  --popover:273 45% 18%;
+  --popover-foreground:278 70% 97%;
+  --muted:273 35% 20%;
+  --muted-foreground:272 30% 74%;
+  --border:46 85% 65% / .4;
+  --input:273 35% 24%;
+  --ring:46 95% 70%;
+  --primary:46 95% 70%;
+  --primary-foreground:270 45% 12%;
+  background:#130b1e;
+  color:#faf1ff;
+  scrollbar-color:#d5ad39 #211032;
+}
+.theme-purple.stage-purple-home body {background:#130b1e}
+.theme-purple .home-red-theme {
+  --home-red-base:#130b1e;
+  --home-red-section:#21112f;
+  --home-red-card:#301943;
+  --home-red-card-hover:#43225a;
+  --home-red-copy:#eee4f6;
+  --home-red-muted:#bea8d0;
+  --home-red-highlight:#f4d164;
+  --home-red-button:#f4d164;
+  --home-red-button-hover:#ffebaa;
+  --home-hero-fade-strong:rgba(19,11,30,.96);
+  --home-hero-fade-mid:rgba(19,11,30,.68);
+  --home-hero-fade-end:rgba(19,11,30,0);
+  background:#130b1e;
+  color:#faf1ff;
+}
+.theme-purple .home-red-theme .home-red-primary {color:#261433!important;text-shadow:none}
+.theme-purple .home-red-theme :focus-visible {outline:2px solid #f4d164;outline-offset:4px}
+.theme-purple .home-red-theme ::selection {background:#f4d164;color:#261433}
+.theme-purple .home-red-theme .home-stage-word {
+  color:#f4d164!important;
+  -webkit-text-stroke:0;
+  text-shadow:0 0 48px rgba(244,209,100,.45);
+}
+.theme-purple .home-red-theme .home-metal-card {
+  background:linear-gradient(135deg,#70501d,#fff0b2 18%,#c89b30 36%,#71501d 57%,#f9d76f 78%,#9d7626 100%)!important;
+  filter:drop-shadow(0 3px 8px #0005);
+}
+.theme-purple .home-red-theme .home-metal-card > div {background:linear-gradient(145deg,#3c2052,#261235 65%,#301943)}
+.theme-purple .home-red-theme .home-jump-grid {border-color:#e8bf4866;background:#e8bf4866;box-shadow:0 1px 0 #fff0b233}
+.theme-purple .home-red-theme .home-jump-card {background:linear-gradient(135deg,#351c4b,#21112f)}
+.theme-purple .home-red-theme .home-jump-card:hover {background:linear-gradient(135deg,#4b2865,#301943)}
+.theme-purple .home-red-theme section {border-color:#e8bf4840}
+.theme-purple.stage-purple-home ::-webkit-scrollbar-track {background:#211032}
+.theme-purple.stage-purple-home ::-webkit-scrollbar-thumb {background:#d5ad39;border-color:#211032}

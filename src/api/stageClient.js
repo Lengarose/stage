@@ -667,6 +667,10 @@ const auth = {
     return apiFetch(`/players/${playerId}`, { method: 'PATCH', body: JSON.stringify(data) });
   },
 
+  async updateLanguage(language) {
+    return apiFetch('/auth/language', { method: 'PATCH', body: JSON.stringify({ language }) });
+  },
+
   async updateTimezone(timezone, location = null) {
     if (!localStorage.getItem(ACCESS_KEY)) throw { status: 401, message: 'Not authenticated' };
     const body = { timezone };

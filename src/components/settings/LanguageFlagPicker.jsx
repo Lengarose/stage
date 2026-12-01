@@ -6,7 +6,7 @@ export default function LanguageFlagPicker({ value, onChange }) {
   const { t } = useTranslation();
 
   return (
-    <div className="grid grid-cols-4 sm:grid-cols-5 md:grid-cols-7 gap-2">
+    <div className="grid grid-cols-3 sm:grid-cols-5 gap-2">
       {DISPLAY_LANGUAGES.map((lang) => {
         const selected = value === lang.value;
         const disabled = !lang.enabled;

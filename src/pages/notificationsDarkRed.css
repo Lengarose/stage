@@ -25,7 +25,7 @@ body.stage-red-notifications {
 .stage-red-notifications :is(.notifications-confirm,[role=alertdialog]) {background:linear-gradient(145deg,#35121d,#240c15 65%)!important;color:#f4e5e7!important;border-color:#a27b43!important}
 .stage-red-notifications .notifications-confirm [class*="text-white/"] {color:#dfc3c9}
 .stage-red-notifications .notifications-confirm button {border-color:#a27b4366}
-.stage-red-notifications .notifications-confirm button.bg-blue-500 {background:linear-gradient(120deg,#efd69b,#c69a50);color:#28131a}
+.stage-red-notifications .notifications-confirm button.bg-blue-500 {background:#e4bf73;color:#28131a}
 .stage-red-notifications :focus-visible {outline:2px solid #e4bf73!important;outline-offset:3px;--tw-ring-color:#e4bf73}
 .stage-red-notifications,.stage-red-notifications * {scrollbar-color:#b38a4b #220c14}
 .stage-red-notifications ::-webkit-scrollbar {width:10px}

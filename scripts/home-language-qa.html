@@ -1,0 +1,20 @@
+<!doctype html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>STAGE Home language preview</title></head><body><div id="root"></div><script type="module">
+import React from 'react';
+import {createRoot} from 'react-dom/client';
+import {BrowserRouter} from 'react-router-dom';
+import '/src/registerFonts.js'; import '/src/index.css';
+import {stageClient} from '/src/api/stageClient.js';
+import {TranslationProvider} from '/src/lib/TranslationContext.jsx';
+import LanguageSelect from '/src/components/landing/LanguageSelect.jsx';
+import Home from '/src/pages/Home.jsx';
+// Isolated Home preview; no actual account, database writes or CMS updates.
+localStorage.setItem('language','en');
+stageClient.auth.hasToken=()=>false; stageClient.auth.me=async()=>null;
+for(const entity of Object.values(stageClient.entities)){entity.filter=async()=>[];entity.list=async()=>[];}
+stageClient.entities.HomePageContent.filter=async()=>[{hero_title:'Saved English welcome',hero_subtitle:'Podium',hero_description:'Saved English description',hero_image_url:'/src/assets/landing/player.webp',section1_title:'Saved English question',section1_text:'Saved English answer'}];
+stageClient.entities.FaqItem.filter=async()=>[{question:'Saved English FAQ',answer:'Saved English answer'}];
+stageClient.entities.Tournament.filter=async()=>[{id:'preview-tournament',name:'STAGE Cup',type:'group_stage',status:'completed',max_teams:16,registered_clubs:['preview-club']}];
+stageClient.entities.NewsItem.list=async()=>[{id:'preview-news',title:'Een nieuwe wedstrijdavond wacht',body:'Bereid je team voor op de volgende aftrap.',category:'match_preview',published_at:new Date(Date.now()-7200000).toISOString()}];
+stageClient.entities.Match.filter=async()=>[{id:'preview-match',home_club_name:'The Hooded FC',away_club_name:'Northside United',scheduled_date:'2026-11-27T20:00:00',status:'scheduled'}];
+createRoot(document.getElementById('root')).render(React.createElement(BrowserRouter,null,React.createElement(TranslationProvider,null,React.createElement('div',{style:{position:'sticky',top:0,zIndex:100,background:'#080d22',padding:12,display:'flex',justifyContent:'flex-end'}},React.createElement(LanguageSelect)),React.createElement(Home))));
+</script></body></html>

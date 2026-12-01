@@ -1,3 +1,4 @@
+import { isSupportedLanguage, DEFAULT_LANGUAGE, SUPPORTED_LANGUAGES } from "../lib/languages.js";
 import {
   EXTENDED_LANGUAGE_NAMES,
   EXTENDED_EXTRA_NAV,
@@ -12,6 +13,8 @@ import { getAdminTranslations } from "./adminTranslations.js";
 import { mergeAdminExtras } from "./adminTranslationExtras.js";
 import { applyAdminLabelPatches } from "./adminLabelPatches.js";
 import { applySectionPacks, applySettingsPacks } from "./localePacks.js";
+import { dashboardTranslations } from "./dashboardTranslations.js";
+import { onboardingTranslations } from "./onboardingTranslations.js";
 import { PAGE_GUIDE_STEPS_EN } from "../lib/pageWalkthroughCopy.js";
 
 function resolveGuideSteps(language, key) {
@@ -1434,6 +1437,7 @@ for (const [lang, block] of Object.entries(localized)) {
 const fallbackGuideKeys = Object.keys(pageGuides.en);
 
 export function getCoreTranslations(language) {
+  language = isSupportedLanguage(language) ? language : DEFAULT_LANGUAGE;
   const core = localized[language] || localized.en;
   const names = languageNames[language] || languageNames.en;
   const guides = Object.fromEntries(
@@ -1452,7 +1456,10 @@ export function getCoreTranslations(language) {
 
   return {
     ...core,
-    languageNames: names,
+    auth: { ...core.auth, ...onboardingTranslations.en.auth, ...onboardingTranslations[language]?.auth },
+    tutorial: { ...onboardingTranslations.en.tutorial, ...onboardingTranslations[language]?.tutorial },
+    commonPages: { ...core.commonPages, ...onboardingTranslations.en.commonPages, ...onboardingTranslations[language]?.commonPages, ...dashboardTranslations.en, ...dashboardTranslations[language], landHeroStage: "STAGE", landV2FooterBrand: "STAGE League" },
+    languageNames: Object.fromEntries(SUPPORTED_LANGUAGES.map(({value}) => [value, names[value] || languageNames.en[value]])),
     walkthrough: guides,
     admin: applyAdminLabelPatches(mergeAdminExtras(getAdminTranslations(language), language), language),
   };

@@ -3,31 +3,13 @@
  */
 import nlSettings from "./packs/nl.settingsPage.json" with { type: "json" };
 import esSettings from "./packs/es.settingsPage.json" with { type: "json" };
-import deSettings from "./packs/de.settingsPage.json" with { type: "json" };
-import itSettings from "./packs/it.settingsPage.json" with { type: "json" };
 import ptSettings from "./packs/pt.settingsPage.json" with { type: "json" };
-import zhSettings from "./packs/zh.settingsPage.json" with { type: "json" };
-import jaSettings from "./packs/ja.settingsPage.json" with { type: "json" };
-import koSettings from "./packs/ko.settingsPage.json" with { type: "json" };
-import ruSettings from "./packs/ru.settingsPage.json" with { type: "json" };
-import plSettings from "./packs/pl.settingsPage.json" with { type: "json" };
-import trSettings from "./packs/tr.settingsPage.json" with { type: "json" };
-import arSettings from "./packs/ar.settingsPage.json" with { type: "json" };
 import { SECTION_PACKS } from "./localePackRegistry.js";
 
 const SETTINGS_PACKS = {
   nl: nlSettings,
   es: esSettings,
-  de: deSettings,
-  it: itSettings,
   pt: ptSettings,
-  zh: zhSettings,
-  ja: jaSettings,
-  ko: koSettings,
-  ru: ruSettings,
-  pl: plSettings,
-  tr: trSettings,
-  ar: arSettings,
 };
 
 export function applySettingsPacks(localized) {

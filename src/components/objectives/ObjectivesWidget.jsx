@@ -21,7 +21,7 @@ const ROW_CLIP = { clipPath: "polygon(4% 0, 100% 0, 96% 100%, 0 100%)" };
  *   - onClaimed:  (result) => void   optional callback after a successful claim
  */
 export default function ObjectivesWidget({ playerId, scope, onClaimed, shape = 'angled' }) {
-  const { t } = useTranslation();
+  const { t, language } = useTranslation();
   const [items, setItems] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -85,7 +85,7 @@ export default function ObjectivesWidget({ playerId, scope, onClaimed, shape = '
               <div className="flex-1 min-w-0">
                 <div className="flex items-center gap-2 mb-1">
                   <span className="text-[10px] font-bold uppercase tracking-wider text-cyan-300/80">
-                    {(it.def_scope || it.scope || 'daily').toUpperCase()}
+                    {t((it.def_scope || it.scope || 'daily') === 'weekly' ? 'commonPages.dashboardWeekly' : 'commonPages.dashboardDaily')}
                   </span>
                   <span className="font-heading font-black uppercase text-sm text-white truncate">{it.title || it.objective_id}</span>
                 </div>
@@ -99,7 +99,7 @@ export default function ObjectivesWidget({ playerId, scope, onClaimed, shape = '
                   />
                 </div>
                 <div className="mt-1 text-xs text-white/40">
-                  {current} / {target} · {t('commonPages.dashboardObjectivesReward')}: {Number(it.reward_stc || 0).toLocaleString()} STC
+                  {current} / {target} · {t('commonPages.dashboardObjectivesReward')}: {Number(it.reward_stc || 0).toLocaleString(language)} STC
                   {it.reward_xp ? ` · ${it.reward_xp} XP` : ''}
                 </div>
               </div>

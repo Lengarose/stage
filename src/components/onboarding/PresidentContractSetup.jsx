@@ -4,7 +4,7 @@ import { useTranslation } from "@/hooks/useTranslation";
 // Internal name retained for compatibility with the existing onboarding flow.
 // Ownership is established by createFounder, never by accepting paid terms here.
 export default function PresidentContractSetup({ club, player, user, founderState, onComplete }) {
-  const { t } = useTranslation();
+  const { t, language } = useTranslation();
   const offers = Array.isArray(founderState?.boardOffers) ? founderState.boardOffers : [];
   return (
     <div className="space-y-4">
@@ -20,7 +20,7 @@ export default function PresidentContractSetup({ club, player, user, founderStat
         <p>{t("commonPages.obPresidentContractDuration")}</p>
         <p>{t("commonPages.obPresidentContractSalary")}</p>
         {offers.map(offer => <p key={offer.id} className="border-t border-white/10 pt-2">
-          {offer.kind === "management" ? t("commonPages.boardSignupManagementOffer", "Management offer") : t("commonPages.boardSignupPlayerOffer", "Player offer")}: {Number(offer.weekly_salary_stc).toLocaleString()} STC / {t("commonPages.boardSignupWeek", "week")} · {t("commonPages.boardSignupPending", "Awaiting your response in Inbox")}
+          {offer.kind === "management" ? t("commonPages.boardSignupManagementOffer", "Management offer") : t("commonPages.boardSignupPlayerOffer", "Player offer")}: {Number(offer.weekly_salary_stc).toLocaleString(language)} STC / {t("commonPages.boardSignupWeek", "week")} · {t("commonPages.boardSignupPending", "Awaiting your response in Inbox")}
         </p>)}
         <p>{t("commonPages.obPresidentContractNote")}</p>
       </div>

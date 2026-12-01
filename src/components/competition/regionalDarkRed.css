@@ -33,7 +33,7 @@ body.stage-red-regional {
 .stage-red-regional :is(.official-competition-ui,[role=dialog],[role=alertdialog]) :is(input:not([type=checkbox]):not([type=radio]),textarea,select,[role=combobox]) {background:#200b13;color:#f4e5e7;border-color:#a27b4366;color-scheme:dark}
 .stage-red-regional :is(input,textarea)::placeholder {color:#cfaeb5}
 .stage-red-regional select option {background:#280e18;color:#f4e5e7}
-.stage-red-regional :is(.official-competition-ui,[role=dialog]) button.bg-primary,.stage-red-regional .swal2-confirm {background:linear-gradient(120deg,#efd69b,#c69a50)!important;color:#28131a!important}
+.stage-red-regional :is(.official-competition-ui,[role=dialog]) button.bg-primary,.stage-red-regional .swal2-confirm {background:#e4bf73!important;color:#28131a!important}
 .stage-red-regional :is(.official-competition-ui,[role=dialog]) .text-destructive {color:#ffadb5}
 .stage-red-regional :is(input[type=checkbox],input[type=radio]) {accent-color:#e4bf73}
 .stage-red-regional :focus-visible {outline:2px solid #e4bf73!important;outline-offset:3px;--tw-ring-color:#e4bf73}

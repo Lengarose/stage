@@ -1,3 +1,4 @@
+import LanguageSelect from "@/components/landing/LanguageSelect";
 import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { resolveMyPlayerAndClub, userNeedsOnboarding } from "@/api/stageClient";
@@ -156,8 +157,9 @@ export default function Onboarding({ onComplete }) {
       <div className="absolute inset-0 bg-gradient-to-b from-background/65 via-background/50 to-background/85" />
 
       {/* Nav */}
-      <nav className="absolute top-0 inset-x-0 z-50 flex items-center px-6 md:px-12 py-5">
+      <nav className="absolute top-0 inset-x-0 z-50 flex items-center justify-between px-6 md:px-12 py-5">
         <img src={LogoImg} alt="STAGE" className="h-20 w-auto object-contain" />
+        <LanguageSelect />
       </nav>
 
       {/* Card */}
@@ -168,7 +170,7 @@ export default function Onboarding({ onComplete }) {
         {loading ? (
           <div className="flex flex-col items-center gap-3">
             <div className="w-8 h-8 border-4 border-white/20 border-t-white rounded-full animate-spin" />
-            <p className="text-muted-foreground text-xs uppercase tracking-widest">Loading…</p>
+            <p className="text-muted-foreground text-xs uppercase tracking-widest">{t("commonPages.obLoading")}</p>
           </div>
         ) : !user ? null : (
           <motion.div
@@ -194,7 +196,7 @@ export default function Onboarding({ onComplete }) {
                     {t("commonPages.obStepOf", {
                       current: meta.index,
                       total: meta.total - 1,
-                      label: meta.label || t(`commonPages.${meta.labelKey}`),
+                      label: t(`commonPages.${meta.labelKey}`),
                     })}
                   </p>
                   <div className="h-0.5 rounded-full bg-white/10 overflow-hidden">
@@ -233,13 +235,13 @@ export default function Onboarding({ onComplete }) {
 
                       <div className="rounded-2xl border border-white/12 bg-white/5 p-4">
                         <p className="block text-[10px] font-black uppercase tracking-[0.22em] text-white/45 mb-2">
-                          Timezone
+                          {t("commonPages.obTimezone")}
                         </p>
                         <div className="w-full rounded-xl border border-white/15 bg-[#09111f] px-4 py-3 text-sm font-semibold text-white">
                           {timezone || DEFAULT_TIMEZONE}
                         </div>
                         <p className="mt-2 text-[11px] leading-relaxed text-white/40">
-                          Set automatically from your login location. Match kickoffs use this zone.
+                          {t("commonPages.obTimezoneHint")}
                         </p>
                       </div>
 
@@ -292,13 +294,13 @@ export default function Onboarding({ onComplete }) {
                       <div className="rounded-2xl border border-cyan-300/25 bg-cyan-300/8 p-4">
                         <p className="text-xs font-black uppercase tracking-[0.22em] text-cyan-200">STAGE Plus</p>
                         <p className="mt-1 text-xs leading-relaxed text-white/55">
-                          Start free with 50 credits for one community tournament. Plus is €4.99/month or €49.99/year and unlocks official competitions, tournament creation, full rankings, full stats, and 150 refreshed credits every month.
+                          {t("commonPages.obPlusInfo")}
                         </p>
                         <a
                           href="/store"
                           className="mt-3 inline-flex text-xs font-black uppercase tracking-widest text-cyan-200 hover:text-white"
                         >
-                          View Plus
+                          {t("commonPages.obViewPlus")}
                         </a>
                       </div>
                     </div>
@@ -392,7 +394,7 @@ export default function Onboarding({ onComplete }) {
                   onClick={() => setStep(step === "founder_terms" ? "identity" : step === "identity" ? "player" : "choose")}
                   className="mt-5 shrink-0 text-white/25 hover:text-white/50 text-[10px] uppercase tracking-widest transition-colors flex items-center gap-1"
                 >
-                  ← Back
+                  ← {t("commonPages.obBack")}
                 </button>
               )}
             </div>

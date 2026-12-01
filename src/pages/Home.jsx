@@ -1,4 +1,6 @@
+import { localizeHomeContent, formatHomeDateTime, formatHomeRelativeTime, homeSystemLabel } from '@/lib/homeLocalization';
 import './homeRedTheme.css';
+import './homePurpleTheme.css';
 import { HOME_COPY, HOME_FAQ, refreshHomeCopy } from '@/lib/homePageCopy';
 import { useState, useEffect, useRef } from "react";
 import { Link } from "react-router-dom";
@@ -66,14 +68,6 @@ const FEATURES = [
 const textOrDefault = (value, fallback) =>
   typeof value === "string" ? (value.trim() ? value : fallback) : (value ?? fallback);
 
-function timeAgo(dateStr) {
-  if (!dateStr) return "";
-  const diff = (Date.now() - new Date(dateStr)) / 1000;
-  if (diff < 60)   return "just now";
-  if (diff < 3600) return `${Math.floor(diff / 60)}m ago`;
-  if (diff < 86400) return `${Math.floor(diff / 3600)}h ago`;
-  return `${Math.floor(diff / 86400)}d ago`;
-}
 
 const kickerClass = `${fontMono} text-xs font-bold uppercase tracking-[.32em] text-[var(--home-red-highlight)]`;
 const quietLink = `${focusRing} ${fontMono} inline-flex items-center text-xs font-bold uppercase tracking-[.14em] text-[var(--home-red-muted)] transition-colors hover:text-white`;
@@ -182,12 +176,12 @@ function EventsCarousel({ seasons, tournaments, leagues, compact = false }) {
   const statusBadge = (status) => {
     if (!status) return null;
     const sl = String(status).toLowerCase();
-    if (["open", "registration"].includes(sl)) return { text: "OPEN", color: "var(--home-red-highlight)" };
-    if (["league_phase", "in_progress", "group_stage"].includes(sl)) return { text: "LIVE", color: "var(--home-red-highlight)" };
-    if (sl === "playoffs") return { text: "PLAYOFFS", color: "var(--home-red-highlight)" };
-    if (sl === "knockout") return { text: "KNOCKOUT", color: "var(--home-red-highlight)" };
-    if (sl === "completed") return { text: "COMPLETED", color: "var(--home-red-muted)" };
-    if (sl === "cancelled") return { text: "CANCELLED", color: "var(--home-red-highlight)" };
+    if (["open", "registration"].includes(sl)) return { text: t("commonPages.homeStatusOpen"), color: "var(--home-red-highlight)" };
+    if (["league_phase", "in_progress", "group_stage"].includes(sl)) return { text: t("commonPages.homeStatusLive"), color: "var(--home-red-highlight)" };
+    if (sl === "playoffs") return { text: t("commonPages.homeStatusPlayoffs"), color: "var(--home-red-highlight)" };
+    if (sl === "knockout") return { text: t("commonPages.homeFormatKnockout"), color: "var(--home-red-highlight)" };
+    if (sl === "completed") return { text: t("commonPages.homeStatusCompleted"), color: "var(--home-red-muted)" };
+    if (sl === "cancelled") return { text: t("commonPages.homeStatusCancelled"), color: "var(--home-red-highlight)" };
     return null;
   };
 
@@ -225,7 +219,7 @@ function EventsCarousel({ seasons, tournaments, leagues, compact = false }) {
             <h3 className={cn(fontDisplay, "text-[clamp(28px,3vw,40px)] font-normal uppercase leading-none text-white")}>
               {comp.name.replace("STAGE ", "")}
             </h3>
-            <p className="mt-4 text-sm leading-[1.6] text-[var(--home-red-copy)]">{comp.description}</p>
+            <p className="mt-4 text-sm leading-[1.6] text-[var(--home-red-copy)]">{t(`commonPages.homeCompetition${comp.tier}Desc`)}</p>
             <div className={cn(fontMono, "mt-auto pt-6 text-[11px] font-medium uppercase tracking-[.14em] text-[var(--home-red-muted)] transition-colors group-hover:text-white")}>
               {t("commonPages.homeViewBracket")}
             </div>
@@ -249,7 +243,7 @@ function EventsCarousel({ seasons, tournaments, leagues, compact = false }) {
             <div className="mb-6 flex items-start justify-between gap-3">
               {item.type ? (
                 <div className={cn(fontMono, "text-xs font-bold uppercase tracking-[.3em]")} style={{ color: accent }}>
-                  {String(item.type).replace(/_/g, " ")}
+                  {homeSystemLabel(item.type, t)}
                 </div>
               ) : <span />}
               {badge && (
@@ -265,7 +259,7 @@ function EventsCarousel({ seasons, tournaments, leagues, compact = false }) {
               <div className="mt-5">
                 <div className="mb-2 flex items-center justify-between gap-3">
                   <span className={cn(fontMono, "text-[10px] font-bold uppercase tracking-[.16em] text-[var(--home-red-muted)]")}>
-                    {t("commonPages.homePlayers", { count, max })}
+                    {t(`commonPages.${regClubs.length || item.tournament_type === "club" ? "homeClubs" : "homePlayers"}`, { count, max })}
                   </span>
                   {count >= max && (
                     <span className={cn(fontMono, "text-[10px] font-bold uppercase tracking-[.16em] text-[var(--home-red-highlight)]")}>
@@ -373,7 +367,7 @@ function EventsCarousel({ seasons, tournaments, leagues, compact = false }) {
 }
 
 function NewsMosaic({ items }) {
-  const { t } = useTranslation();
+  const { t, language } = useTranslation();
   if (!items?.length) return null;
 
   const [featured, ...rest] = items.slice(0, 4);
@@ -398,7 +392,7 @@ function NewsMosaic({ items }) {
                   {t("commonPages.featured")}
                 </span>
                 <span className={cn(fontMono, "text-[11px] tracking-[.12em] text-[var(--home-red-muted)]")}>
-                  {timeAgo(featured.published_at)}
+                  {formatHomeRelativeTime(featured.published_at, language)}
                 </span>
               </div>
               <h3 className={cn(fontDisplay, "text-[clamp(28px,3vw,44px)] font-normal uppercase leading-[.95] text-white")}>
@@ -429,10 +423,10 @@ function NewsMosaic({ items }) {
               <ClipCard accent="rgba(255,255,255,.16)">
                 <div className="mb-3 flex items-start justify-between gap-2">
                   <span className={cn(fontMono, "text-[11px] font-bold uppercase tracking-[.2em] text-[var(--home-red-highlight)]")}>
-                    {item._category || item.category || "News"}
+                    {homeSystemLabel(item._category || item.category || "news", t)}
                   </span>
                   <span className={cn(fontMono, "shrink-0 text-[11px] tracking-[.12em] text-[var(--home-red-muted)]")}>
-                    {timeAgo(item.published_at)}
+                    {formatHomeRelativeTime(item.published_at, language)}
                   </span>
                 </div>
                 <p className={cn(fontDisplay, "text-[26px] font-normal uppercase leading-[1.05] text-white")}>
@@ -448,12 +442,8 @@ function NewsMosaic({ items }) {
 }
 
 function ScheduleFrame({ matches }) {
-  const { t } = useTranslation();
-  const formatDate = (value) => {
-    if (!value) return "TBD";
-    const dt = new Date(value);
-    return `${dt.toLocaleDateString("en-GB", { day: "2-digit", month: "short" })} · ${dt.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" })}`;
-  };
+  const { t, language } = useTranslation();
+
 
   const statusColor = (status) => {
     if (status === "live") return "var(--home-red-highlight)";
@@ -484,14 +474,14 @@ function ScheduleFrame({ matches }) {
           ) : (
             <div>
               {matches.slice(0, 6).map((match, index) => {
-                const home = match.home_club_name || match.home_player_name || "TBD";
-                const away = match.away_club_name || match.away_player_name || "TBD";
+                const home = match.home_club_name || match.home_player_name || t("commonPages.homeTbd");
+                const away = match.away_club_name || match.away_player_name || t("commonPages.homeTbd");
                 const live = match.status === "live";
                 return (
                   <div key={match.id || index} className="grid grid-cols-1 items-center gap-3 border-t border-white/12 py-4 sm:grid-cols-[9.5rem_1fr]">
                     <div>
                       <div className={cn(fontMono, "text-xs font-bold uppercase tracking-[.14em]")} style={{ color: statusColor(match.status) }}>
-                        {live ? "LIVE" : formatDate(match.scheduled_date)}
+                        {live ? t("commonPages.homeStatusLive") : (formatHomeDateTime(match.scheduled_date, language) || t("commonPages.homeTbd"))}
                       </div>
                       {match.competition && (
                         <div className={cn(fontMono, "mt-1 truncate text-[10px] uppercase tracking-[.14em] text-[var(--home-red-muted)]")}>
@@ -516,7 +506,7 @@ function ScheduleFrame({ matches }) {
 }
 
 function InboxPanel({ messages, user }) {
-  const { t } = useTranslation();
+  const { t, language } = useTranslation();
   const unread = messages?.filter((message) => !message.is_read).length || 0;
 
   return (
@@ -571,7 +561,7 @@ function InboxPanel({ messages, user }) {
                       {msg.is_system ? t("commonPages.homeStageSystem") : (msg.sender_gamertag || t("commonPages.homeUnknown"))}
                     </span>
                     <span className={cn(fontMono, "shrink-0 text-[10px] tracking-[.12em] text-[var(--home-red-muted)]")}>
-                      {timeAgo(msg.created_date)}
+                      {formatHomeRelativeTime(msg.created_date, language)}
                     </span>
                   </div>
                   <p className={cn("mt-1 truncate text-sm", msg.is_read ? "text-[var(--home-red-muted)]" : "text-[var(--home-red-copy)]")}>
@@ -591,11 +581,6 @@ function InboxPanel({ messages, user }) {
   );
 }
 
-function formatMatchWhen(dateStr) {
-  if (!dateStr) return "TBD";
-  const dt = new Date(dateStr);
-  return `${dt.toLocaleDateString("en-GB", { day: "2-digit", month: "short" })} · ${dt.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" })}`;
-}
 
 function MobileHomeDashboard({
   user,
@@ -609,11 +594,11 @@ function MobileHomeDashboard({
   showDiscordBanner,
   onSkipDiscord,
 }) {
-  const { t } = useTranslation();
+  const { t, language } = useTranslation();
   const unread = messages?.filter((message) => !message.is_read).length || 0;
   const nextMatch = matches?.[0];
-  const homeName = nextMatch?.home_club_name || nextMatch?.home_player_name || "TBD";
-  const awayName = nextMatch?.away_club_name || nextMatch?.away_player_name || "TBD";
+  const homeName = nextMatch?.home_club_name || nextMatch?.home_player_name || t("commonPages.homeTbd");
+  const awayName = nextMatch?.away_club_name || nextMatch?.away_player_name || t("commonPages.homeTbd");
   const displayName = player?.gamertag || user?.email?.split("@")[0] || null;
 
   return (
@@ -635,7 +620,7 @@ function MobileHomeDashboard({
             className={cn(CLIP_12, "h-11 w-11 shrink-0 bg-cover bg-center")}
             style={{ backgroundImage: `url(${player.avatar_url})` }}
             role="img"
-            aria-label={displayName || "Player"}
+            aria-label={displayName || t("commonPages.homeTypePlayer")}
           />
         )}
       </header>
@@ -650,7 +635,7 @@ function MobileHomeDashboard({
           </p>
           <p className="mt-3 text-sm leading-[1.55] text-[var(--home-red-copy)]">
             {nextMatch
-              ? `${formatMatchWhen(nextMatch.scheduled_date)} · ${homeName} vs ${awayName}`
+              ? `${(formatHomeDateTime(nextMatch.scheduled_date, language) || t("commonPages.homeTbd"))} · ${homeName} vs ${awayName}`
               : t("commonPages.homeMobileNoMatchHint")}
           </p>
         </ClipCard>
@@ -667,12 +652,12 @@ function MobileHomeDashboard({
             </Link>
           </div>
           {matches.slice(1, 3).map((match, index) => {
-            const home = match.home_club_name || match.home_player_name || "TBD";
-            const away = match.away_club_name || match.away_player_name || "TBD";
+            const home = match.home_club_name || match.home_player_name || t("commonPages.homeTbd");
+            const away = match.away_club_name || match.away_player_name || t("commonPages.homeTbd");
             return (
               <Link key={match.id || index} to="/game-day" className={cn(focusRing, "grid grid-cols-[5.5rem_1fr] items-center gap-3 border-t border-white/12 py-3")}>
                 <span className={cn(fontMono, "text-[10px] font-bold uppercase tracking-[.12em] text-[var(--home-red-highlight)]")}>
-                  {match.status === "live" ? "LIVE" : formatMatchWhen(match.scheduled_date).split(" · ")[0]}
+                  {match.status === "live" ? t("commonPages.homeStatusLive") : (formatHomeDateTime(match.scheduled_date, language) || t("commonPages.homeTbd")).split(" · ")[0]}
                 </span>
                 <span className="grid min-w-0 grid-cols-[1fr_auto_1fr] items-center gap-2 text-sm text-white">
                   <span className="truncate">{home}</span>
@@ -710,7 +695,7 @@ function MobileHomeDashboard({
                     {msg.subject || msg.title || t("commonPages.homeStageSystem")}
                   </p>
                   <p className={cn(fontMono, "mt-1 text-[10px] tracking-[.12em] text-[var(--home-red-muted)]")}>
-                    {timeAgo(msg.created_date)}
+                    {formatHomeRelativeTime(msg.created_date, language)}
                   </p>
                 </div>
                 {!msg.is_read && <span aria-hidden="true" className="h-2 w-2 shrink-0 rounded-full bg-[var(--home-red-highlight)]" />}
@@ -741,13 +726,13 @@ function MobileHomeDashboard({
               <Link key={item.id} to="/news" className={cn(focusRing, "w-[min(78vw,260px)] shrink-0 snap-start")}>
                 <ClipCard accent="var(--home-red-highlight)">
                   <p className={cn(fontMono, "text-[10px] font-bold uppercase tracking-[.18em] text-[var(--home-red-highlight)]")}>
-                    {item._category || item.category || t("commonPages.general")}
+                    {homeSystemLabel(item._category || item.category || "general", t)}
                   </p>
                   <p className={cn(fontDisplay, "mt-3 text-[22px] font-normal uppercase leading-[1.05] text-white")}>
                     {item.title}
                   </p>
                   <p className={cn(fontMono, "mt-3 text-[10px] tracking-[.12em] text-[var(--home-red-muted)]")}>
-                    {timeAgo(item.published_at)}
+                    {formatHomeRelativeTime(item.published_at, language)}
                   </p>
                 </ClipCard>
               </Link>
@@ -768,7 +753,7 @@ const FOOTER_LINKS = [
 ];
 
 export default function Home() {
-  const { t } = useTranslation();
+  const { t, language } = useTranslation();
   const [cms, setCms] = useState(null);
   const [cmsLoaded, setCmsLoaded] = useState(false);
   const [faqItems, setFaqItems] = useState([]);
@@ -833,7 +818,7 @@ export default function Home() {
     else window.scrollTo({ top: 0, behavior: "auto" });
   }, []);
 
-  const c = cms ? { ...DEFAULTS, ...cms } : DEFAULTS;
+  const { content: c, faqItems: localizedFaq } = localizeHomeContent(cms ? { ...DEFAULTS, ...cms } : DEFAULTS, faqItems, language);
   const heroBg = cmsLoaded ? textOrDefault(c.hero_image_url, DEFAULTS.hero_image_url) : null;
   const heroBgPosition = textOrDefault(c.hero_image_position, "50% 10%");
   const heroBgZoom = c.hero_image_zoom ? Number(c.hero_image_zoom) : null;
@@ -892,7 +877,7 @@ export default function Home() {
             <h1 className={cn(fontDisplay, "m-0 text-[clamp(36px,9vw,160px)] font-normal uppercase leading-[.88] tracking-[-.01em] text-white")}>
               {heroTitle}
               <br />
-              <span className={cn(fontDisplay, fontItalic, "home-stage-word text-[#00d4ff] [text-shadow:0_0_48px_rgba(0,212,255,.45)]")}>
+              <span translate="no" className={cn(fontDisplay, fontItalic, "home-stage-word text-[#00d4ff] [text-shadow:0_0_48px_rgba(0,212,255,.45)]")}>
                 {heroSubtitle}
               </span>
             </h1>
@@ -964,7 +949,7 @@ export default function Home() {
           </h2>
           <p className="mb-8 mt-5 text-lg leading-[1.6] text-[var(--home-red-copy)]">{t("commonPages.homeFaqDesc")}</p>
           <div>
-            {(faqItems.length ? faqItems : DEFAULTS.faq_items).map((item) => (
+            {localizedFaq.map((item) => (
               <FaqItem key={item.id || item.question} question={item.question} answer={item.answer} />
             ))}
             <div className="border-t border-white/12" />

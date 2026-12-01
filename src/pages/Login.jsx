@@ -1,3 +1,4 @@
+import LanguageSelect from "@/components/landing/LanguageSelect";
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { stageClient } from '@/api/stageClient';
@@ -6,7 +7,6 @@ import { ensureAdminPanelMode, isAppAdminUser } from '@/lib/adminAuth';
 import { isDiscordConfigured } from '@/lib/discordConfig';
 import { openDiscordInvite } from '@/lib/discordJoin';
 import { DISCORD_INVITE_URL } from '@/lib/discordConfig';
-import { SUPPORTED_LANGUAGES } from '@/lib/languages';
 import { useTranslation } from '@/hooks/useTranslation';
 import GamersImg from '@/assets/landing/gamers.webp';
 import WordmarkImg from '@/assets/Stage wordmark.png';
@@ -77,7 +77,7 @@ const ProviderIconButton = ({ onClick, icon, label }) => (
 
 export default function Login() {
   const { checkUserAuth } = useAuth();
-  const { language, setLanguage, t } = useTranslation();
+  const { t } = useTranslation();
   const [mode, setMode] = useState('signin');
   const isSignup = mode === 'signup';
 
@@ -102,7 +102,7 @@ export default function Login() {
       await stageClient.auth.requestPasswordReset(value);
       setMode('sent');
     } catch (err) {
-      setError(err?.error || err?.message || t('auth.resetFailed'));
+      setError(t('auth.resetFailed'));
     } finally {
       setIsLoading(false);
     }
@@ -150,7 +150,7 @@ export default function Login() {
       } else if (String(serverError) === 'oauth_password_required') {
         setError(t('auth.oauthPasswordRequired'));
       } else {
-        setError(serverError || (isSignup ? t('auth.signupFailed') : t('auth.invalidSignin')));
+        setError(isSignup ? t('auth.signupFailed') : t('auth.invalidSignin'));
       }
     } finally {
       setIsLoading(false);
@@ -164,6 +164,7 @@ export default function Login() {
       animate={{ opacity: 1 }}
       transition={{ duration: 0.6, ease: 'easeOut' }}
     >
+      <div className="absolute right-4 top-4 z-30"><LanguageSelect /></div>
       {/* Background */}
       <img src={GamersImg} alt="" className="absolute inset-0 h-full w-full object-cover object-center" />
       <div className="absolute inset-0 bg-[#06091a]/55" />
@@ -175,7 +176,7 @@ export default function Login() {
         animate={{ y: 0, opacity: 1 }}
         transition={{ duration: 0.55, delay: 0.15, ease: 'easeOut' }}
       >
-        <div className="bg-white/10 backdrop-blur-xl border border-white/20 rounded-2xl p-8 shadow-2xl">
+        <div className="bg-white/10 backdrop-blur-xl border border-white/20 rounded-2xl p-8 shadow-2xl max-h-[90dvh] overflow-y-auto">
 
           {/* Branding */}
           <div className="mb-7 flex flex-col items-center gap-3">
@@ -293,6 +294,7 @@ export default function Login() {
               />
               <button
                 type="button"
+                aria-label={t(showPassword ? 'auth.hidePassword' : 'auth.showPassword')}
                 onClick={() => setShowPassword(v => !v)}
                 className="absolute right-3 top-1/2 -translate-y-1/2 text-white/35 hover:text-white/65 transition-colors"
               >
@@ -324,6 +326,7 @@ export default function Login() {
                 />
                 <button
                   type="button"
+                  aria-label={t(showConfirmPassword ? 'auth.hidePassword' : 'auth.showPassword')}
                   onClick={() => setShowConfirmPassword(v => !v)}
                   className="absolute right-3 top-1/2 -translate-y-1/2 text-white/35 hover:text-white/65 transition-colors"
                 >
@@ -358,24 +361,6 @@ export default function Login() {
                 </span>
               ) : (isSignup ? t('auth.createAccount') : t('auth.signIn'))}
             </motion.button>
-
-            <label className="block pt-1">
-              <span className="mb-2 block text-center text-[11px] font-semibold text-white/45">
-                {t('auth.chooseLanguage')}
-              </span>
-              <select
-                value={language}
-                onChange={(event) => setLanguage(event.target.value)}
-                style={{ fontFamily: "'Inter Variable', Inter, system-ui, sans-serif", textTransform: "none" }}
-                className="w-full rounded-xl border border-white/15 bg-white/10 px-4 py-3 text-center text-sm font-semibold text-white outline-none transition-all focus:border-white/50 focus:bg-white/15"
-              >
-                {SUPPORTED_LANGUAGES.map((item) => (
-                  <option key={item.value} value={item.value} className="bg-[#081021] text-white" style={{ fontFamily: "'Inter Variable', Inter, system-ui, sans-serif", textTransform: "none" }}>
-                    {item.nativeLabel}
-                  </option>
-                ))}
-              </select>
-            </label>
 
             <button
               type="button"

@@ -1,0 +1,37 @@
+[
+  {
+    "value": "en",
+    "label": "English",
+    "nativeLabel": "English",
+    "flag": "🇬🇧",
+    "enabled": true
+  },
+  {
+    "value": "fr",
+    "label": "French",
+    "nativeLabel": "Français",
+    "flag": "🇫🇷",
+    "enabled": true
+  },
+  {
+    "value": "es",
+    "label": "Spanish",
+    "nativeLabel": "Español",
+    "flag": "🇪🇸",
+    "enabled": true
+  },
+  {
+    "value": "pt",
+    "label": "Portuguese",
+    "nativeLabel": "Português",
+    "flag": "🇵🇹",
+    "enabled": true
+  },
+  {
+    "value": "nl",
+    "label": "Dutch",
+    "nativeLabel": "Nederlands",
+    "flag": "🇳🇱",
+    "enabled": true
+  }
+]

@@ -27,7 +27,7 @@
 .theme-red .dashboard-theme :is([class~="text-white/35"],[class~="text-white/40"],[class~="text-white/45"],[class~="text-white/50"],[class~="text-white/55"]) {color:#cfaeb5}
 .theme-red .dashboard-theme [class~="bg-cyan-300/10"] {background:#e4bf7314}
 .theme-red .dashboard-theme [class~="from-cyan-400"] {--tw-gradient-from:#e4bf73;--tw-gradient-to:#9a7238;--tw-gradient-stops:var(--tw-gradient-from),var(--tw-gradient-to)}
-.theme-red .dashboard-theme .profile-action[class~="bg-[#2563eb]"] {background:linear-gradient(120deg,#efd69b,#c69a50);color:#28131a;box-shadow:0 4px 20px #b88b3826}
+.theme-red .dashboard-theme .profile-action[class~="bg-[#2563eb]"] {background:#e4bf73;color:#28131a;box-shadow:0 4px 20px #b88b3826}
 .theme-red .dashboard-theme .profile-action[class~="bg-[#2563eb]"]:hover {background:#f5dd9f}
 .theme-red .dashboard-theme :focus-visible {outline:2px solid var(--dashboard-gold);outline-offset:3px}
 .theme-red .dashboard-theme #rankGrad stop:first-child {stop-color:#efd69b}

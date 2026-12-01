@@ -10,15 +10,6 @@ const COUNTRY = {
   nl: 'nl',
   es: 'es',
   pt: 'pt',
-  it: 'it',
-  de: 'de',
-  zh: 'cn',
-  ja: 'jp',
-  ko: 'kr',
-  ru: 'ru',
-  ar: 'sa',
-  pl: 'pl',
-  tr: 'tr',
 };
 
 function Flag({ code }) {
@@ -76,8 +67,7 @@ export default function LanguageSelect() {
         onClick={() => setOpen((value) => !value)}
       >
         <Flag code={current.value} />
-        <span className="sm:hidden">{current.value.toUpperCase()}</span>
-        <span className="hidden sm:inline">{current.nativeLabel}</span>
+        <span>{current.nativeLabel}</span>
         <svg width="10" height="6" viewBox="0 0 10 6" aria-hidden="true" className="shrink-0 opacity-70">
           <path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" strokeWidth="1.5" />
         </svg>

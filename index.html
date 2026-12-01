@@ -3,15 +3,25 @@
   <head>
     <meta charset="UTF-8" />
     <script>
-      // Apply the saved red palette before application modules or fonts load.
+      // Apply saved team colours before application modules or fonts load.
       try {
-        if (localStorage.getItem('stage-theme') === 'theme-red') {
+        const storedTheme = localStorage.getItem('stage-theme');
+        const savedTheme = storedTheme === 'theme-yellow' ? 'theme-purple' : storedTheme;
+        if (savedTheme !== storedTheme) localStorage.setItem('stage-theme', savedTheme);
+        if (savedTheme === 'theme-purple') {
+          document.documentElement.classList.replace('theme-dark', 'theme-purple');
+          document.documentElement.classList.add('dark');
+          if (['/', '/home'].includes(location.pathname.replace(/\/$/, '') || '/')) {
+            document.documentElement.classList.add('stage-purple-home');
+          }
+        }
+        if (savedTheme === 'theme-red') {
           document.documentElement.classList.replace('theme-dark', 'theme-red');
           document.documentElement.classList.add('dark');
         }
       } catch { /* Storage can be unavailable in private browsing. */ }
     </script>
-    <style>html.theme-red,html.theme-red body{background:#19090e;color:#f4e5e7}</style>
+    <style>html.theme-red,html.theme-red body{background:#19090e;color:#f4e5e7}html.theme-purple.stage-purple-home,html.theme-purple.stage-purple-home body{background:#130b1e;color:#faf1ff}</style>
     <link rel="icon" type="image/png" href="/icons/logo-192.png" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />

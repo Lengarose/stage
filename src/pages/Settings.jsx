@@ -204,7 +204,7 @@ export default function Settings() {
   const [user, setUser] = useState(null);
   const [theme, setTheme] = useState(() => {
     const stored = localStorage.getItem("stage-theme");
-    return ["theme-dark", "theme-red", "theme-video", "theme-custom"].includes(stored) ? stored : "theme-dark";
+    return ["theme-dark", "theme-red", "theme-purple", "theme-video", "theme-custom"].includes(stored) ? stored : "theme-dark";
   });
   const [customPrimaryColor, setCustomPrimaryColor] = useState("#00d4ff");
   const [customGradientColor, setCustomGradientColor] = useState("#0099ff");
@@ -235,7 +235,7 @@ export default function Settings() {
       const u = await stageClient.auth.me();
       setUser(u);
       const storedTheme = localStorage.getItem("stage-theme");
-      const currentTheme = ["theme-dark", "theme-red", "theme-video", "theme-custom"].includes(storedTheme)
+      const currentTheme = ["theme-dark", "theme-red", "theme-purple", "theme-video", "theme-custom"].includes(storedTheme)
         ? storedTheme
         : "theme-dark";
       setTheme(currentTheme);
@@ -362,8 +362,8 @@ export default function Settings() {
       localStorage.setItem("language", localLanguage);
       localStorage.setItem("stage-theme", theme);
 
+      await stageClient.auth.updateLanguage(localLanguage);
       await stageClient.auth.updateMe({
-        language: localLanguage,
         customPrimaryColor,
         customGradientColor,
         customBackgroundColor,
@@ -743,6 +743,7 @@ export default function Settings() {
             <SelectContent>
               <SelectItem value="theme-dark">Dark Blue</SelectItem>
               <SelectItem value="theme-red">Dark Red</SelectItem>
+              <SelectItem value="theme-purple">Dark Purple</SelectItem>
               <SelectItem value="theme-video">{t("settingsPage.stgThemeLiveDark")}</SelectItem>
               <SelectItem value="theme-custom">{t("settingsPage.stgThemeCustom")}</SelectItem>
             </SelectContent>

@@ -3,7 +3,7 @@
 import React from 'react';import ReactDOM from 'react-dom/client';import {MemoryRouter,Routes,Route} from 'react-router-dom';import RefreshRuntime from '/@react-refresh';
 RefreshRuntime.injectIntoGlobalHook(window);window.$RefreshReg$=()=>{};window.$RefreshSig$=()=>type=>type;window.__vite_plugin_react_preamble_installed__=true;
 await import('/src/index.css');await import('/node_modules/@fontsource/anton/index.css');
-localStorage.setItem('stage-theme','theme-red');
+localStorage.setItem('stage-theme',new URLSearchParams(location.search).get('theme')==='purple'?'theme-purple':'theme-red');
 const {stageClient}=await import('/src/api/stageClient.js');
 const player={id:'red-preview-player',user_id:'red-preview',gamertag:'Arena Manager',name:'Arena Manager',email:'preview@example.test',avatar_url:'/src/assets/landing/player.webp',platform:'PlayStation',country:'BE',position:'CM',profile_complete:1,subscription_tier:'plus'};
 const club={id:'red-preview-club',name:'Arena FC',tag:'AFC',platform:'PlayStation',region:'Europe',country_code:'BE',owner_email:player.email,president_player_id:player.id,president_user_id:'red-preview',logo_url:player.avatar_url};player.club_id=club.id;

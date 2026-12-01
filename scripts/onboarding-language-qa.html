@@ -1,0 +1,19 @@
+<!doctype html><html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Dutch registration preview</title></head><body><div id="root"></div><script type="module">
+import React from 'react';import {createRoot} from 'react-dom/client';import {BrowserRouter} from 'react-router-dom';
+import '/src/registerFonts.js';import '/src/index.css';
+import {stageClient} from '/src/api/stageClient.js';import {TranslationProvider} from '/src/lib/TranslationContext.jsx';import {AuthProvider} from '/src/lib/AuthContext.jsx';
+import Onboarding from '/src/pages/Onboarding.jsx';import Login from '/src/pages/Login.jsx';import ResetPassword from '/src/pages/ResetPassword.jsx';
+// Disposable, in-memory preview: every account and setup write is mocked.
+localStorage.setItem('language','nl');let player=null;
+const user={id:'language-preview',email:'preview@example.invalid',timezone:'Europe/Brussels'};
+stageClient.auth.hasToken=()=>false;stageClient.auth.me=async()=>user;
+stageClient.auth.requestPasswordReset=async()=>({});stageClient.auth.validateResetToken=async()=>true;stageClient.auth.resetPassword=async()=>({});
+stageClient.auth.login=async()=>{throw new Error('Invalid credentials')};stageClient.auth.register=async()=>{throw new Error('This user with this email exist')};
+for(const entity of Object.values(stageClient.entities)){entity.filter=async()=>[];entity.list=async()=>[];}
+stageClient.entities.Player.filter=async()=>player?[player]:[];stageClient.entities.Player.get=async()=>player;
+stageClient.entities.Player.create=async data=>(player={...data,id:'preview-player'});stageClient.entities.Player.update=async(id,data)=>(player={...player,...data,id});
+stageClient.identityClaims.list=async()=>[];stageClient.identityClaims.submit=async()=>({status:'pending'});
+stageClient.clubs.createFounder=async({club})=>({club:{...club,id:'preview-club'},boardOffers:[{id:'preview-offer',kind:'management',weekly_salary_stc:5000}]});
+const view=new URLSearchParams(location.search).get('view');const Component=view==='login'?Login:view==='reset'?ResetPassword:Onboarding;
+createRoot(document.getElementById('root')).render(React.createElement(BrowserRouter,null,React.createElement(TranslationProvider,null,React.createElement(AuthProvider,null,React.createElement(Component,{onComplete:()=>{document.getElementById('root').textContent='Registratie voltooid — lokale test, niets opgeslagen.';}})))));
+</script></body></html>

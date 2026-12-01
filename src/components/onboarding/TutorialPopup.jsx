@@ -4,11 +4,13 @@ import { Button } from "@/components/ui/button";
 import { X, ChevronRight, ChevronLeft } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { getTutorialSteps } from "@/lib/tutorialSteps";
+import { useTranslation } from "@/hooks/useTranslation";
 import NameLogo from "@/assets/Name logo.png";
 
 export default function TutorialPopup({ open, onClose, intent = "player" }) {
+  const { t, language } = useTranslation();
   const [step, setStep] = useState(0);
-  const steps = getTutorialSteps(intent);
+  const steps = getTutorialSteps(intent, language);
 
   useEffect(() => {
     if (open) setStep(0);
@@ -36,7 +38,7 @@ export default function TutorialPopup({ open, onClose, intent = "player" }) {
         <div className="flex max-h-[90vh] flex-col lg:flex-row">
           <aside className="hidden lg:flex w-64 shrink-0 flex-col border-r border-border bg-secondary/30 p-5">
             <p className="text-[10px] font-black uppercase tracking-[0.22em] text-muted-foreground mb-4">
-              How STAGE works
+              {t("tutorial.heading")}
             </p>
             <ol className="space-y-2">
               {steps.map((item, i) => (
@@ -79,7 +81,7 @@ export default function TutorialPopup({ open, onClose, intent = "player" }) {
                 type="button"
                 onClick={onClose}
                 className="absolute top-3 right-3 p-2 rounded-lg bg-black/40 hover:bg-black/60 transition-colors z-10"
-                aria-label="Close tutorial"
+                aria-label={t("tutorial.close")}
               >
                 <X className="w-5 h-5 text-white" />
               </button>
@@ -96,11 +98,11 @@ export default function TutorialPopup({ open, onClose, intent = "player" }) {
                       "h-1.5 flex-1 rounded-full transition-colors",
                       i === safeStep ? "bg-primary" : "bg-border"
                     )}
-                    aria-label={`Go to ${steps[i].title}`}
+                    aria-label={t("tutorial.goTo", { title: steps[i].title })}
                   />
                 ))}
                 <span className="text-xs text-muted-foreground ml-2 shrink-0">
-                  {safeStep + 1} of {steps.length}
+                  {t("tutorial.step", { current: safeStep + 1, total: steps.length })}
                 </span>
               </div>
 
@@ -113,7 +115,7 @@ export default function TutorialPopup({ open, onClose, intent = "player" }) {
                     </h2>
                     {current.where ? (
                       <p className="text-xs text-primary mt-1 font-semibold">
-                        Find it in {current.where}
+                        {t("tutorial.where", { where: current.where })}
                       </p>
                     ) : null}
                   </div>
@@ -130,7 +132,7 @@ export default function TutorialPopup({ open, onClose, intent = "player" }) {
 
               <div className="bg-secondary/50 border border-border rounded-none p-4 space-y-3">
                 <p className="text-xs font-bold text-foreground uppercase tracking-wider">
-                  Your path
+                  {t("tutorial.path")}
                 </p>
                 <ol className="space-y-2.5">
                   {points.map((point, i) => (
@@ -154,8 +156,8 @@ export default function TutorialPopup({ open, onClose, intent = "player" }) {
                   variant="outline"
                   className="flex-1 gap-2"
                 >
-                  {isFirst ? "Skip" : <>
-                    <ChevronLeft className="w-4 h-4" /> Back
+                  {isFirst ? t("tutorial.skip") : <>
+                    <ChevronLeft className="w-4 h-4" /> {t("tutorial.back")}
                   </>}
                 </Button>
                 <Button
@@ -166,14 +168,14 @@ export default function TutorialPopup({ open, onClose, intent = "player" }) {
                   }}
                   className="flex-1 gap-2 bg-primary text-primary-foreground hover:bg-primary/90"
                 >
-                  {isLast ? "Got It!" : <>
-                    Next <ChevronRight className="w-4 h-4" />
+                  {isLast ? t("tutorial.done") : <>
+                    {t("tutorial.next")} <ChevronRight className="w-4 h-4" />
                   </>}
                 </Button>
               </div>
 
               <p className="text-xs text-center text-muted-foreground">
-                You can reopen this tutorial anytime from Settings
+                {t("tutorial.reopen")}
               </p>
             </div>
           </div>

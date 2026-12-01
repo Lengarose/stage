@@ -34,6 +34,7 @@ CREATE TABLE IF NOT EXISTS users (
   credits               INT          DEFAULT 0,
   credits_refreshed_at  DATETIME     NULL,
   timezone              VARCHAR(80)  DEFAULT 'Europe/Brussels',
+  language              ENUM('en','fr','es','pt','nl') NOT NULL DEFAULT 'en',
   location              TEXT NULL,
   created_date          DATETIME     DEFAULT CURRENT_TIMESTAMP,
   updated_date          DATETIME     DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP

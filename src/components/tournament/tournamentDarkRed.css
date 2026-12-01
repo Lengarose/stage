@@ -34,7 +34,7 @@ body.stage-red-tournaments {
 .stage-red-tournaments :is(.tournament-detail-ui,[role=dialog]) [class*="text-cyan-"] {color:#e4bf73}
 .stage-red-tournaments :is(.tournament-detail-ui,[role=dialog]) [class*="border-cyan-"] {border-color:#a27b4366}
 .stage-red-tournaments :is(.tournament-detail-ui,[role=dialog]) [class*="bg-cyan-"]:not(button) {background-color:#6b452933}
-.stage-red-tournaments :is(.tournament-detail-ui,[role=dialog]) button:is(.bg-primary,.bg-cyan-300,.bg-cyan-400,.bg-cyan-500),.stage-red-tournaments :is(.th-primary,.swal2-confirm) {background:linear-gradient(120deg,#efd69b,#c69a50)!important;color:#28131a!important}
+.stage-red-tournaments :is(.tournament-detail-ui,[role=dialog]) button:is(.bg-primary,.bg-cyan-300,.bg-cyan-400,.bg-cyan-500),.stage-red-tournaments :is(.th-primary,.swal2-confirm) {background:#e4bf73!important;color:#28131a!important}
 .stage-red-tournaments :is(.tournament-detail-ui,[role=dialog]) [class*="bg-[#0"],.stage-red-tournaments [role=dialog] [class*="bg-[#1"] {background-color:#280e18}
 .stage-red-tournaments [role=dialog] [class*="bg-[radial-gradient"] {background:radial-gradient(circle at 18% 0%,#e4bf7322,transparent 42%),linear-gradient(90deg,#75302a33,transparent)}
 .stage-red-tournaments :is(.tournament-detail-ui,[role=dialog]) [class*="shadow-"][class*="rgba(34,211,238"] {box-shadow:0 0 30px #b38a4b18}

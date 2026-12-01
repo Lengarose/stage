@@ -1,3 +1,4 @@
+import { localizedCountry } from "@/lib/localizedCountry";
 import { useState, useRef, useId } from "react";
 import { stageClient } from "@/api/stageClient";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -18,7 +19,7 @@ const inputCls = "w-full bg-white/10 border border-white/20 text-white placehold
 const labelCls = "text-[10px] text-white/45 uppercase tracking-widest mb-1 block";
 
 export default function PlayerSetup({ onComplete, user, initialPlayer = null, intent = "player" }) {
-  const { t } = useTranslation();
+  const { t, language } = useTranslation();
   const [gamertag, setGamertag] = useState(initialPlayer?.gamertag || "");
   const [position, setPosition] = useState(initialPlayer?.position || "ST");
   const [secondaryPosition, setSecondaryPosition] = useState(initialPlayer?.secondary_position || "none");
@@ -56,7 +57,7 @@ export default function PlayerSetup({ onComplete, user, initialPlayer = null, in
       setPendingAvatar(file_url);
     } catch (err) {
       console.error("Failed to upload avatar:", err);
-      setError(err?.data?.error || err?.message || t("commonPages.obErrUpload"));
+      setError(t("commonPages.obErrUpload"));
     } finally {
       setUploading(false);
       e.target.value = "";
@@ -126,7 +127,7 @@ export default function PlayerSetup({ onComplete, user, initialPlayer = null, in
       });
     } catch (err) {
       console.error("Failed to save player:", err);
-      setError(err?.data?.error || err?.data?.message || err?.message || t("commonPages.obErrSave"));
+      setError(t("commonPages.obErrSave"));
       setSaving(false);
     }
   }
@@ -137,7 +138,7 @@ export default function PlayerSetup({ onComplete, user, initialPlayer = null, in
     shirt_number: initialPlayer?.shirt_number ?? 6,
   };
   const continueLabel = intent === "both"
-    ? t("commonPages.obContinueClub")
+    ? t("commonPages.obContinueVerification")
     : t("commonPages.agdContinue");
 
   return (
@@ -229,7 +230,7 @@ export default function PlayerSetup({ onComplete, user, initialPlayer = null, in
                 <SelectValue placeholder={t("commonPages.obSelectCountry")} />
               </SelectTrigger>
               <SelectContent>
-                {COUNTRIES.map(c => <SelectItem key={c.code} value={c.name}>{c.name}</SelectItem>)}
+                {COUNTRIES.map(c => <SelectItem key={c.code} value={c.name}>{localizedCountry(c, language)}</SelectItem>)}
               </SelectContent>
             </Select>
           </div>

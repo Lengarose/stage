@@ -65,7 +65,7 @@ export default function IdentityClaimSetup({ player, onComplete }) {
       setClaim(created);
       onComplete?.(created);
     } catch (err) {
-      setError(err?.data?.error || err?.message || t("commonPages.obErrClaim"));
+      setError(t("commonPages.obErrClaim"));
     } finally {
       setSaving(false);
     }
@@ -78,7 +78,7 @@ export default function IdentityClaimSetup({ player, onComplete }) {
       await persistPlayerDetails();
       onComplete?.(null);
     } catch (err) {
-      setError(err?.data?.error || err?.message || t("commonPages.obErrSave"));
+      setError(t("commonPages.obErrSave"));
     } finally {
       setSaving(false);
     }
@@ -117,7 +117,7 @@ export default function IdentityClaimSetup({ player, onComplete }) {
           onClick={() => onComplete?.(claim)}
           className="w-full bg-white text-[#0d2461] font-black uppercase tracking-widest py-3 rounded-xl text-sm hover:bg-gray-100 transition-all shadow-lg"
         >
-          {t("commonPages.obContinueClub")}
+          {t("commonPages.obContinue")}
         </button>
       </div>
     );

@@ -4,6 +4,7 @@ import { Move, X } from "lucide-react";
 import { GamerPlayerPhotoFrame } from "@/components/profile/gamer/GamerProfileUI";
 import { GamerClubPhotoFrame } from "@/components/profile/gamer/GamerClubCard";
 import { PAGE_BANNER_HEIGHT_CLASS } from "@/lib/pageBanner";
+import { useTranslation } from "@/hooks/useTranslation";
 import { cn } from "@/lib/utils";
 
 export default function ImagePositionEditor({
@@ -18,6 +19,7 @@ export default function ImagePositionEditor({
   previewClub,
   positionOnly = false,
 }) {
+  const { t } = useTranslation();
   const [x, setX] = useState(50);
   const [y, setY] = useState(50);
   const [zoom, setZoom] = useState(150);
@@ -68,14 +70,14 @@ export default function ImagePositionEditor({
   const usePlayerProfileFrame = (isAvatar || isCard) && Boolean(previewPlayer);
   const useClubProfileFrame = (isAvatar || isCard) && !usePlayerProfileFrame && Boolean(previewClub);
   const dialogTitle = useClubProfileFrame
-    ? "Position Club Logo"
+    ? t("commonPages.imageClubTitle")
     : isSquare
-      ? "Position Feed Image"
+      ? t("commonPages.imageFeedTitle")
       : usePlayerProfileFrame || isCard
-      ? "Position Player Card"
+      ? t("commonPages.imagePlayerTitle")
       : isAvatar
-        ? "Position Profile Photo"
-        : "Position Banner";
+        ? t("commonPages.imageProfileTitle")
+        : t("commonPages.imageBannerTitle");
 
   const dragHandlers = {
     onMouseDown: (e) => { e.preventDefault(); startDrag(e.clientX, e.clientY); },
@@ -99,7 +101,7 @@ export default function ImagePositionEditor({
           {dialogTitle}
         </DialogTitle>
         <DialogDescription className="sr-only">
-          {positionOnly ? 'Adjust the original image alignment.' : 'Drag to reposition the image and use sliders to adjust zoom and alignment.'}
+          {positionOnly ? t("commonPages.imageAlign") : t("commonPages.imageDragHelp")}
         </DialogDescription>
         <div className="space-y-5 p-4 sm:p-6">
 
@@ -114,14 +116,14 @@ export default function ImagePositionEditor({
             </h2>
             <p className="text-white/35 text-[11px] flex items-center gap-1.5 mt-1">
               <Move className="w-3 h-3" />
-              Drag to reposition · sliders for fine control
+              {t("commonPages.imageDragHint")}
             </p>
             </div>
             <button
               type="button"
               onClick={onClose}
               className="inline-flex h-10 w-10 shrink-0 items-center justify-center border border-white/10 bg-white/[0.03] text-white/55 transition-colors hover:border-white/25 hover:text-white"
-              aria-label="Close"
+              aria-label={t("commonPages.imageClose")}
             >
               <X className="h-5 w-5" />
             </button>
@@ -146,7 +148,7 @@ export default function ImagePositionEditor({
                 onTouchMove={e => { e.preventDefault(); moveDrag(e.touches[0].clientX, e.touches[0].clientY, e.currentTarget.getBoundingClientRect()); }}
                 onTouchEnd={endDrag}
               />
-              <p className="text-white/25 text-[10px] uppercase tracking-widest">Profile card preview</p>
+              <p className="text-white/25 text-[10px] uppercase tracking-widest">{t("commonPages.imagePlayerPreview")}</p>
 
               {/* Small previews */}
               <div className="grid w-full grid-cols-[auto_auto_1fr] items-center gap-3 border border-white/10 bg-white/5 px-3 py-3">
@@ -160,7 +162,7 @@ export default function ImagePositionEditor({
                   className="!w-12 shadow-none sm:!w-12"
                 />
                 <div className="w-20 h-12 shrink-0 border border-white/20" style={previewStyle} />
-                <p className="min-w-0 text-[10px] uppercase tracking-wider text-white/30">Profile frame · wide crop</p>
+                <p className="min-w-0 text-[10px] uppercase tracking-wider text-white/30">{t("commonPages.imagePlayerCrop")}</p>
               </div>
             </div>
           ) : useClubProfileFrame ? (
@@ -180,7 +182,7 @@ export default function ImagePositionEditor({
                 onTouchMove={e => { e.preventDefault(); moveDrag(e.touches[0].clientX, e.touches[0].clientY, e.currentTarget.getBoundingClientRect()); }}
                 onTouchEnd={endDrag}
               />
-              <p className="text-white/25 text-[10px] uppercase tracking-widest">Club card preview</p>
+              <p className="text-white/25 text-[10px] uppercase tracking-widest">{t("commonPages.imageClubPreview")}</p>
 
               <div className="grid w-full grid-cols-[auto_auto_1fr] items-center gap-3 border border-white/10 bg-white/5 px-3 py-3">
                 <GamerClubPhotoFrame
@@ -192,7 +194,7 @@ export default function ImagePositionEditor({
                   className="!w-12 shadow-none sm:!w-12"
                 />
                 <div className="w-20 h-12 shrink-0 border border-white/20" style={previewStyle} />
-                <p className="min-w-0 text-[10px] uppercase tracking-wider text-white/30">Club frame · wide crop</p>
+                <p className="min-w-0 text-[10px] uppercase tracking-wider text-white/30">{t("commonPages.imageClubCrop")}</p>
               </div>
             </div>
           ) : isSquare ? (
@@ -202,7 +204,7 @@ export default function ImagePositionEditor({
                 style={previewStyle}
                 {...dragHandlers}
               />
-              <p className="text-white/25 text-[10px] uppercase tracking-widest">Square feed preview</p>
+              <p className="text-white/25 text-[10px] uppercase tracking-widest">{t("commonPages.imageFeedPreview")}</p>
             </div>
           ) : isAvatar ? (
             <div className="flex flex-col items-center gap-4">
@@ -211,12 +213,12 @@ export default function ImagePositionEditor({
                 style={previewStyle}
                 {...dragHandlers}
               />
-              <p className="text-white/25 text-[10px] uppercase tracking-widest">Preview</p>
+              <p className="text-white/25 text-[10px] uppercase tracking-widest">{t("commonPages.imagePreview")}</p>
 
               <div className="grid w-full grid-cols-[auto_auto_1fr] items-center gap-3 border border-white/10 bg-white/5 px-3 py-3">
                 <div className="w-9 aspect-[4/5] shrink-0 border border-white/20" style={previewStyle} />
                 <div className="w-16 h-9 shrink-0 border border-white/20" style={previewStyle} />
-                <p className="min-w-0 text-[10px] uppercase tracking-wider text-white/30">Avatar · Card</p>
+                <p className="min-w-0 text-[10px] uppercase tracking-wider text-white/30">{t("commonPages.imageAvatarCard")}</p>
               </div>
             </div>
           ) : (
@@ -232,10 +234,10 @@ export default function ImagePositionEditor({
 
           {/* Sliders */}
           <div className="space-y-4">
-            {!positionOnly && <SliderRow label="Zoom" value={zoom} min={100} max={500} onChange={setZoom} />}
+            {!positionOnly && <SliderRow label={t("commonPages.imageZoom")} value={zoom} min={100} max={500} onChange={setZoom} />}
             <div className="grid gap-4 sm:grid-cols-2">
-              <SliderRow label="Horizontal" value={x} min={0} max={100} onChange={setX} />
-              <SliderRow label="Vertical"   value={y} min={0} max={100} onChange={setY} />
+              <SliderRow label={t("commonPages.imageHorizontal")} value={x} min={0} max={100} onChange={setX} />
+              <SliderRow label={t("commonPages.imageVertical")}   value={y} min={0} max={100} onChange={setY} />
             </div>
           </div>
 
@@ -246,14 +248,14 @@ export default function ImagePositionEditor({
               onClick={onClose}
               className="border border-white/20 bg-white/10 py-3 text-xs font-bold uppercase tracking-widest text-white/70 transition-all hover:border-white/35 hover:text-white"
             >
-              Cancel
+              {t("commonPages.imageCancel")}
             </button>
             <button
               type="button"
               onClick={() => onConfirm(imageUrl, position, Number(zoom))}
               className="bg-white py-3 text-xs font-black uppercase tracking-widest text-[#0d2461] shadow-lg transition-all hover:bg-gray-100"
             >
-              Save
+              {t("commonPages.imageSave")}
             </button>
           </div>
         </div>

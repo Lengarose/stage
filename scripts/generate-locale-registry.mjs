@@ -13,7 +13,8 @@ const packsDir = path.join(root, "src/translations/packs");
 const outFile = path.join(root, "src/translations/localePackRegistry.js");
 
 const SECTIONS = ["commonPages", "matchFlow", "competitionFlow", "tournamentDetail"];
-const SKIP_LANGS = new Set([]);
+const supported = JSON.parse(fs.readFileSync(path.join(root, "server/src/constants/languages.json"), "utf8"));
+const supportedCodes = new Set(supported.map(item => item.value));
 
 const files = fs.readdirSync(packsDir).filter((f) => f.endsWith(".json"));
 const found = [];
@@ -22,7 +23,7 @@ for (const file of files) {
   const m = file.match(/^([a-z]{2})\.(commonPages|matchFlow|competitionFlow|tournamentDetail)\.json$/);
   if (!m) continue;
   const [, lang, section] = m;
-  if (SKIP_LANGS.has(lang)) continue;
+  if (!supportedCodes.has(lang)) continue;
   found.push({ lang, section, file, varName: `${lang}_${section}` });
 }
 

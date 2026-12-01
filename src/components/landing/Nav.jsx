@@ -31,7 +31,7 @@ export default function Nav({ onSignIn, logoImage }) {
 
   return (
     <header className="border-b border-white/[.07]">
-      <div className="flex items-center justify-between gap-3 px-[clamp(20px,5vw,72px)] py-5">
+      <div className="flex flex-wrap items-center justify-between gap-3 px-[clamp(20px,5vw,72px)] py-5 lg:flex-nowrap">
         <div className="flex min-w-0 items-center gap-2">
           <button
             type="button"

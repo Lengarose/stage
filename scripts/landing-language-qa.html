@@ -1,0 +1,17 @@
+<!doctype html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>STAGE landing language preview</title></head><body><div id="root"></div><script type="module">
+import React from 'react';
+import {createRoot} from 'react-dom/client';
+import {BrowserRouter} from 'react-router-dom';
+import '/src/registerFonts.js';
+import '/src/index.css';
+import {stageClient} from '/src/api/stageClient.js';
+import {AuthProvider} from '/src/lib/AuthContext.jsx';
+import {TranslationProvider} from '/src/lib/TranslationContext.jsx';
+import Landing from '/src/pages/Landing.jsx';
+// Isolated public-page preview: no real account, writes or CMS mutations.
+stageClient.auth.hasToken=()=>false;
+stageClient.auth.me=async()=>null;
+const originalFetch=window.fetch.bind(window);
+window.fetch=(url,options)=>String(url)==='/api/stage/public/landing-content'?Promise.resolve(new Response(JSON.stringify({hero_title:'English saved headline',hero_description:'English saved description',section1_title:'English saved section',section1_text:'English saved paragraph',footer_tagline:'English saved footer',content_json:{copy:{'commonPages.landHeroStage':'Podium','commonPages.landCtaDesc':'English saved invitation'}}}),{status:200,headers:{'Content-Type':'application/json'}})):originalFetch(url,options);
+createRoot(document.getElementById('root')).render(React.createElement(BrowserRouter,null,React.createElement(AuthProvider,null,React.createElement(TranslationProvider,null,React.createElement(Landing,{onSignIn:()=>{}})))));
+</script></body></html>

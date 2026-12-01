@@ -1,5 +1,7 @@
 const express = require('express');
 const router = express.Router();
+const supportedLanguages = require('../../constants/languages.json');
+const languageCodes = supportedLanguages.map(item => item.value);
 const bcrypt = require('bcryptjs');
 const { v4: uuidv4 } = require('uuid');
 const { EXECUTESQL } = require('../db/database');
@@ -247,6 +249,7 @@ router.get('/me', async (req, res) => {
          u.credits,
          u.credits_refreshed_at,
          u.timezone,
+         u.language,
          u.location,
          u.created_date,
          u.updated_date,
@@ -304,6 +307,7 @@ router.get('/me', async (req, res) => {
       credits: Math.max(0, Number(me.credits || 0)),
       credits_refreshed_at: me.credits_refreshed_at || null,
       timezone: me.timezone || 'Europe/Brussels',
+      language: languageCodes.includes(me.language) ? me.language : 'en',
       location: parseStoredLocation(me.location),
       subscription: me.subscription || null,
       subscription_expires_at: me.subscription_expires_at || null,
@@ -382,6 +386,24 @@ router.patch('/timezone', async (req, res) => {
     res.json({ success: true, timezone, location });
   } catch {
     res.status(401).json({ error: 'Invalid token' });
+  }
+});
+
+router.patch('/language', async (req, res) => {
+  const token = req.headers['authorization']?.split(' ')[1];
+  if (!token) return res.status(401).json({ error: 'No token provided' });
+  let decoded;
+  try { decoded = jwt.verify(token, ACCESS_TOKEN_SECRET); }
+  catch { return res.status(401).json({ error: 'Invalid token' }); }
+  const language = req.body?.language;
+  if (!languageCodes.includes(language)) {
+    return res.status(400).json({ error: 'Choose English, French, Spanish, Portuguese or Dutch.' });
+  }
+  try {
+    await EXECUTESQL('UPDATE users SET language = ?, updated_date = NOW() WHERE id = ?', [language, decoded.id]);
+    return res.json({ success: true, language });
+  } catch {
+    return res.status(500).json({ error: 'Could not save language preference.' });
   }
 });
 

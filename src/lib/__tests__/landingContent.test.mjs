@@ -21,3 +21,12 @@ test('current home answers explain Plus and preserve custom Admin copy',()=>{
   assert.deepEqual(refreshHomeCopy({section1_text:'Our own editorial paragraph'}),{section1_text:'Our own editorial paragraph'});
   assert.equal(HOME_FAQ.length,5);assert.match(HOME_FAQ[4].answer,/personal|Personal/);assert.match(HOME_COPY.section3_text,/actually played/);
 });
+
+test('Dutch landing uses localized text instead of saved English CMS copy; brand stays STAGE', () => {
+  const content = landingContent({copy:{'commonPages.landHeroYour':'Custom English hero','commonPages.landHeroStage':'Podium'}});
+  const dutch = landingTranslate(content, key => key === 'commonPages.landHeroYour' ? 'Jouw' : key, 'nl');
+  assert.equal(dutch('commonPages.landHeroYour'), 'Jouw');
+  assert.equal(dutch('commonPages.landHeroStage'), 'STAGE');
+  assert.equal(landingTranslate(content, key => key)('commonPages.landHeroYour'), 'Custom English hero');
+  assert.equal(landingTranslate(content, key => key)('commonPages.landHeroStage'), 'STAGE');
+});

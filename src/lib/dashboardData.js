@@ -53,10 +53,10 @@ export async function loadMyUpcomingMatches(player, club, limit = 6) {
     .slice(0, limit);
 }
 
-export function getMatchOpponent(match, player, club) {
-  if (!match) return { home: "TBD", away: "TBD", isHome: true, opponent: "TBD" };
-  const home = match.home_club_name || match.home_player_name || "TBD";
-  const away = match.away_club_name || match.away_player_name || "TBD";
+export function getMatchOpponent(match, player, club, fallback = "TBD") {
+  if (!match) return { home: fallback, away: fallback, isHome: true, opponent: fallback };
+  const home = match.home_club_name || match.home_player_name || fallback;
+  const away = match.away_club_name || match.away_player_name || fallback;
 
   const isHomeClub = club?.id && match.home_club_id === club.id;
   const isAwayClub = club?.id && match.away_club_id === club.id;
@@ -162,7 +162,7 @@ export function buildWeeklyBuckets(stats, weeksBack = 8) {
     }
   });
 
-  return buckets.map(({ label, matches, goals }) => ({ label, matches, goals }));
+  return buckets.map(({ label, start, matches, goals }) => ({ label, start, matches, goals }));
 }
 
 export function countMatchesInWindow(stats, days) {

@@ -1,0 +1,19 @@
+<!doctype html><html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Dutch dashboard preview</title></head><body><div id="root"></div><script type="module">
+import React from 'react';import {createRoot} from 'react-dom/client';import {BrowserRouter} from 'react-router-dom';
+import '/src/registerFonts.js';import '/src/index.css';
+import {stageClient} from '/src/api/stageClient.js';import {TranslationProvider} from '/src/lib/TranslationContext.jsx';import Dashboard from '/src/pages/Dashboard.jsx';
+// Isolated preview. All dashboard data is in memory; no backend calls or writes.
+localStorage.setItem('language','nl');
+const now=new Date().toISOString();
+const player={id:'preview-player',email:'preview@example.invalid',gamertag:'STAGE Speler',club_id:'preview-club',created_date:'2026-01-01',position:'CDM',platform:'PS5',stc:22000,credits:150};
+const club={id:'preview-club',name:'Preview FC',tag:'PFC',region:'Europe',created_date:'2026-01-01'};
+stageClient.auth.hasToken=()=>false;stageClient.auth.me=async()=>({id:'preview-user',email:player.email,player_id:player.id,created_date:'2026-01-01'});
+for(const entity of Object.values(stageClient.entities)){entity.filter=async()=>[];entity.list=async()=>[];entity.get=async()=>null;}
+stageClient.entities.Player.get=async()=>player;stageClient.entities.Club.get=async()=>club;
+stageClient.http.get=async()=>({players:[{id:player.id,ranking_points:1200,ranking_matches:10,ranking_wins:6,ranking_draws:2,ranking_losses:2,ranking_avg_rating:7.5}],clubs:[]});
+const matches=[{id:'match-preview',home_club_id:club.id,away_club_id:'away',home_club_name:club.name,away_club_name:'Visiting FC',status:'scheduled',scheduled_date:'2026-12-08T20:40:00'}, {id:'completed-preview',home_club_id:club.id,away_club_id:'away',status:'completed',home_score:2,away_score:2,created_date:now}];
+stageClient.entities.Match.filter=async params=>params.tournament_id?[]:matches;
+stageClient.entities.MatchPlayerStat.filter=async()=>[{id:'stat-preview',player_id:player.id,rating:7.5,goals:2,created_date:now}];
+stageClient.entities.Tournament.list=async()=>[{id:'cup-preview',name:'STAGE Preview Cup',type:'group_stage',status:'registration',current_round:1,total_rounds:4,registered_clubs:[club.id]}];
+createRoot(document.getElementById('root')).render(React.createElement(BrowserRouter,null,React.createElement(TranslationProvider,null,React.createElement(Dashboard))));
+</script></body></html>

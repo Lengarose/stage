@@ -41,12 +41,12 @@ function GlanceCard({ to, icon: Icon, label, value, highlight = false }) {
   return body;
 }
 
-function formatStc(value) {
-  return Intl.NumberFormat("en", { maximumFractionDigits: 0 }).format(Number(value) || 0);
+function formatStc(value, language) {
+  return Intl.NumberFormat(language, { maximumFractionDigits: 0 }).format(Number(value) || 0);
 }
 
 export default function DashboardQuickGlance({ glance }) {
-  const { t } = useTranslation();
+  const { t, language } = useTranslation();
   if (!glance) return null;
 
   const unreadTotal = (glance.unreadInbox || 0) + (glance.unreadNotifications || 0);
@@ -57,13 +57,13 @@ export default function DashboardQuickGlance({ glance }) {
         to="/store"
         icon={Coins}
         label={t("commonPages.dashboardGlanceStc")}
-        value={formatStc(glance.stc)}
+        value={formatStc(glance.stc, language)}
       />
       <GlanceCard
         to="/store"
         icon={Store}
         label={t("commonPages.dashboardGlanceCredits")}
-        value={formatStc(glance.credits)}
+        value={formatStc(glance.credits, language)}
       />
       <GlanceCard
         to="/inbox"

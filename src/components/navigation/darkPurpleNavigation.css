@@ -1,0 +1,31 @@
+/* Dark Purple navigation with yellow-gold metallic highlights. */
+.stage-navigation-purple .stage-themed-header,
+.stage-navigation-purple .mobile-liquid-topbar,
+.stage-navigation-purple .mobile-liquid-bar {background:linear-gradient(115deg,#211032,#3e1b54 55%,#170c24)!important;color:#fff!important;box-shadow:0 4px 24px #bb8e2933!important;border-color:#e8bf4866!important}
+.stage-navigation-purple .stage-themed-header :is(.stage-nav-identity-name,.stage-nav-credits,.stage-nav-theme),
+.stage-navigation-purple .stage-themed-header button,
+.stage-navigation-purple .stage-themed-header select,
+.stage-navigation-purple .stage-themed-header svg,
+.stage-navigation-purple .mobile-liquid-topbar :is(a,button,svg),
+.stage-navigation-purple .mobile-liquid-bar :is(a,button,svg,span) {color:#faf1ff!important}
+.stage-navigation-purple .stage-arena-tab {background:#ffffff08}
+.stage-navigation-purple .stage-arena-tab-active,
+.stage-navigation-purple .stage-arena-tab:hover,
+.stage-navigation-purple .stage-arena-tab[data-state='open'] {background:#f4d1641f!important;box-shadow:inset 2px 0 #f4d164!important}
+.stage-navigation-purple .stage-arena-tab > span {color:#faf1ff!important}
+.stage-navigation-purple .stage-arena-tab-active > span {text-shadow:0 0 16px #f4d16440!important}
+.stage-navigation-purple .stage-arena-menu {background:#2d173e!important;border-color:#d5ad39!important;color:#faf1ff!important}
+.stage-navigation-purple .stage-arena-menu :is(a,svg,span) {color:#faf1ff!important}
+.stage-navigation-purple .stage-arena-menu a:hover,
+.stage-navigation-purple .stage-arena-menu a:focus {background:#f4d1641f!important;color:white!important}
+.stage-navigation-purple .stage-themed-header select option {background:#2d173e;color:#faf1ff}
+.stage-navigation-purple .mobile-liquid-tab-active {background:#f4d16424!important;color:white!important}
+@media(prefers-reduced-motion:reduce) {.stage-navigation-purple .stage-arena-tab {transition:none}}
+.stage-navigation-purple .stage-themed-header>div.absolute {background:linear-gradient(90deg,transparent,#f4d164,#fff,transparent)!important}
+.stage-navigation-purple :is(.mobile-arena-menu,.mobile-liquid-sheet) {background:#2d173e!important;color:#faf1ff!important;border-color:#d5ad39!important}
+.stage-navigation-purple .mobile-arena-menu :is(a,button,svg,span) {color:#faf1ff!important}
+.stage-navigation-purple .mobile-liquid-tab.is-active {background:#f4d16424!important}
+
+.stage-navigation-purple .mobile-arena-nav {background:linear-gradient(115deg,#211032,#3e1b54 55%,#170c24);border-color:#e8bf4866}
+.stage-navigation-purple .mobile-arena-nav :is(a,button) {color:#faf1ff}
+.stage-navigation-purple .mobile-arena-nav [aria-current="page"] {background:#f4d1641f;box-shadow:inset 2px 0 #f4d164}

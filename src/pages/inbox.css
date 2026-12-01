@@ -71,7 +71,7 @@ body.stage-red-inbox {
 .stage-red-inbox :is(.inbox-header-actions button,.inbox-response-button) {border-color:#b38a4b88;color:#f4e5e7;background:#3a1421}
 .stage-red-inbox :is(.inbox-header-actions button,.inbox-response-button):hover:not(:disabled) {background:#532030;border-color:#e4bf73}
 .stage-red-inbox :is(.stage-inbox,.inbox-review-dialog) :is(button,a):not(.inbox-list-row):is([class^="bg-blue-"],[class*=" bg-blue-"],[class^="bg-cyan-"],[class*=" bg-cyan-"],[class~="bg-white"]),
-.stage-red-inbox .swal2-confirm {background:linear-gradient(120deg,#efd69b,#c69a50)!important;color:#28131a!important}
+.stage-red-inbox .swal2-confirm {background:#e4bf73!important;color:#28131a!important}
 .stage-red-inbox :focus-visible {outline:2px solid #e4bf73!important;outline-offset:3px}
 .stage-red-inbox input::placeholder,.stage-red-inbox textarea::placeholder {color:#cfaeb5;opacity:.8}
 .stage-red-inbox {scrollbar-color:#b38a4b #220c14}

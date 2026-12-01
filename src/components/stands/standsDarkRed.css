@@ -30,7 +30,7 @@ body.stage-red-stands {
 .stage-red-stands .stands-page :is([class~="bg-white/[0.02]"],[class~="bg-white/[0.025]"]) {background-color:#2d101ab8}
 .stage-red-stands .stands-page :is([class*="text-white/5"],[class*="text-white/6"],[class*="text-white/7"]) {color:#cfaeb5}
 .stage-red-stands .stands-page [class*="border-cyan-"] {border-color:#a27b4380;background:#b38a4b18}
-.stage-red-stands .stands-page button[class~="bg-cyan-200/10"] {background:linear-gradient(120deg,#efd69b,#c69a50);color:#28131a}
+.stage-red-stands .stands-page button[class~="bg-cyan-200/10"] {background:#e4bf73;color:#28131a}
 .stage-red-stands .stands-page button[class~="bg-cyan-200/10"]:hover {color:#28131a!important;background:#f1d69b}
 .stage-red-stands .matchup-backdrop {background:#2d101a}
 .stage-red-stands .matchup-backdrop__shade {background:linear-gradient(90deg,#19090eb8,#280e1880 45%,#19090ebf),linear-gradient(0deg,#220c14cc,transparent 70%)}

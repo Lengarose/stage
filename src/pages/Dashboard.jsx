@@ -1,4 +1,5 @@
 import "./dashboardDarkRed.css";
+import { dashboardRegion, dashboardNumber, dashboardDate, dashboardDuration, dashboardSystemLabel, dashboardProgress } from "@/lib/dashboardLocalization";
 import IdentityAvatar from "@/components/profile/IdentityAvatar";
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
@@ -40,42 +41,21 @@ function DashboardRow({ children, className }) {
   );
 }
 
-function formatWhen(dateStr) {
-  if (!dateStr) return "TBD";
-  const dt = new Date(dateStr);
-  return (
-    dt.toLocaleDateString("en-GB", { weekday: "short", day: "2-digit", month: "short" }) +
-    " · " +
-    dt.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" })
-  );
-}
-
-function formatNumber(value, digits = 0) {
-  return Intl.NumberFormat("en", { maximumFractionDigits: digits }).format(Number(value) || 0);
-}
-
-function formatDays(days) {
-  if (days == null) return "—";
-  if (days < 1) return "<1d";
-  if (days < 30) return `${days}d`;
-  const months = Math.floor(days / 30);
-  if (months < 12) return `${months}mo`;
-  const years = Math.floor(days / 365);
-  const remMonths = Math.floor((days % 365) / 30);
-  return remMonths > 0 ? `${years}y ${remMonths}mo` : `${years}y`;
-}
-
-function tournamentStatusLabel(status) {
+function tournamentStatusLabel(status, t) {
   const s = String(status || "").toLowerCase();
-  if (["open", "registration"].includes(s)) return { text: "OPEN", cls: "text-emerald-400 bg-emerald-500/10 border-emerald-500/30" };
+  if (["open", "registration"].includes(s)) return { text: t("commonPages.dashboardOpen"), cls: "text-emerald-400 bg-emerald-500/10 border-emerald-500/30" };
   if (["league_phase", "in_progress", "group_stage", "knockout", "playoffs"].includes(s)) {
-    return { text: "LIVE", cls: "text-cyan-300 bg-cyan-400/10 border-cyan-400/30" };
+    return { text: t("commonPages.dashboardLive"), cls: "text-cyan-300 bg-cyan-400/10 border-cyan-400/30" };
   }
-  return { text: s.replace(/_/g, " ").toUpperCase(), cls: "text-white/45 bg-white/[0.04] border-white/10" };
+  return { text: dashboardSystemLabel(s, t), cls: "text-white/45 bg-white/[0.04] border-white/10" };
 }
 
 export default function Dashboard() {
-  const { t } = useTranslation();
+  const { t, language } = useTranslation();
+  const formatNumber = (value, digits = 0) => dashboardNumber(value, language, digits);
+  const formatWhen = value => dashboardDate(value, language, t("commonPages.dashboardTbd"));
+  const formatDays = days => dashboardDuration(days, t);
+  const record = (wins, draws, losses) => `${formatNumber(wins)}${t("commonPages.dashboardWinShort")} ${formatNumber(draws)}${t("commonPages.dashboardDrawShort")} ${formatNumber(losses)}${t("commonPages.dashboardLossShort")}`;
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
 
@@ -108,7 +88,7 @@ export default function Dashboard() {
   const goals = rankedPlayer?.ranking_goals ?? player?.goals ?? 0;
   const avgRating = rankedPlayer?.ranking_avg_rating ?? player?.avg_rating ?? 0;
 
-  const opponentInfo = getMatchOpponent(nextMatch, player, club);
+  const opponentInfo = getMatchOpponent(nextMatch, player, club, t("commonPages.dashboardTbd"));
 
   return (
     <GamerProfileShell scrollMode="page" className="dashboard-theme">
@@ -121,7 +101,7 @@ export default function Dashboard() {
               <div className="flex items-start gap-4 min-w-0">
                 <DashboardRankRing rank={playerRank.rank} winRate={winRate} />
                 <div className="min-w-0">
-                  <p className="text-[10px] font-bold uppercase tracking-[0.32em] text-cyan-400 mb-1">Command Center</p>
+                  <p className="text-[10px] font-bold uppercase tracking-[0.32em] text-cyan-400 mb-1">{t("commonPages.dashboardCommandCenter")}</p>
                   <h1 className="font-heading font-black uppercase text-white text-3xl sm:text-4xl leading-none truncate">
                     {player?.gamertag || user?.email?.split("@")[0] || t("commonPages.dashboardGuest")}
                   </h1>
@@ -161,7 +141,7 @@ export default function Dashboard() {
                     />
                     <DashboardGamerStatCard
                       label={t("commonPages.dashboardRecord")}
-                      value={`${wins}W ${draws}D ${losses}L`}
+                      value={record(wins, draws, losses)}
                       sub={`${formatNumber(winRate, 1)}% ${t("commonPages.dashboardWinRate")}`}
                       accent="green"
                       icon={Target}
@@ -199,10 +179,10 @@ export default function Dashboard() {
                     {tenure?.contractLabel ? (
                       <DashboardGamerStatCard
                         label={t("commonPages.dashboardContract")}
-                        value={tenure.contractLabel}
+                        value={dashboardSystemLabel(tenure.contractLabel, t)}
                         sub={
                           tenure.contractProgress
-                            ? `${tenure.contractProgress.gamesLeft} ${t("commonPages.dashboardGamesLeft")} · ${tenure.contractProgress.daysLeft}d`
+                            ? `${tenure.contractProgress.gamesLeft} ${t("commonPages.dashboardGamesLeft")} · ${formatDays(tenure.contractProgress.daysLeft)}`
                             : null
                         }
                         accent="green"
@@ -312,14 +292,14 @@ export default function Dashboard() {
                               {club.name}
                             </h3>
                             <p className="text-xs text-white/45 truncate">
-                              {club.tag ? `[${club.tag}] · ` : ""}{club.region || t("competitionFlow.global")}
+                              {club.tag ? `[${club.tag}] · ` : ""}{dashboardRegion(club.region, t) || t("competitionFlow.global")}
                             </p>
                           </div>
                         </Link>
                         {clubRank.row ? (
                           <p className="text-xs text-white/45 mb-3">
                             {formatNumber(clubRank.row.ranking_points, 1)} {t("competitionFlow.points")} ·{" "}
-                            {clubRank.row.wins || 0}W {clubRank.row.draws || 0}D {clubRank.row.losses || 0}L
+                            {record(clubRank.row.wins, clubRank.row.draws, clubRank.row.losses)}
                           </p>
                         ) : null}
                         {tenure?.daysAtClub != null ? (
@@ -359,12 +339,12 @@ export default function Dashboard() {
                       >
                         <div className="grid gap-2 sm:grid-cols-2 -mt-1">
                           {upcomingMatches.slice(1, 5).map((m, i) => {
-                            const opp = getMatchOpponent(m, player, club);
+                            const opp = getMatchOpponent(m, player, club, t("commonPages.dashboardTbd"));
                             return (
                               <Link key={m.id || i} to="/game-day" className="block">
                                 <DashboardRow>
                                   <p className="text-[10px] font-bold uppercase tracking-wider text-cyan-300 mb-1">
-                                    {m.status === "live" ? "LIVE" : formatWhen(m.scheduled_date)}
+                                    {m.status === "live" ? t("commonPages.dashboardLive") : formatWhen(m.scheduled_date)}
                                   </p>
                                   <p className="text-sm font-bold text-white truncate">
                                     {opp.home} <span className="text-white/40 font-normal">vs</span> {opp.away}
@@ -418,22 +398,22 @@ export default function Dashboard() {
                     ) : (
                       <div className="space-y-2 -mt-1">
                         {activeTournaments.slice(0, 5).map((tr) => {
-                          const badge = tournamentStatusLabel(tr.status);
+                          const badge = tournamentStatusLabel(tr.status, t);
                           return (
                             <Link key={tr.id} to={`/tournaments/${tr.id}`} className="block">
                               <DashboardRow className="flex items-center justify-between gap-3">
                                 <div className="min-w-0">
                                   <p className="font-bold text-sm text-white truncate">{tr.name}</p>
                                   <p className="text-[10px] text-white/40 uppercase tracking-wider mt-0.5">
-                                    {String(tr.type || "tournament").replace(/_/g, " ")}
+                                    {dashboardSystemLabel(tr.type || "tournament", t)}
                                   </p>
                                   {tr.progress?.label ? (
                                     <p className={cn(
                                       "text-[10px] font-bold uppercase tracking-wider mt-1",
                                       tr.progress.eliminated ? "text-rose-400" : "text-cyan-300",
                                     )}>
-                                      {tr.progress.label}
-                                      {tr.progress.detail ? ` · ${tr.progress.detail}` : ""}
+                                      {dashboardProgress(tr.progress.label, t)}
+                                      {tr.progress.detail ? ` · ${dashboardProgress(tr.progress.detail, t)}` : ""}
                                     </p>
                                   ) : null}
                                 </div>

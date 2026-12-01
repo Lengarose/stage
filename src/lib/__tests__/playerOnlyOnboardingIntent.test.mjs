@@ -73,13 +73,13 @@ test("onboarding stores whether the user chose player or player-president", () =
   assert.doesNotMatch(source, /setOnboardingIntent\("president"/);
 });
 
-test("player-only setup continues without club wording while player-president keeps club handoff", () => {
+test("player-only setup continues without club wording and dual setup points to verification", () => {
   const onboarding = readText("src/pages/Onboarding.jsx");
   const playerSetup = readText("src/components/onboarding/PlayerSetup.jsx");
 
   assert.match(onboarding, /<PlayerSetup[\s\S]{0,180}intent=\{intent\}/);
   assert.match(playerSetup, /export default function PlayerSetup\(\{ onComplete, user, initialPlayer = null, intent = "player" \}\)/);
-  assert.match(playerSetup, /const continueLabel = intent === "both"[\s\S]{0,160}obContinueClub[\s\S]{0,160}agdContinue/);
+  assert.match(playerSetup, /const continueLabel = intent === "both"[\s\S]{0,160}obContinueVerification[\s\S]{0,160}agdContinue/);
   assert.match(playerSetup, /\) : continueLabel\}/);
 });
 

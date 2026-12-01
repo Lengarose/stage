@@ -30,7 +30,7 @@ body.stage-red-transfer {
 .stage-red-transfer .tr-player-card:hover,.stage-red-transfer .tr-player-card.is-selected {background:#461b2b;border-color:#e4bf73}
 .stage-red-transfer .tr-player-status.is-free {color:#efd69b}
 .stage-red-transfer .tr-detail {background:linear-gradient(145deg,#461b2b,#240c15);border-color:#a27b4366}
-.stage-red-transfer .tr-primary {background:linear-gradient(120deg,#efd69b,#c69a50);color:#28131a}
+.stage-red-transfer .tr-primary {background:#e4bf73;color:#28131a}
 .stage-red-transfer .tr-window-deadline {background:#2d101a}
 .stage-red-transfer :is(.tr-window-local-close,.tr-window-deadline strong,.tr-deadline-zones summary,.tr-deadline-zones dt,.tr-deadline-zones dd) {color:#f4e5e7}
 .stage-red-transfer :is(.tr-window-local-close small,.tr-window-deadline p,.tr-deadline-reference>span,.tr-deadline-zones dt small) {color:#cfaeb5}
@@ -43,7 +43,7 @@ body.stage-red-transfer {
 .stage-red-transfer :is(.transfer-room,[role=dialog]) [class*="text-blue-"] {color:#e4bf73}
 .stage-red-transfer .transfer-room [class~="bg-[#112039]"] {background:#461b2b}
 .stage-red-transfer .transfer-room .text-slate-300 {color:#dfc3c9}
-.stage-red-transfer [role=dialog] button.bg-white,.stage-red-transfer .swal2-confirm {background:linear-gradient(120deg,#efd69b,#c69a50)!important;color:#28131a!important}
+.stage-red-transfer [role=dialog] button.bg-white,.stage-red-transfer .swal2-confirm {background:#e4bf73!important;color:#28131a!important}
 .stage-red-transfer input[type=checkbox] {accent-color:#e4bf73}
 .stage-red-transfer :focus-visible {outline:2px solid #e4bf73!important;outline-offset:3px;--tw-ring-color:#e4bf73}
 .stage-red-transfer,.stage-red-transfer * {scrollbar-color:#b38a4b #220c14}

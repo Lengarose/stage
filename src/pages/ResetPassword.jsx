@@ -1,8 +1,8 @@
+import LanguageSelect from "@/components/landing/LanguageSelect";
 import React, { useEffect, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { stageClient } from '@/api/stageClient';
-import { SUPPORTED_LANGUAGES } from '@/lib/languages';
 import { useTranslation } from '@/hooks/useTranslation';
 import BannerImg from '@/assets/Banner.jpg';
 import LogoImg from '@/assets/Stadium Logo.png';
@@ -21,7 +21,7 @@ const EyeOffIcon = () => (
 );
 
 export default function ResetPassword() {
-  const { language, setLanguage, t } = useTranslation();
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const [params] = useSearchParams();
   const token = String(params.get('token') || '').trim();
@@ -74,7 +74,7 @@ export default function ResetPassword() {
       const code = String(err?.error || err?.message || '');
       if (code === 'invalid_token') setError(t('auth.resetLinkInvalid'));
       else if (code === 'password_too_short') setError(t('auth.passwordTooShort'));
-      else setError(code || t('auth.resetFailed'));
+      else setError(t('auth.resetFailed'));
     } finally {
       setIsLoading(false);
     }
@@ -87,6 +87,7 @@ export default function ResetPassword() {
       animate={{ opacity: 1 }}
       transition={{ duration: 0.6, ease: 'easeOut' }}
     >
+      <div className="absolute right-4 top-4 z-30"><LanguageSelect /></div>
       <img src={BannerImg} alt="" className="absolute inset-0 w-full h-full object-cover" />
       <div className="absolute inset-0 bg-black/55" />
 
@@ -96,7 +97,7 @@ export default function ResetPassword() {
         animate={{ y: 0, opacity: 1 }}
         transition={{ duration: 0.55, delay: 0.15, ease: 'easeOut' }}
       >
-        <div className="bg-white/10 backdrop-blur-xl border border-white/20 rounded-2xl p-8 shadow-2xl">
+        <div className="bg-white/10 backdrop-blur-xl border border-white/20 rounded-2xl p-8 shadow-2xl max-h-[90dvh] overflow-y-auto">
           <div className="flex flex-col items-center mb-7 gap-2">
             <img src={LogoImg} alt="STAGE" className="h-24 w-auto object-contain" />
             <p className="font-heading text-white/50 text-sm uppercase tracking-[0.25em]">
@@ -147,6 +148,7 @@ export default function ResetPassword() {
                 />
                 <button
                   type="button"
+                  aria-label={t(showPassword ? 'auth.hidePassword' : 'auth.showPassword')}
                   onClick={() => setShowPassword((v) => !v)}
                   className="absolute right-3 top-1/2 -translate-y-1/2 text-white/35 hover:text-white/65 transition-colors"
                 >
@@ -184,24 +186,6 @@ export default function ResetPassword() {
               >
                 {isLoading ? t('auth.resetting') : t('auth.savePassword')}
               </motion.button>
-
-              <label className="block pt-1">
-                <span className="mb-2 block text-center text-[11px] font-semibold text-white/45">
-                  {t('auth.chooseLanguage')}
-                </span>
-                <select
-                  value={language}
-                  onChange={(event) => setLanguage(event.target.value)}
-                  style={{ fontFamily: "'Inter Variable', Inter, system-ui, sans-serif", textTransform: 'none' }}
-                  className="w-full rounded-xl border border-white/15 bg-white/10 px-4 py-3 text-center text-sm font-semibold text-white outline-none transition-all focus:border-white/50 focus:bg-white/15"
-                >
-                  {SUPPORTED_LANGUAGES.map((item) => (
-                    <option key={item.value} value={item.value} className="bg-[#081021] text-white" style={{ fontFamily: "'Inter Variable', Inter, system-ui, sans-serif", textTransform: 'none' }}>
-                      {item.nativeLabel}
-                    </option>
-                  ))}
-                </select>
-              </label>
             </form>
           )}
         </div>
