@@ -1,10 +1,11 @@
+import { useProfileText } from "@/hooks/useProfileText";
 import { Link } from "react-router-dom";
 import { BadgeCheck, Gamepad2, Shield, Target } from "lucide-react";
 import { cn } from "@/lib/utils";
 import PageBannerShell from "@/components/PageBannerShell";
 import AdaptiveBannerBackground from "@/components/profile/AdaptiveBannerBackground";
 import { formatProfilePlatform } from "@/lib/profilePlatform";
-import { getCountryShortName, getPlayerNationality } from "@/lib/countryDisplay";
+import { getPlayerNationality } from "@/lib/countryDisplay";
 import { getCountryFlag } from "@/lib/allCountries";
 import ProfileBannerDivider from "./ProfileBannerDivider";
 import ProfileBannerIdentity, { PROFILE_BANNER_SIZE } from "./ProfileBannerIdentity";
@@ -29,14 +30,15 @@ function GamerProfileHero({
   stickyLayout = false,
   stickyDockChildren = null,
 }) {
+  const pt = useProfileText();
   const nationality = getPlayerNationality(player);
   const countryFlag = getCountryFlag(nationality.code) || String(player?.country || "").match(/^\p{Regional_Indicator}{2}/u)?.[0] || "";
   const identity = (
       <>
-        <p className="font-heading text-[10px] font-black uppercase tracking-[0.34em] text-cyan-200/55">Player Profile</p>
+        <p className="font-heading text-[10px] font-black uppercase tracking-[0.34em] text-cyan-200/55">{pt("Player Profile")}</p>
         <div className="flex flex-wrap items-center gap-2">
           <h1 className="min-w-0 [overflow-wrap:anywhere] font-heading text-2xl sm:text-4xl lg:text-6xl font-black uppercase tracking-normal leading-none drop-shadow-[0_8px_28px_rgba(0,0,0,0.85)]">
-            {player?.gamertag || user?.full_name || "Player"}
+            {player?.gamertag || user?.full_name || pt("Player")}
           </h1>
           {Number(player?.is_verified) === 1 ? (
             <span className="inline-flex items-center gap-1 rounded-full border border-cyan-400/30 bg-cyan-500/10 px-2 py-1 text-[10px] font-black uppercase tracking-wider text-cyan-300">
@@ -47,8 +49,8 @@ function GamerProfileHero({
         <div className="player-profile-metadata flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-white/70">
           {player?.position ? <span className="inline-flex items-center gap-1.5"><Target className="w-3 h-3 shrink-0 text-cyan-400" />{formatPositions ? formatPositions(player) : player.position}</span> : null}
           {player?.platform ? <span className="inline-flex items-center gap-1.5"><Gamepad2 className="w-3 h-3 shrink-0 text-amber-400" />{formatProfilePlatform(player.platform)}</span> : null}
-          {player?.country || player?.country_code ? <span>{countryFlag} {getCountryShortName(player.country_code, player.country)}</span> : null}
-          {club?.id ? <Link to={`/clubs/${club.id}`} aria-label={`View ${club.name} club profile`} className="group inline-flex cursor-pointer rounded-full focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-cyan-300"><GamerMetaPill className="group-hover:border-cyan-400/40 group-hover:text-cyan-300 group-focus-visible:text-cyan-300 transition-colors"><Shield className="w-3 h-3" />{club.name}</GamerMetaPill></Link> : null}
+          {player?.country || player?.country_code ? <span>{countryFlag} {pt.country(player.country_code, player.country)}</span> : null}
+          {club?.id ? <Link to={`/clubs/${club.id}`} aria-label={`${pt("View club profile")}: ${club.name}`} className="group inline-flex cursor-pointer rounded-full focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-cyan-300"><GamerMetaPill className="group-hover:border-cyan-400/40 group-hover:text-cyan-300 group-focus-visible:text-cyan-300 transition-colors"><Shield className="w-3 h-3" />{club.name}</GamerMetaPill></Link> : null}
         </div>
         {verifiedHandle ? <p className="[overflow-wrap:anywhere] text-xs font-medium text-cyan-300/80">{verifiedHandle}</p> : null}
       </>
@@ -84,7 +86,7 @@ function GamerProfileHero({
                 <div className="flex flex-wrap gap-1.5">
                   {roleBadges.map((role) => (
                     <span
-                      key={role}
+                      key={pt(role)}
                       className={cn(
                         "text-[10px] px-2 py-0.5 rounded-full font-bold uppercase tracking-wider border capitalize",
                         role === "president" ? "bg-cyan-500/15 text-cyan-300 border-cyan-500/30" :
@@ -92,7 +94,7 @@ function GamerProfileHero({
                         "bg-white/5 text-white/50 border-white/10"
                       )}
                     >
-                      {role}
+                      {pt(role)}
                     </span>
                   ))}
                 </div>
@@ -111,7 +113,7 @@ function GamerProfileHero({
                       )}
                       title={badge.clubName || undefined}
                     >
-                      {badge.label}
+                      {pt(badge.label)}
                     </span>
                   ))}
                 </div>

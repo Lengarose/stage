@@ -1,3 +1,4 @@
+import { useProfileText } from "@/hooks/useProfileText";
 import { useState, useEffect } from "react";
 import { stageClient } from "@/api/stageClient";
 import {
@@ -68,6 +69,7 @@ function ownedItemFor(purchase, items) {
 }
 
 export default function PlayerLifestyleTab({ player }) {
+  const pt = useProfileText();
   const [purchases, setPurchases] = useState([]);
   const [items, setItems] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -96,7 +98,7 @@ export default function PlayerLifestyleTab({ player }) {
     return (
       <div className="text-center py-12">
         <Package className="w-10 h-10 mx-auto mb-3 text-muted-foreground/20" />
-        <p className="text-sm text-muted-foreground">No lifestyle items yet.</p>
+        <p className="text-sm text-muted-foreground">{pt("No lifestyle items yet.")}</p>
       </div>
     );
   }
@@ -125,21 +127,18 @@ export default function PlayerLifestyleTab({ player }) {
         <div aria-hidden className="absolute inset-0 bg-[radial-gradient(circle_at_14%_8%,rgba(34,211,238,0.18),transparent_28%),radial-gradient(circle_at_86%_28%,rgba(245,158,11,0.14),transparent_30%)]" />
         <div className="relative z-[1] grid gap-5 lg:grid-cols-[0.9fr_1.1fr] lg:items-end">
           <div>
-            <p className="font-heading text-[10px] font-black uppercase tracking-[0.28em] text-cyan-200/55">Lifestyle Collection</p>
+            <p className="font-heading text-[10px] font-black uppercase tracking-[0.28em] text-cyan-200/55">{pt("Lifestyle Collection")}</p>
             <h3 className="mt-2 font-heading text-3xl font-black uppercase leading-none text-white sm:text-4xl">
-              {player?.gamertag || "Player"} Assets
-            </h3>
-            <p className="mt-2 max-w-xl text-sm text-white/50">
-              Public showcase of owned cars, properties, watches and luxury items.
-            </p>
+              {player?.gamertag || pt("Player")} {pt("Assets")} </h3>
+            <p className="mt-2 max-w-xl text-sm text-white/50"> {pt("Public showcase of owned cars, properties, watches and luxury items.")} </p>
             <div className="mt-4 grid max-w-lg grid-cols-2 gap-3">
               <div className="border border-white/10 bg-black/28 p-3">
                 <p className="font-heading text-2xl font-black text-white">{purchases.length}</p>
-                <p className="mt-0.5 text-[10px] uppercase tracking-[0.18em] text-white/42">Items Owned</p>
+                <p className="mt-0.5 text-[10px] uppercase tracking-[0.18em] text-white/42">{pt("Items Owned")}</p>
               </div>
               <div className="border border-emerald-300/20 bg-emerald-400/8 p-3">
                 <p className="font-heading text-2xl font-black text-emerald-200">{formatSTC(totalValue)}</p>
-                <p className="mt-0.5 text-[10px] uppercase tracking-[0.18em] text-white/42">STC Invested</p>
+                <p className="mt-0.5 text-[10px] uppercase tracking-[0.18em] text-white/42">{pt("STC Invested")}</p>
               </div>
             </div>
           </div>
@@ -162,7 +161,7 @@ export default function PlayerLifestyleTab({ player }) {
         <div className="flex w-fit items-center gap-2 border border-emerald-300/20 bg-emerald-400/10 px-4 py-2.5">
           <Coins className="h-4 w-4 text-emerald-300" />
           <span className="font-bold text-emerald-200">{formatSTC(player.stc)} STC</span>
-          <span className="text-xs text-white/45">balance</span>
+          <span className="text-xs text-white/45">{pt("balance")}</span>
         </div>
       )}
 

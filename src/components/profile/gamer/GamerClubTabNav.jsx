@@ -1,7 +1,9 @@
+import { useProfileText } from "@/hooks/useProfileText";
 import { cn } from "@/lib/utils";
 import { GamerTabNav } from "./GamerProfileUI";
 
 export default function GamerClubTabNav({ groups, activeTab, tabLabels, onChange, badgeForTab }) {
+  const pt = useProfileText();
   const activeGroup = groups.find((g) => g.tabs.includes(activeTab)) || groups[0];
 
   return (
@@ -12,7 +14,7 @@ export default function GamerClubTabNav({ groups, activeTab, tabLabels, onChange
           const badge = group.tabs.map((id) => badgeForTab?.(id)).find(Boolean);
           return (
             <button
-              key={group.label}
+              key={pt(group.label)}
               type="button"
               onClick={() => onChange(group.tabs[0])}
               className={cn(
@@ -22,7 +24,7 @@ export default function GamerClubTabNav({ groups, activeTab, tabLabels, onChange
                   : "text-cyan-100/45 hover:text-cyan-50 hover:drop-shadow-[0_0_14px_rgba(0,229,255,0.45)]"
               )}
             >
-              {group.label}
+              {pt(group.label)}
               {badge ? (
                 <span
                   className="ml-1.5 inline-flex h-[18px] min-w-[22px] items-center justify-center bg-cyan-300 px-1 text-[9px] font-black normal-case tracking-normal text-black"

@@ -1,3 +1,4 @@
+import { useProfileText } from "@/hooks/useProfileText";
 import { useState } from "react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
@@ -14,6 +15,7 @@ import { useTranslation } from "@/hooks/useTranslation";
 const REGIONS = ["Europe", "North America", "South America", "Asia", "Oceania", "Africa", "Middle East"];
 
 export default function ClubOnboardingModal({ open, player, onComplete }) {
+  const pt = useProfileText();
   const { t } = useTranslation();
   const [step, setStep] = useState("choose"); // choose | club_profile
   const [creating, setCreating] = useState(false);
@@ -91,8 +93,8 @@ export default function ClubOnboardingModal({ open, player, onComplete }) {
                 className="bg-secondary border border-border hover:border-primary/40 rounded-2xl p-5 text-left transition-all group"
               >
                 <Shield className="w-8 h-8 text-muted-foreground group-hover:text-primary mb-3 transition-colors" />
-                <p className="font-bold text-foreground text-base">Free agent</p>
-                <p className="text-xs text-muted-foreground mt-1">Wait for a club to offer you a contract.</p>
+                <p className="font-bold text-foreground text-base">{pt("Free agent")}</p>
+                <p className="text-xs text-muted-foreground mt-1">{pt("Wait for a club to offer you a contract.")}</p>
               </button>
             </div>
             <div className="rounded-2xl border border-primary/20 bg-primary/10 p-4">

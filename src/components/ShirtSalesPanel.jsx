@@ -1,3 +1,4 @@
+import { useProfileText } from "@/hooks/useProfileText";
 import IdentityAvatar from "@/components/profile/IdentityAvatar";
 import { useState, useEffect, useCallback } from "react";
 import { stageClient } from "@/api/stageClient";
@@ -20,6 +21,7 @@ const PERIODS = [
 ];
 
 export default function ShirtSalesPanel({ club }) {
+  const pt = useProfileText();
   const [period, setPeriod]       = useState("30d");
   const [leaderboard, setLeaderboard] = useState(null);
   const [summary, setSummary]     = useState(null);
@@ -59,11 +61,8 @@ export default function ShirtSalesPanel({ club }) {
       <div className="flex items-center justify-between flex-wrap gap-2">
         <div>
           <h3 className="font-bold text-white flex items-center gap-2">
-            <ShoppingBag className="w-4 h-4 text-emerald-400" /> Virtual Shirt Sales
-          </h3>
-          <p className="text-[10px] text-white/30 mt-0.5">
-            Performance-based fan revenue — auto-generated after every match
-          </p>
+            <ShoppingBag className="w-4 h-4 text-emerald-400" /> {pt("Virtual Shirt Sales")} </h3>
+          <p className="text-[10px] text-white/30 mt-0.5"> {pt("Performance-based fan revenue — auto-generated after every match")} </p>
         </div>
         <button
           type="button"
@@ -96,19 +95,19 @@ export default function ShirtSalesPanel({ club }) {
       {/* Summary cards */}
       <div className="grid grid-cols-3 gap-2.5">
         <SummaryCard
-          label="Shirts Sold"
+          label={pt("Shirts Sold")}
           value={totalShirts.toLocaleString()}
           icon={<ShoppingBag className="w-3.5 h-3.5" />}
           color="text-emerald-400"
         />
         <SummaryCard
-          label="Fan Revenue"
+          label={pt("Fan Revenue")}
           value={formatSTC(totalRevenue)}
           icon={<Coins className="w-3.5 h-3.5" />}
           color="text-amber-400"
         />
         <SummaryCard
-          label="Active Matches"
+          label={pt("Active Matches")}
           value={matchCount.toLocaleString()}
           icon={<TrendingUp className="w-3.5 h-3.5" />}
           color="text-blue-400"
@@ -118,8 +117,7 @@ export default function ShirtSalesPanel({ club }) {
       {/* Top 5 leaderboard */}
       <div>
         <p className="text-[10px] uppercase tracking-widest text-white/30 font-bold mb-3 flex items-center gap-1.5">
-          <Star className="w-3 h-3 text-yellow-400" /> Top Shirt Sellers
-        </p>
+          <Star className="w-3 h-3 text-yellow-400" /> {pt("Top Shirt Sellers")} </p>
 
         {loading ? (
           <div className="space-y-2">
@@ -130,10 +128,8 @@ export default function ShirtSalesPanel({ club }) {
         ) : leaderboard?.length === 0 ? (
           <div className="bg-white/5 border border-white/10 p-10 text-center shadow-[0_18px_50px_rgba(0,0,0,0.18)]">
             <ShoppingBag className="w-10 h-10 text-white/15 mx-auto mb-3" />
-            <p className="text-sm text-white/40">No shirt sales yet.</p>
-            <p className="text-xs text-white/20 mt-1">
-              Fans buy player shirts automatically after every match based on performance.
-            </p>
+            <p className="text-sm text-white/40">{pt("No shirt sales yet.")}</p>
+            <p className="text-xs text-white/20 mt-1"> {pt("Fans buy player shirts automatically after every match based on performance.")} </p>
           </div>
         ) : (
           <div className="space-y-2">
@@ -203,8 +199,7 @@ export default function ShirtSalesPanel({ club }) {
         <div className="flex items-start gap-2.5 px-3 py-2.5 bg-emerald-500/5 border border-emerald-500/20 shadow-[0_18px_50px_rgba(0,0,0,0.18)]">
           <TrendingUp className="w-3.5 h-3.5 text-emerald-400 mt-0.5 shrink-0" />
           <p className="text-[11px] text-white/50 leading-relaxed">
-            <span className="text-emerald-400 font-semibold">{formatSTC(totalRevenue)}</span> in fan revenue has been automatically credited to the club balance based on player performance.
-          </p>
+            <span className="text-emerald-400 font-semibold">{formatSTC(totalRevenue)}</span> {pt("in fan revenue has been automatically credited to the club balance based on player performance.")} </p>
         </div>
       )}
     </div>

@@ -1,3 +1,4 @@
+import { useProfileText } from "@/hooks/useProfileText";
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowRightLeft, Clock3 } from "lucide-react";
@@ -6,7 +7,8 @@ import { formatMercatoDate, formatMercatoFee } from "@/lib/mercato";
 import { CareerTile, CareerTileBackgroundDialog } from "@/components/profile/PlayerCareerSummary";
 
 function TransferClubMini({ id, name, fallback = "Academy" }) {
-  const label = name || fallback;
+  const pt = useProfileText();
+  const label = name || pt(fallback);
   const content = (
     <span className="flex min-w-0 items-center gap-2">
       <span
@@ -28,6 +30,7 @@ export default function PlayerTransferHistory({
   canUseCareerTileBackgrounds = false,
   onPlayerChanged,
 }) {
+  const pt = useProfileText();
   const [rows, setRows] = useState([]);
   const [activeBackground, setActiveBackground] = useState(null);
 
@@ -46,7 +49,7 @@ export default function PlayerTransferHistory({
     <>
       <CareerTile
         tileKey="transfers"
-        title="Transfer History"
+        title={pt("Transfer History")}
         eyebrow="Movement"
         player={player}
         canCustomize={canCustomize}
@@ -75,8 +78,8 @@ export default function PlayerTransferHistory({
           <div className="flex min-h-[150px] items-center gap-3 border border-white/10 bg-white/[0.025] px-4 py-5 text-white/42">
             <Clock3 className="h-5 w-5 shrink-0 text-cyan-200/45" />
             <div className="min-w-0">
-              <p className="font-heading text-sm font-black uppercase text-white/70">No transfer history yet</p>
-              <p className="mt-1 text-sm leading-relaxed text-white/42">Transfers will appear here once this player moves clubs.</p>
+              <p className="font-heading text-sm font-black uppercase text-white/70">{pt("No transfer history yet")}</p>
+              <p className="mt-1 text-sm leading-relaxed text-white/42">{pt("Transfers will appear here once this player moves clubs.")}</p>
             </div>
           </div>
         )}

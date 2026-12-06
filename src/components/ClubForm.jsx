@@ -1,5 +1,7 @@
+import { useProfileText } from "@/hooks/useProfileText";
 // Shows last 5 match results as W/D/L pills
 export default function ClubForm({ matches, clubId }) {
+  const pt = useProfileText();
   if (!matches || matches.length === 0) return null;
 
   const completed = [...matches]
@@ -12,7 +14,7 @@ export default function ClubForm({ matches, clubId }) {
 
   return (
     <div className="flex items-center gap-1">
-      <span className="text-xs text-muted-foreground mr-1 leading-relaxed uppercase tracking-wider">Form</span>
+      <span className="text-xs text-muted-foreground mr-1 leading-relaxed uppercase tracking-wider">{pt("Form")}</span>
       {completed.map((m, i) => {
         const isHome = m.home_club_id === clubId;
         const myScore = isHome ? m.home_score : m.away_score;

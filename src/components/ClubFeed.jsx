@@ -1,3 +1,4 @@
+import { useProfileText } from "@/hooks/useProfileText";
 import IdentityAvatar from "@/components/profile/IdentityAvatar";
 import { useState, useEffect, useRef, useId} from "react";
 import { stageClient } from "@/api/stageClient";
@@ -9,6 +10,7 @@ import ImagePositionEditor from "@/components/ImagePositionEditor";
 import { DEFAULT_POST_MEDIA_FRAME } from "@/lib/feedMedia";
 
 export default function ClubFeed({ club, currentUser, myPlayer, isMember }) {
+  const pt = useProfileText();
   const [posts, setPosts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [content, setContent] = useState("");
@@ -35,7 +37,7 @@ export default function ClubFeed({ club, currentUser, myPlayer, isMember }) {
         const data = await stageClient.entities.Post.filter({ club_id: club.id }, "-created_date", 50);
         if (!cancelled) setPosts(data);
       } catch (err) {
-        if (!cancelled) setLoadError(err?.message || "Could not load posts.");
+        if (!cancelled) setLoadError(err?.message || pt("Could not load posts."));
       } finally {
         if (!cancelled) setLoading(false);
       }
@@ -73,7 +75,7 @@ export default function ClubFeed({ club, currentUser, myPlayer, isMember }) {
       setMediaPosition(DEFAULT_POST_MEDIA_FRAME.position);
       setMediaZoom(DEFAULT_POST_MEDIA_FRAME.zoom);
     } catch (err) {
-      setActionError(err?.message || "Could not upload this image.");
+      setActionError(err?.message || pt("Could not upload this image."));
     } finally {
       setUploading(false);
       e.target.value = "";
@@ -109,7 +111,7 @@ export default function ClubFeed({ club, currentUser, myPlayer, isMember }) {
       setContent("");
       clearMedia();
     } catch (err) {
-      setActionError(err?.message || "Could not publish this post.");
+      setActionError(err?.message || pt("Could not publish this post."));
     } finally {
       setPosting(false);
     }
@@ -127,7 +129,7 @@ export default function ClubFeed({ club, currentUser, myPlayer, isMember }) {
       const result = await stageClient.posts.likeToggle(post.id);
       replacePost(result.post);
     } catch (err) {
-      setActionError(err?.message || "Could not update like.");
+      setActionError(err?.message || pt("Could not update like."));
     } finally {
       setLikePendingId(null);
     }
@@ -164,7 +166,7 @@ export default function ClubFeed({ club, currentUser, myPlayer, isMember }) {
                 />
               )}
               <button type="button" onClick={clearMedia}
-                aria-label="Remove photo" className="absolute top-1 right-1 bg-black/60 rounded-none p-1.5 text-white hover:bg-black/80 focus-visible:ring-2 focus-visible:ring-cyan-400">
+                aria-label={pt("Remove photo")} className="absolute top-1 right-1 bg-black/60 rounded-none p-1.5 text-white hover:bg-black/80 focus-visible:ring-2 focus-visible:ring-cyan-400">
                 <X className="w-3.5 h-3.5" />
               </button>
             </div>
@@ -175,19 +177,16 @@ export default function ClubFeed({ club, currentUser, myPlayer, isMember }) {
               <input id={imageInputId} ref={imageRef} type="file" accept="image/*" className="sr-only" disabled={uploading} onChange={uploadMedia} />
               <label htmlFor={uploading ? undefined : imageInputId}
                 className="flex min-h-9 items-center gap-1.5 text-xs text-muted-foreground hover:text-foreground transition-colors px-3 py-1.5 rounded-none hover:bg-secondary cursor-pointer touch-manipulation">
-                {uploading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Image className="w-4 h-4" />} Photo
-              </label>
+                {uploading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Image className="w-4 h-4" />} {pt("Photo")} </label>
               {mediaUrl && (
                 <button type="button" onClick={() => setMediaEditorOpen(true)}
                   className="flex min-h-9 items-center gap-1.5 text-xs text-muted-foreground hover:text-foreground transition-colors px-3 py-1.5 rounded-none hover:bg-secondary focus-visible:ring-2 focus-visible:ring-cyan-400">
-                  <Move className="w-4 h-4" /> Frame
-                </button>
+                  <Move className="w-4 h-4" /> {pt("Frame")} </button>
               )}
             </div>
             <Button type="button" onClick={submitPost} disabled={posting || uploading || (!content.trim() && !mediaUrl)}
               aria-busy={posting} size="sm" className="min-h-9 rounded-none border border-cyan-400/40 bg-slate-950 text-cyan-300 hover:bg-cyan-950 hover:text-cyan-100 focus-visible:ring-cyan-400 disabled:cursor-not-allowed disabled:opacity-40 leading-relaxed">
-              {posting ? <Loader2 className="w-4 h-4 animate-spin" /> : <Send className="w-3.5 h-3.5" />}Post
-            </Button>
+              {posting ? <Loader2 className="w-4 h-4 animate-spin" /> : <Send className="w-3.5 h-3.5" />}{pt("Post")} </Button>
           </div>
           {actionError && (
             <p role="alert" className="text-xs text-destructive flex items-center gap-1.5">
@@ -199,16 +198,15 @@ export default function ClubFeed({ club, currentUser, myPlayer, isMember }) {
 
       {/* Instagram-style grid */}
       {loading ? (
-        <div role="status" aria-label="Loading posts" className="flex justify-center py-10"><div className="w-7 h-7 border-4 border-primary/20 border-t-primary rounded-full animate-spin" /></div>
+        <div role="status" aria-label={pt("Loading posts")} className="flex justify-center py-10"><div className="w-7 h-7 border-4 border-primary/20 border-t-primary rounded-full animate-spin" /></div>
       ) : loadError ? (
         <div role="alert" className="bg-card border border-border rounded-none p-5 text-sm text-destructive">{loadError}</div>
       ) : posts.length === 0 ? (
-        <div className="bg-card border border-border rounded-none p-10 text-center text-muted-foreground text-sm">
-          No posts yet. {isMember ? "Be the first to post!" : ""}
+        <div className="bg-card border border-border rounded-none p-10 text-center text-muted-foreground text-sm"> {pt("No posts yet.")} {isMember ? pt("Be the first to post!") : ""}
         </div>
       ) : (
         <>
-          <p className="text-sm text-muted-foreground">{posts.length} post{posts.length !== 1 ? "s" : ""}</p>
+          <p className="text-sm text-muted-foreground">{posts.length} {pt("post")}{posts.length !== 1 ? "s" : ""}</p>
           <div className="grid grid-cols-3 gap-1">
             {posts.map(post => (
               <button key={post.id} type="button" aria-label={`View post by ${post.author_name || club.name}`} onClick={() => setExpandedPost(post)}

@@ -1,3 +1,4 @@
+import { useProfileText } from "@/hooks/useProfileText";
 import IdentityAvatar from "@/components/profile/IdentityAvatar";
 import { useEffect, useRef, useState } from "react";
 import { Heart, Loader2, MessageSquare, Send, Trash2, X } from "lucide-react";
@@ -22,6 +23,7 @@ export default function FeedPostModal({
   renderContent,
   square = false,
 }) {
+  const pt = useProfileText();
   const [comments, setComments] = useState([]);
   const [commentText, setCommentText] = useState("");
   const [submitting, setSubmitting] = useState(false);
@@ -40,7 +42,7 @@ export default function FeedPostModal({
         if (!cancelled) setComments(data);
       })
       .catch((err) => {
-        if (!cancelled) setCommentError(err?.message || "Could not load comments.");
+        if (!cancelled) setCommentError(err?.message || pt("Could not load comments."));
       })
       .finally(() => {
         if (!cancelled) setLoadingComments(false);
@@ -65,7 +67,7 @@ export default function FeedPostModal({
       setCommentText("");
       setTimeout(() => commentsEndRef.current?.scrollIntoView({ behavior: "smooth" }), 100);
     } catch (err) {
-      setCommentError(err?.message || "Could not add comment.");
+      setCommentError(err?.message || pt("Could not add comment."));
     } finally {
       setSubmitting(false);
     }
@@ -97,14 +99,14 @@ export default function FeedPostModal({
             </div>
             <div className="flex-1 min-w-0">
               <p className="font-semibold text-sm text-foreground truncate">{post.author_name}</p>
-              <p className="text-[11px] text-muted-foreground">{post.created_date ? new Date(post.created_date).toLocaleDateString() : ""}</p>
+              <p className="text-[11px] text-muted-foreground">{post.created_date ? pt.date(post.created_date) : ""}</p>
             </div>
             {onDelete && (
-              <button type="button" aria-label="Delete post" onClick={onDelete} className={cn("text-muted-foreground hover:text-destructive transition-colors p-1.5 hover:bg-destructive/10", square ? "rounded-none" : "rounded-lg")}>
+              <button type="button" aria-label={pt("Delete post")} onClick={onDelete} className={cn("text-muted-foreground hover:text-destructive transition-colors p-1.5 hover:bg-destructive/10", square ? "rounded-none" : "rounded-lg")}>
                 <Trash2 className="w-4 h-4" />
               </button>
             )}
-            <button type="button" aria-label="Close post" onClick={onClose} className="text-muted-foreground hover:text-foreground p-1">
+            <button type="button" aria-label={pt("Close post")} onClick={onClose} className="text-muted-foreground hover:text-foreground p-1">
               <X className="w-5 h-5" />
             </button>
           </div>
@@ -123,7 +125,7 @@ export default function FeedPostModal({
                 <Loader2 className="w-4 h-4 animate-spin mx-auto text-muted-foreground" />
               </div>
             ) : comments.length === 0 ? (
-              <p className="text-xs text-muted-foreground text-center py-4">No comments yet. Be the first!</p>
+              <p className="text-xs text-muted-foreground text-center py-4">{pt("No comments yet. Be the first!")}</p>
             ) : (
               comments.map(c => (
                 <div key={c.id} className="flex items-start gap-2">
@@ -133,7 +135,7 @@ export default function FeedPostModal({
                   <div className="flex-1 min-w-0">
                     <span className="text-xs font-semibold text-foreground mr-1.5">{c.author_name}</span>
                     <span className="text-xs text-foreground/80">{c.content}</span>
-                    <p className="text-[10px] text-muted-foreground mt-0.5">{c.created_date ? new Date(c.created_date).toLocaleDateString() : ""}</p>
+                    <p className="text-[10px] text-muted-foreground mt-0.5">{c.created_date ? pt.date(c.created_date) : ""}</p>
                   </div>
                 </div>
               ))
@@ -152,11 +154,11 @@ export default function FeedPostModal({
                   likePending && "opacity-60 cursor-not-allowed")}
               >
                 {likePending ? <Loader2 className="w-5 h-5 animate-spin" /> : <Heart className="w-5 h-5" fill={liked ? "currentColor" : "none"} />}
-                {post.likes_count || 0} likes
+                {post.likes_count || 0} {pt("likes")}
               </button>
               <span className="flex items-center gap-1.5 text-sm text-muted-foreground">
                 <MessageSquare className="w-4 h-4" />
-                {post.comments_count || 0} comments
+                {post.comments_count || 0} {pt("comments")}
               </span>
             </div>
 
@@ -165,7 +167,7 @@ export default function FeedPostModal({
                 <input
                   value={commentText}
                   onChange={e => setCommentText(e.target.value)}
-                  placeholder="Add a comment..."
+                  placeholder={pt("Add a comment...")}
                   className={cn("min-w-0 flex-1 bg-secondary border border-border px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground outline-none focus:border-primary/50", square ? "rounded-none" : "rounded-lg")}
                 />
                 <button type="submit" disabled={submitting || !commentText.trim()}

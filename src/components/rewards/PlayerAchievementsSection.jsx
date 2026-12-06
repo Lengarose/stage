@@ -1,3 +1,4 @@
+import { useProfileText } from "@/hooks/useProfileText";
 import { useState, useEffect } from "react";
 import { stageClient } from "@/api/stageClient";
 import { BADGE_STYLE } from "@/lib/rewardsEngine";
@@ -14,6 +15,7 @@ function BadgePill({ badgeType }) {
 }
 
 export default function PlayerAchievementsSection({ playerId }) {
+  const pt = useProfileText();
   const [items, setItems]     = useState([]);
   const [loading, setLoading] = useState(true);
 
@@ -34,7 +36,7 @@ export default function PlayerAchievementsSection({ playerId }) {
       });
   }, [playerId]);
 
-  if (loading) return <p className="text-xs text-white/40 py-4 text-center">Loading achievements…</p>;
+  if (loading) return <p className="text-xs text-white/40 py-4 text-center">{pt("Loading achievements…")}</p>;
   if (!items.length) return null;
 
   const winnerCount = items.filter(i => i.badge_type === "winner").length;
@@ -43,11 +45,10 @@ export default function PlayerAchievementsSection({ playerId }) {
     <div className="space-y-3">
       <div className="flex items-center justify-between">
         <p className="text-[10px] uppercase tracking-widest text-white/40 font-semibold flex items-center gap-1.5">
-          <Medal className="w-3.5 h-3.5" /> Season Achievements
-        </p>
+          <Medal className="w-3.5 h-3.5" /> {pt("Season Achievements")} </p>
         {winnerCount > 0 && (
           <span className="text-[9px] font-bold text-yellow-400 px-1.5 py-0.5 rounded bg-yellow-500/10 border border-yellow-500/20">
-            {winnerCount} Title{winnerCount !== 1 ? "s" : ""}
+            {winnerCount} {pt("Title")}{winnerCount !== 1 ? "s" : ""}
           </span>
         )}
       </div>

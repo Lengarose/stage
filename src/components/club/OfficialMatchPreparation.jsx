@@ -1,8 +1,10 @@
+import { useProfileText } from "@/hooks/useProfileText";
 import { useEffect, useRef, useState } from 'react';
 import { stageClient } from '@/api/stageClient';
 import { useTranslation } from '@/hooks/useTranslation';
 
 export default function OfficialMatchPreparation({ clubId, fixtureId, players = [], onState, onChanged, hideForbidden = false }) {
+  const pt = useProfileText();
   const { t } = useTranslation();
   const [data, setData] = useState(null);
   const [error, setError] = useState(null);
@@ -44,7 +46,7 @@ export default function OfficialMatchPreparation({ clubId, fixtureId, players = 
     finally { if (alive.current) setBusy(false); }
   }
   const label = id => players.find(player => player.id === id)?.gamertag || data?.player_labels?.[id] || id;
-  const date = value => new Date(value).toLocaleString();
+  const date = value => pt.date(value, { dateStyle: 'short', timeStyle: 'short' });
   const withdraw = data?.selection?.bench.includes(outId);
   if (!data?.official && !error) return null;
   return <section className="space-y-3 border border-white/10 p-4 text-sm" aria-live="polite">

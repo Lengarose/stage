@@ -1,3 +1,4 @@
+import { useProfileText } from "@/hooks/useProfileText";
 import { useState } from "react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
@@ -32,6 +33,7 @@ const INTENT_CONFIG = {
 };
 
 export default function PropertyStoreModal({ open, onClose, item, intent = "invest", playerStc, onConfirm, purchasing }) {
+  const pt = useProfileText();
   const [selectedCity, setSelectedCity] = useState(null);
 
   if (!item) return null;
@@ -79,7 +81,7 @@ export default function PropertyStoreModal({ open, onClose, item, intent = "inve
               <span className="text-sm font-bold text-foreground">{formatSTC(price)}</span>
             </div>
             <span className={cn("text-xs font-semibold", canAfford ? "text-success" : "text-destructive")}>
-              {canAfford ? `Balance: ${formatSTC(playerStc)}` : "Insufficient STC"}
+              {canAfford ? `Balance: ${formatSTC(playerStc)}` : pt("Insufficient STC")}
             </span>
           </div>
 
@@ -90,9 +92,7 @@ export default function PropertyStoreModal({ open, onClose, item, intent = "inve
           {item.weekly_maintenance_stc > 0 && (
             <div className="flex items-start gap-2 px-3 py-2.5 rounded-xl bg-warning/10 border border-warning/20">
               <span className="text-sm shrink-0">⚙️</span>
-              <p className="text-xs text-warning">
-                Weekly maintenance: <strong>{formatSTC(item.weekly_maintenance_stc)}/wk</strong> — automatically deducted from your STC.
-              </p>
+              <p className="text-xs text-warning"> {pt("Weekly maintenance:")} <strong>{formatSTC(item.weekly_maintenance_stc)}{pt("/wk")}</strong> {pt("— automatically deducted from your STC.")} </p>
             </div>
           )}
 
@@ -100,8 +100,7 @@ export default function PropertyStoreModal({ open, onClose, item, intent = "inve
           {isProperty && (
             <div>
               <p className="text-xs text-muted-foreground uppercase tracking-wider font-bold mb-2 flex items-center gap-1">
-                <MapPin className="w-3 h-3" /> Choose Location (optional)
-              </p>
+                <MapPin className="w-3 h-3" /> {pt("Choose Location (optional)")} </p>
               <div className="grid grid-cols-2 gap-2">
                 {PROPERTY_CITIES.map(city => (
                   <button

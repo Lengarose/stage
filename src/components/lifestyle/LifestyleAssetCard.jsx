@@ -1,3 +1,4 @@
+import { useProfileText } from "@/hooks/useProfileText";
 import { cn } from '@/lib/utils';
 import { LIFESTYLE_TIER_STYLES, getAssetImage, formatSTC, categoryEmoji } from '@/lib/lifestyleItems';
 import { ShoppingCart, CalendarClock, TrendingUp, Tag, Lock, Check, RefreshCw } from 'lucide-react';
@@ -7,6 +8,7 @@ function isEnabled(value) {
 }
 
 export default function LifestyleAssetCard({ item, playerStc = 0, purchases = [], onAction }) {
+  const pt = useProfileText();
   const tier = LIFESTYLE_TIER_STYLES[item.tier] || LIFESTYLE_TIER_STYLES.standard;
   const imgUrl = getAssetImage(item);
   const canBuyItem = isEnabled(item.can_buy);
@@ -50,7 +52,7 @@ export default function LifestyleAssetCard({ item, playerStc = 0, purchases = []
 
         {/* Tier badge */}
         <div className={cn('absolute top-3 right-3 text-[10px] font-bold uppercase tracking-widest px-2.5 py-1 rounded-full backdrop-blur-sm', tier.badge)}>
-          {tier.label}
+          {pt(tier.label)}
         </div>
 
         {/* Category emoji */}
@@ -61,17 +63,17 @@ export default function LifestyleAssetCard({ item, playerStc = 0, purchases = []
         {/* Ownership badges */}
         {isOwned && (
           <div className="absolute bottom-3 left-3 flex items-center gap-1.5 bg-emerald-500/90 text-black text-[10px] font-bold px-2.5 py-1.5 rounded-full">
-            <Check className="w-3 h-3" /> Owned{ownedCount > 1 ? ` x${ownedCount}` : ''}
+            <Check className="w-3 h-3" /> {pt("Owned")}{ownedCount > 1 ? ` x${ownedCount}` : ''}
           </div>
         )}
         {isRenting && !isOwned && (
           <div className="absolute bottom-3 left-3 flex items-center gap-1.5 bg-blue-500/90 text-white text-[10px] font-bold px-2.5 py-1.5 rounded-full">
-            <CalendarClock className="w-3 h-3" /> Renting{rentalCount > 1 ? ` x${rentalCount}` : ''}
+            <CalendarClock className="w-3 h-3" /> {pt("Renting")}{rentalCount > 1 ? ` x${rentalCount}` : ''}
           </div>
         )}
         {isInvesting && (
           <div className={cn('absolute bottom-3', (isOwned || isRenting) ? 'right-3' : 'left-3', 'flex items-center gap-1.5 bg-amber-500/90 text-black text-[10px] font-bold px-2.5 py-1.5 rounded-full')}>
-            <TrendingUp className="w-3 h-3" /> Investing{investCount > 1 ? ` x${investCount}` : ''}
+            <TrendingUp className="w-3 h-3" /> {pt("Investing")}{investCount > 1 ? ` x${investCount}` : ''}
           </div>
         )}
 
@@ -96,7 +98,7 @@ export default function LifestyleAssetCard({ item, playerStc = 0, purchases = []
         <div className="space-y-1.5 pt-2 border-t border-white/10">
           {canBuyItem && Number(item.price_stc || 0) > 0 && (
             <div className="flex items-center justify-between text-xs">
-              <span className="flex items-center gap-1.5 text-muted-foreground"><ShoppingCart className="w-3 h-3" /> Buy</span>
+              <span className="flex items-center gap-1.5 text-muted-foreground"><ShoppingCart className="w-3 h-3" /> {pt("Buy")}</span>
               <span className={cn('font-semibold', canAffordBuy ? 'text-emerald-400' : 'text-muted-foreground')}>
                 {formatSTC(item.price_stc)} STC
               </span>
@@ -104,7 +106,7 @@ export default function LifestyleAssetCard({ item, playerStc = 0, purchases = []
           )}
           {canRentItem && Number(item.rent_price_stc || 0) > 0 && (
             <div className="flex items-center justify-between text-xs">
-              <span className="flex items-center gap-1.5 text-muted-foreground"><CalendarClock className="w-3 h-3" /> Rent/{item.rent_duration_days}d</span>
+              <span className="flex items-center gap-1.5 text-muted-foreground"><CalendarClock className="w-3 h-3" /> {pt("Rent/")}{item.rent_duration_days}d</span>
               <span className={cn('font-semibold', canAffordRent ? 'text-blue-400' : 'text-muted-foreground')}>
                 {formatSTC(item.rent_price_stc)} STC
               </span>
@@ -112,7 +114,7 @@ export default function LifestyleAssetCard({ item, playerStc = 0, purchases = []
           )}
           {canInvestItem && Number(item.invest_price_stc || 0) > 0 && (
             <div className="flex items-center justify-between text-xs">
-              <span className="flex items-center gap-1.5 text-muted-foreground"><TrendingUp className="w-3 h-3" /> Invest</span>
+              <span className="flex items-center gap-1.5 text-muted-foreground"><TrendingUp className="w-3 h-3" /> {pt("Invest")}</span>
               <span className={cn('font-semibold', canAffordInvest ? 'text-amber-400' : 'text-muted-foreground')}>
                 {formatSTC(item.invest_price_stc)} STC
                 <span className="text-emerald-400 ml-1">+{item.invest_return_rate}%</span>
@@ -121,13 +123,13 @@ export default function LifestyleAssetCard({ item, playerStc = 0, purchases = []
           )}
           {item.weekly_maintenance_stc > 0 && (
             <div className="flex items-center justify-between text-xs">
-              <span className="flex items-center gap-1.5 text-muted-foreground"><RefreshCw className="w-3 h-3" /> Upkeep/wk</span>
+              <span className="flex items-center gap-1.5 text-muted-foreground"><RefreshCw className="w-3 h-3" /> {pt("Upkeep/wk")}</span>
               <span className="font-semibold text-orange-400">{formatSTC(item.weekly_maintenance_stc)} STC</span>
             </div>
           )}
           {canSellItem && Number(item.sell_value_percent || 0) > 0 && isOwned && (
             <div className="flex items-center justify-between text-xs">
-              <span className="flex items-center gap-1.5 text-muted-foreground"><Tag className="w-3 h-3" /> Sell value</span>
+              <span className="flex items-center gap-1.5 text-muted-foreground"><Tag className="w-3 h-3" /> {pt("Sell value")}</span>
               <span className="font-semibold text-foreground/60">
                 ~{formatSTC(Math.floor(Number(ownedPurchase?.price_paid_stc || item.price_stc || 0) * item.sell_value_percent / 100))} STC
               </span>
@@ -139,7 +141,7 @@ export default function LifestyleAssetCard({ item, playerStc = 0, purchases = []
         <div className="flex flex-wrap gap-1.5 pt-1">
           {canBuy && (
             <ActionBtn
-              label={isOwned && allowsMultiple ? 'Buy Again' : 'Buy'}
+              label={isOwned && allowsMultiple ? pt("Buy Again") : pt("Buy")}
               icon={<ShoppingCart className="w-3 h-3" />}
               color="emerald"
               disabled={!canAffordBuy}
@@ -148,7 +150,7 @@ export default function LifestyleAssetCard({ item, playerStc = 0, purchases = []
           )}
           {canRent && (
             <ActionBtn
-              label="Rent"
+              label={pt("Rent")}
               icon={<CalendarClock className="w-3 h-3" />}
               color="blue"
               disabled={!canAffordRent}
@@ -157,7 +159,7 @@ export default function LifestyleAssetCard({ item, playerStc = 0, purchases = []
           )}
           {canInvest && (
             <ActionBtn
-              label={isInvesting && allowsMultiple ? 'Invest Again' : 'Invest'}
+              label={isInvesting && allowsMultiple ? pt("Invest Again") : pt("Invest")}
               icon={<TrendingUp className="w-3 h-3" />}
               color="amber"
               disabled={!canAffordInvest}
@@ -166,7 +168,7 @@ export default function LifestyleAssetCard({ item, playerStc = 0, purchases = []
           )}
           {isOwned && canSellItem && (
             <ActionBtn
-              label="Sell"
+              label={pt("Sell")}
               icon={<Tag className="w-3 h-3" />}
               color="muted"
               onClick={() => onAction?.('sell', item, ownedPurchase)}

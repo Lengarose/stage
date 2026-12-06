@@ -1,3 +1,4 @@
+import { useInboxText } from '@/hooks/useInboxText';
 /**
  * InboxContractOffer — renders inside InboxMessageDetail when message_type === "contract_offer".
  * Allows the player (or club president) to Accept, Decline, or Counter the contract directly from Inbox.
@@ -26,8 +27,10 @@ import { getContractTypeLabel } from "@/lib/contractTypeLabels";
 const TARGET_TYPE_VALUES = ["min", "exact", "range"];
 
 export default function InboxContractOffer({ message, onActioned }) {
+  const it = useInboxText();
   const { t } = useTranslation();
-  const tx = withTranslationFallback(t);
+  const translate = withTranslationFallback(t);
+  const tx = (key, fallback, params) => it(translate(key, fallback, params));
   const { offersAvailable: realtimeWindowOpen, officialRecruitment, loading: transferWindowLoading } = useTransferWindowStatus();
   const [contract, setContract] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -266,14 +269,14 @@ export default function InboxContractOffer({ message, onActioned }) {
   }[contract.status] || contract.status;
 
   return (
-    <div className="mt-5 space-y-4"><p className="text-xs text-white/60">Historical correspondence. The current linked contract controls which responses are available. A recorded bonus promise is not a payment receipt.</p><p className="text-xs text-blue-100">{card?`Current Card Level ${card.level}: ${formatSTC(salaryBand.min)}–${formatSTC(salaryBand.max)} per week for new proposed terms.`:'Loading current Card Level…'}</p>
+    <div className="mt-5 space-y-4"><p className="text-xs text-white/60">{it("Historical correspondence. The current linked contract controls which responses are available. A recorded bonus promise is not a payment receipt.")}</p><p className="text-xs text-blue-100">{card?`${it("Current Card Level")} ${card.level}: ${formatSTC(salaryBand.min)}–${formatSTC(salaryBand.max)} ${it("per week for new proposed terms.")}`:it('Loading current Card Level…')}</p>
       {/* Contract summary card */}
       <div className="rounded-none border border-border bg-secondary/40 overflow-hidden">
         <div className="px-4 py-3 bg-primary/10 border-b border-border flex items-center justify-between gap-3 flex-wrap">
           <div className="flex items-center gap-2">
             <Gamepad2 className="w-4 h-4 text-primary" />
             <span className="font-bold text-foreground text-sm capitalize">
-              {contractTypeLabel} {contractType !== "ownership" && tx("commonPages.icoContract", "Contract")}
+              {it(contractTypeLabel)} {contractType !== "ownership" && tx("commonPages.icoContract", "Contract")}
             </span>
             {contract.negotiation_round > 0 && (
               <span className="text-[10px] font-bold px-2 py-0.5 rounded-none bg-white/5 text-blue-100 border border-white/20">
@@ -287,14 +290,14 @@ export default function InboxContractOffer({ message, onActioned }) {
             contract.status === "pending_window" ? "bg-blue-500/20 text-blue-400 border-blue-500/30" :
             "bg-warning/20 text-blue-100 border-warning/30"
           )}>
-            {statusLabel}
+            {it(statusLabel)}
           </span>
         </div>
 
         <div className="p-4 grid grid-cols-2 sm:grid-cols-3 gap-3">
           <div>
             <p className="text-[10px] text-muted-foreground uppercase tracking-wider mb-0.5">{tx("commonPages.icoDuration", "Duration")}</p>
-            <p className="text-sm font-medium text-foreground">{contract.end_date?new Date(contract.end_date).toLocaleDateString():'Historical duration recorded in Club Office'}</p>
+            <p className="text-sm font-medium text-foreground">{contract.end_date?it.date(contract.end_date):it('Historical duration recorded in Club Office')}</p>
           </div>
           {contract.weekly_salary_stc > 0 && (
             <div>
@@ -339,8 +342,8 @@ export default function InboxContractOffer({ message, onActioned }) {
                 return (
                   <div key={i} className="text-xs text-muted-foreground flex items-center gap-2">
                     <span className="w-1.5 h-1.5 rounded-none bg-primary/50 shrink-0" />
-                    <span className="text-foreground font-medium">{statMeta?.label || t.stat}</span>
-                    <span>— {t.type === "min" ? "≥" : t.type === "exact" ? "=" : "between"} {t.value}{t.type === "range" ? `–${t.value_max}` : ""}{t.unit || ""}</span>
+                    <span className="text-foreground font-medium">{it(statMeta?.label || t.stat)}</span>
+                    <span>— {t.type === "min" ? "≥" : t.type === "exact" ? "=" : it("between")} {t.value}{t.type === "range" ? `–${t.value_max}` : ""}{t.unit || ""}</span>
                   </div>
                 );
               })}
@@ -351,7 +354,7 @@ export default function InboxContractOffer({ message, onActioned }) {
 
       {error && (
         <div className="px-3 py-2 rounded-none bg-destructive/10 border border-destructive/30 text-sm text-destructive">
-          {error}
+          {it(error)}
         </div>
       )}
 
@@ -365,7 +368,7 @@ export default function InboxContractOffer({ message, onActioned }) {
             : "bg-muted/30 border-border text-muted-foreground"
         }`}>
           <Clock className="w-3.5 h-3.5 shrink-0" />
-          {officialRecruitment ? "Official transfer eligibility is checked when you respond." : windowOpen === true
+          {officialRecruitment ? it("Official transfer eligibility is checked when you respond.") : windowOpen === true
             ? tx("commonPages.icoWindowOpenImmediate", "Transfer window open. Accepting will activate this contract immediately.")
             : windowOpen === false
             ? tx("commonPages.icoWindowClosedQueue", "Transfer window is closed. Accepting will queue the transfer.")
@@ -440,7 +443,7 @@ export default function InboxContractOffer({ message, onActioned }) {
               <input
                 type="number" min="0" value={counterSalary}
                 onChange={e => setCounterSalary(e.target.value)}
-                placeholder="e.g. 100000"
+                placeholder={it("e.g. 100000")}
                 className="w-full px-3 py-2 rounded-none bg-secondary border border-border text-sm text-foreground focus:outline-none focus:ring-1 focus:ring-success"
               />
             </div>
@@ -449,7 +452,7 @@ export default function InboxContractOffer({ message, onActioned }) {
               <input
                 type="number" min="0" value={counterBonus}
                 onChange={e => setCounterBonus(e.target.value)}
-                placeholder="e.g. 50000"
+                placeholder={it("e.g. 50000")}
                 className="w-full px-3 py-2 rounded-none bg-secondary border border-border text-sm text-foreground focus:outline-none focus:ring-1 focus:ring-warning"
               />
             </div>
@@ -458,7 +461,7 @@ export default function InboxContractOffer({ message, onActioned }) {
               <input
                 type="number" min="0" value={counterFee}
                 onChange={e => setCounterFee(e.target.value)}
-                placeholder="e.g. 0"
+                placeholder={it("e.g. 0")}
                 className="w-full px-3 py-2 rounded-none bg-secondary border border-border text-sm text-foreground focus:outline-none focus:ring-1 focus:ring-primary"
               />
             </div>
@@ -490,7 +493,7 @@ export default function InboxContractOffer({ message, onActioned }) {
                       onChange={e => updateTarget(idx, "stat", e.target.value)}
                       className="flex-1 px-2 py-1.5 rounded-none bg-secondary border border-border text-xs text-foreground focus:outline-none"
                     >
-                      {PERFORMANCE_STAT_OPTIONS.map(s => <option key={s.value} value={s.value}>{s.label}</option>)}
+                      {PERFORMANCE_STAT_OPTIONS.map(s => <option key={s.value} value={s.value}>{it(s.label)}</option>)}
                     </select>
                     <select
                       value={target.type}

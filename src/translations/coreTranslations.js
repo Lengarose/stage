@@ -1458,7 +1458,7 @@ export function getCoreTranslations(language) {
     ...core,
     auth: { ...core.auth, ...onboardingTranslations.en.auth, ...onboardingTranslations[language]?.auth },
     tutorial: { ...onboardingTranslations.en.tutorial, ...onboardingTranslations[language]?.tutorial },
-    commonPages: { ...core.commonPages, ...onboardingTranslations.en.commonPages, ...onboardingTranslations[language]?.commonPages, ...dashboardTranslations.en, ...dashboardTranslations[language], landHeroStage: "STAGE", landV2FooterBrand: "STAGE League" },
+    commonPages: { ...core.commonPages, ...onboardingTranslations.en.commonPages, ...onboardingTranslations[language]?.commonPages, ...dashboardTranslations.en, ...dashboardTranslations[language], ...(language === "nl" ? { profLeaveClubFailed: "De club kon niet worden verlaten.", profOperations: "Clubbeheer", cdPresident: "Manager", clubWinRate: "Winstpercentage", ppCareerAvgRating: "Gem. beoordeling", playerPhotoFrame: "Fotokader", playerFrameRectangle: "Rechthoek", playerFrameParallelogram: "Parallellogram", playerFrameCircle: "Cirkel" } : {}), landHeroStage: "STAGE", landV2FooterBrand: "STAGE League" },
     languageNames: Object.fromEntries(SUPPORTED_LANGUAGES.map(({value}) => [value, names[value] || languageNames.en[value]])),
     walkthrough: guides,
     admin: applyAdminLabelPatches(mergeAdminExtras(getAdminTranslations(language), language), language),

@@ -1,0 +1,19 @@
+<!doctype html><html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Dutch profile preview</title></head><body><div id="root"></div><script type="module">
+import React from 'react';import {createRoot} from 'react-dom/client';import {BrowserRouter} from 'react-router-dom';
+import '/src/registerFonts.js';import '/src/index.css';
+import {stageClient} from '/src/api/stageClient.js';import {TranslationProvider} from '/src/lib/TranslationContext.jsx';import {AuthProvider} from '/src/lib/AuthContext.jsx';
+import Profile from '/src/pages/Profile.jsx';import PlayerProfile from '/src/pages/PlayerProfile.jsx';import ClubDetail from '/src/pages/ClubDetail.jsx';
+// Isolated UI preview: every data read and mutation is mocked. Never calls a backend.
+localStorage.setItem('language',new URLSearchParams(location.search).get('language')||'nl');
+const player={id:'preview-player',email:'preview@example.invalid',gamertag:'STAGE Speler',club_id:'preview-club',position:'CDM',secondary_position:'CM',country:'Belgium',country_code:'BE',platform:'PS5',stc:22000,credits:150,subscription_tier:'plus',subscription_status:'active',created_date:'2026-01-01'};
+const user={id:'preview-user',email:player.email,player_id:player.id};
+const club={id:'preview-club',name:'Preview FC',tag:'PFC',region:'Europe',country:'Belgium',country_code:'BE',platform:'PS5',owner_email:user.email,president_email:user.email,president_user_id:user.id,president_player_id:player.id,created_date:'2026-01-01',stc_balance:1000000};
+stageClient.auth.hasToken=()=>false;stageClient.auth.isAuthenticated=async()=>true;stageClient.auth.me=async()=>user;
+for(const entity of Object.values(stageClient.entities)){entity.filter=async()=>[];entity.list=async()=>[];entity.get=async()=>null;entity.subscribe=()=>()=>{};for(const method of ['create','update','delete','bulkCreate'])entity[method]=async()=>({});}
+stageClient.entities.Player.get=async()=>player;stageClient.entities.Player.filter=async()=>[player];stageClient.entities.Club.get=async()=>club;stageClient.entities.Club.filter=async()=>[club];stageClient.entities.Club.list=async()=>[club];
+stageClient.profileMatches.list=async()=>[];stageClient.functions.invoke=async()=>({data:{}});
+stageClient.http.get=async path=>path.includes('contract-options')?{card:{level:2},band:{min:5000,max:10000},durations:[{duration_type:'twelve_weeks',label:'12 weeks'}],remaining_weekly_stc:100000,cash_stc:1000000}:path.includes('card-progressions')?{level:2,total_xp:600,xp_in_level:100,xp_to_next_level:500}:path.includes('player-careers')?{player_career:{matches:4,goals:2,assists:1},club_career:{},history:[]}:path.includes('club-board')?{agreements:[],proposals:[],objectives:[],reviews:[],payroll:[],finance:{agreements:[],proposals:[],wage_budget_stc:100000,committed_weekly_stc:0,remaining_weekly_stc:100000,balance_stc:1000000}}:path.includes('trophy-placements')?{placements:[],awards:[],trophies:[]}:[];
+for(const method of ['post','patch','delete'])stageClient.http[method]=async()=>({});
+const view=new URLSearchParams(location.search).get('view');const page=view==='club'?React.createElement(ClubDetail,{overrideClubId:club.id}):view==='player'?React.createElement(PlayerProfile,{overridePlayerId:player.id}):React.createElement(Profile,{initialView:view==='edit'?'edit_player':'profile'});
+createRoot(document.getElementById('root')).render(React.createElement(BrowserRouter,null,React.createElement(TranslationProvider,null,React.createElement(AuthProvider,null,page))));
+</script></body></html>

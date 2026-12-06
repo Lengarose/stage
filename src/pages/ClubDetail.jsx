@@ -1,3 +1,4 @@
+import { useProfileText } from "@/hooks/useProfileText";
 import IdentityAvatar from "@/components/profile/IdentityAvatar";
 import { CardLevelBadge } from "@/components/card/CardProgression";
 import { useState, useEffect, useRef, useId } from "react";
@@ -97,13 +98,13 @@ function getNextFixture(fixtures = []) {
   }) || scheduled[0] || null;
 }
 
-function formatClubFixtureLabel(fixture, clubId) {
-  if (!fixture) return "No scheduled fixture";
+function formatClubFixtureLabel(fixture, clubId, pt) {
+  if (!fixture) return pt("No scheduled fixture");
   const isHome = String(fixture.home_club_id || "") === String(clubId || "");
   const opponent = isHome ? fixture.away_club_name : fixture.home_club_name;
   const date = fixture.scheduled_date || fixture.match_date;
-  const when = date ? new Date(date).toLocaleDateString(undefined, { month: "short", day: "numeric" }) : "Scheduled";
-  return `${when} vs ${opponent || "Opponent"}`;
+  const when = date ? pt.date(date, { month: "short", day: "numeric" }) : pt("Scheduled");
+  return `${when} vs ${opponent || pt("Opponent")}`;
 }
 
 function activeCompetitionCount(...collections) {
@@ -131,6 +132,7 @@ function ClubOverviewPanel({
   myPlayer,
   isMember,
 }) {
+  const pt = useProfileText();
   const totalGames = wins + draws + losses;
   const leaders = asObjectArray(players)
     .map((player) => ({
@@ -142,28 +144,28 @@ function ClubOverviewPanel({
 
   return (
     <div className="grid gap-4 xl:grid-cols-[1.12fr_0.88fr]">
-      <GamerSectionCard title="Club Command" className="border-amber-300/20">
+      <GamerSectionCard title={pt("Club Command")} className="border-amber-300/20">
         <div className="grid gap-3 sm:grid-cols-4">
-          <GamerStatTile label="Squad" value={players.length} sub="Players" accent="cyan" tinted />
-          <GamerStatTile label="Record" value={`${wins}-${draws}-${losses}`} sub={`${totalGames} played`} accent="gold" tinted />
-          <GamerStatTile label="Win Rate" value={`${winRate}%`} sub="Completed matches" accent="green" tinted />
-          <GamerStatTile label="Events" value={activeCompetitions} sub="Active routes" accent="sky" tinted />
+          <GamerStatTile label={pt("Squad")} value={players.length} sub={pt("Players")} accent="cyan" tinted />
+          <GamerStatTile label={pt("Record")} value={`${wins}-${draws}-${losses}`} sub={`${totalGames} ${pt("played")}`} accent="gold" tinted />
+          <GamerStatTile label={pt("Win Rate")} value={`${winRate}%`} sub={pt("Completed matches")} accent="green" tinted />
+          <GamerStatTile label={pt("Events")} value={activeCompetitions} sub={pt("Active routes")} accent="sky" tinted />
         </div>
         <div className="mt-4 grid gap-3 md:grid-cols-2">
           <div className="border border-white/10 bg-white/[0.03] p-4">
-            <p className="flex items-center gap-2 text-[10px] font-black uppercase tracking-[0.2em] text-white/40"><CalendarClock className="h-3.5 w-3.5 text-cyan-300" /> Next Fixture</p>
-            <p className="mt-2 line-clamp-2 font-heading text-xl font-black uppercase text-white">{formatClubFixtureLabel(nextFixture, clubId)}</p>
-            <p className="mt-1 text-xs text-white/42">{nextFixture?.competition_context || nextFixture?.type || "GameDay schedule"}</p>
+            <p className="flex items-center gap-2 text-[10px] font-black uppercase tracking-[0.2em] text-white/40"><CalendarClock className="h-3.5 w-3.5 text-cyan-300" /> {pt("Next Fixture")}</p>
+            <p className="mt-2 line-clamp-2 font-heading text-xl font-black uppercase text-white">{formatClubFixtureLabel(nextFixture, clubId, pt)}</p>
+            <p className="mt-1 text-xs text-white/42">{nextFixture?.competition_context || pt(nextFixture?.type || "GameDay schedule")}</p>
           </div>
           <div className="border border-white/10 bg-white/[0.03] p-4">
-            <p className="flex items-center gap-2 text-[10px] font-black uppercase tracking-[0.2em] text-white/40"><Shield className="h-3.5 w-3.5 text-amber-300" /> Identity</p>
+            <p className="flex items-center gap-2 text-[10px] font-black uppercase tracking-[0.2em] text-white/40"><Shield className="h-3.5 w-3.5 text-amber-300" /> {pt("Identity")}</p>
             <p className="mt-2 truncate font-heading text-xl font-black uppercase text-white">{club?.tag ? `[${club.tag}]` : club?.name || "Club"}</p>
-            <p className="mt-1 text-xs text-white/42">{club?.platform || "Platform"} · {club?.region || "Region"}</p>
+            <p className="mt-1 text-xs text-white/42">{club?.platform || "Platform"} · {pt(club?.region || "Region")}</p>
           </div>
         </div>
       </GamerSectionCard>
 
-      <GamerSectionCard title="Squad Signal" className="border-cyan-300/20">
+      <GamerSectionCard title={pt("Squad Signal")} className="border-cyan-300/20">
         {leaders.length ? (
           <div className="space-y-2">
             {leaders.map(({ player, rating }, index) => (
@@ -173,20 +175,20 @@ function ClubOverviewPanel({
                 className="flex items-center justify-between gap-3 border border-white/10 bg-white/[0.03] px-3 py-2 hover:border-cyan-300/25 hover:bg-cyan-300/8"
               >
                 <div className="min-w-0">
-                  <p className="truncate font-bold text-white">{player.gamertag || player.display_name || "Player"}</p>
-                  <p className="text-xs text-white/40">{player.position || "Squad"} {player.shirt_number ? `#${player.shirt_number}` : ""}</p>
+                  <p className="truncate font-bold text-white">{player.gamertag || player.display_name || pt("Player")}</p>
+                  <p className="text-xs text-white/40">{player.position || pt("Squad")} {player.shirt_number ? `#${player.shirt_number}` : ""}</p>
                 </div>
                 <span className="font-heading text-xl font-black text-amber-200">{rating ? Math.round(rating) : "-"}</span>
               </Link>
             ))}
           </div>
         ) : (
-          <div className="border border-white/10 bg-white/[0.03] p-6 text-center text-sm text-white/42">No squad players yet.</div>
+          <div className="border border-white/10 bg-white/[0.03] p-6 text-center text-sm text-white/42">{pt("No squad players yet.")}</div>
         )}
       </GamerSectionCard>
 
       <div className="xl:col-span-2">
-        <GamerSectionCard title="Club Feed Preview">
+        <GamerSectionCard title={pt("Club Feed Preview")}>
           <ClubFeed club={club} currentUser={currentUser} myPlayer={myPlayer} isMember={isMember} />
         </GamerSectionCard>
       </div>
@@ -271,6 +273,7 @@ function ClubPresidentChip({ club, president }) {
 }
 
 export default function ClubDetail({ overrideClubId, tournamentId = null } = {}) {
+  const pt = useProfileText();
   const { t } = useTranslation();
   const { user: authUser } = useAuth();
   const params = useParams();
@@ -654,7 +657,7 @@ export default function ClubDetail({ overrideClubId, tournamentId = null } = {})
     const target = asObject(targetPlayer);
     if (!target?.id) return;
     const confirmMessage = t("commonPages.cdRemoveRoleConfirm");
-    if (!(await swalConfirm(confirmMessage === "commonPages.cdRemoveRoleConfirm" ? "Remove this player's club role?" : confirmMessage))) return;
+    if (!(await swalConfirm(confirmMessage === "commonPages.cdRemoveRoleConfirm" ? pt("Remove this player's club role?") : confirmMessage))) return;
     await stageClient.entities.Player.update(target.id, { club_roles: [], role: "member" });
     setPlayers((prev) => asObjectArray(prev).map((player) => (
       player.id === target.id ? { ...player, club_roles: [], role: "member" } : player
@@ -665,7 +668,7 @@ export default function ClubDetail({ overrideClubId, tournamentId = null } = {})
     const target = asObject(targetPlayer);
     if (!target?.id) return;
     const confirmMessage = t("commonPages.cdReleasePlayerConfirm");
-    if (!(await swalConfirm(confirmMessage === "commonPages.cdReleasePlayerConfirm" ? "Release this player from the club?" : confirmMessage))) return;
+    if (!(await swalConfirm(confirmMessage === "commonPages.cdReleasePlayerConfirm" ? pt("Release this player from the club?") : confirmMessage))) return;
     if (contract?.id) {
       await stageClient.functions.invoke("contractManagement", { action: "terminate", contract_id: contract.id });
     } else {
@@ -813,12 +816,11 @@ export default function ClubDetail({ overrideClubId, tournamentId = null } = {})
           <AlertDialogContent className="rounded-none bg-[#0d1225] border-white/10">
             <AlertDialogHeader>
               <AlertDialogTitle className="text-white">{t("commonPages.cdDeleteClub")}</AlertDialogTitle>
-              <AlertDialogDescription className="text-white/50">
-                Are you sure you want to permanently close {club?.name}?
-                <span className="mt-3 block">• All player and management contracts end. Pending offers are cancelled.</span>
-                <span className="mt-2 block">• Members are released as free agents and receive an Inbox notice.</span>
-                <span className="mt-2 block">• Previous results, achievements and payment history are preserved.</span>
-                <span className="mt-3 block">Active competition entries must be withdrawn through Admin before deletion can proceed.</span>
+              <AlertDialogDescription className="text-white/50"> {pt("Are you sure you want to permanently close")} {club?.name}?
+                <span className="mt-3 block">{pt("• All player and management contracts end. Pending offers are cancelled.")}</span>
+                <span className="mt-2 block">{pt("• Members are released as free agents and receive an Inbox notice.")}</span>
+                <span className="mt-2 block">{pt("• Previous results, achievements and payment history are preserved.")}</span>
+                <span className="mt-3 block">{pt("Active competition entries must be withdrawn through Admin before deletion can proceed.")}</span>
               </AlertDialogDescription>
             </AlertDialogHeader>
             {deleteError && <p role="alert" className="text-sm text-red-300">{deleteError}</p>}
@@ -851,12 +853,11 @@ export default function ClubDetail({ overrideClubId, tournamentId = null } = {})
         <AlertDialogContent className="rounded-none bg-[#0d1225] border-white/10">
           <AlertDialogHeader>
             <AlertDialogTitle className="text-white">{t("commonPages.cdDeleteClub")}</AlertDialogTitle>
-            <AlertDialogDescription className="text-white/50">
-              Are you sure you want to permanently close {club?.name}?
-                <span className="mt-3 block">• All player and management contracts end. Pending offers are cancelled.</span>
-                <span className="mt-2 block">• Members are released as free agents and receive an Inbox notice.</span>
-                <span className="mt-2 block">• Previous results, achievements and payment history are preserved.</span>
-                <span className="mt-3 block">Active competition entries must be withdrawn through Admin before deletion can proceed.</span>
+            <AlertDialogDescription className="text-white/50"> {pt("Are you sure you want to permanently close")} {club?.name}?
+                <span className="mt-3 block">{pt("• All player and management contracts end. Pending offers are cancelled.")}</span>
+                <span className="mt-2 block">{pt("• Members are released as free agents and receive an Inbox notice.")}</span>
+                <span className="mt-2 block">{pt("• Previous results, achievements and payment history are preserved.")}</span>
+                <span className="mt-3 block">{pt("Active competition entries must be withdrawn through Admin before deletion can proceed.")}</span>
             </AlertDialogDescription>
           </AlertDialogHeader>
           {deleteError && <p role="alert" className="text-sm text-red-300">{deleteError}</p>}
@@ -1073,7 +1074,7 @@ export default function ClubDetail({ overrideClubId, tournamentId = null } = {})
 
           {/* Fixtures */}
           <TabsContent value="fixtures" className="px-4 pt-4 pb-6">
-            {(isOwner || isPresident) && <Link to={`/register-league?club=${encodeURIComponent(id)}`} className="mb-4 inline-flex min-h-11 items-center font-semibold">Your club’s regional participation →</Link>}
+            {(isOwner || isPresident) && <Link to={`/register-league?club=${encodeURIComponent(id)}`} className="mb-4 inline-flex min-h-11 items-center font-semibold">{pt("Your club’s regional participation →")}</Link>}
             <ClubFixturesPanel
               clubId={id}
               clubPlayers={safePlayers}
@@ -1177,6 +1178,7 @@ const CLUB_OFFICE_SECTIONS = [
 ];
 
 function ClubOfficePanel({ club, players, myPlayer, isOwner, onPlayerReleased, onClubUpdate }) {
+  const pt = useProfileText();
   const { t } = useTranslation();
   const [activeSection, setActiveSection] = useState("contracts");
   const [auditLogs, setAuditLogs] = useState([]);
@@ -1222,7 +1224,7 @@ function ClubOfficePanel({ club, players, myPlayer, isOwner, onPlayerReleased, o
             )}
           >
             <Icon className={cn("h-4 w-4", activeSection === sectionId ? "text-[#f5c542]" : "text-white/30")} />
-            {label}
+            {pt(label)}
             {activeSection === sectionId ? (
               <span className="absolute inset-x-0 -bottom-px h-[2px] bg-gradient-to-r from-[#f5c542] via-[#55d9ff] to-transparent" />
             ) : null}
@@ -1241,12 +1243,12 @@ function ClubOfficePanel({ club, players, myPlayer, isOwner, onPlayerReleased, o
             onPlayerReleased={onPlayerReleased}
           />
         ) : (
-          <OfficeLockedSection title="Contracts" />
+          <OfficeLockedSection title={pt("Contracts")} />
         )
       ) : null}
 
       {activeSection === "finance" ? (
-        isOwner ? <ClubFinanceTab club={club} /> : <OfficeLockedSection title="Finance" />
+        isOwner ? <ClubFinanceTab club={club} /> : <OfficeLockedSection title={pt("Finance")} />
       ) : null}
 
       {activeSection === "stadium" ? (
@@ -1257,7 +1259,7 @@ function ClubOfficePanel({ club, players, myPlayer, isOwner, onPlayerReleased, o
             onUpdate={onClubUpdate}
           />
         ) : (
-          <OfficeLockedSection title="Stadium" />
+          <OfficeLockedSection title={pt("Stadium")} />
         )
       ) : null}
 
@@ -1279,27 +1281,27 @@ function ClubOfficePanel({ club, players, myPlayer, isOwner, onPlayerReleased, o
 }
 
 function OfficeLockedSection({ title }) {
+  const pt = useProfileText();
   return (
     <section className="border border-white/10 bg-[#071018]/78 p-8 text-center shadow-[0_18px_50px_rgba(0,0,0,0.18)]">
       <Lock className="mx-auto h-8 w-8 text-white/25" />
       <h3 className="mt-3 font-heading text-sm font-black uppercase tracking-[0.18em] text-white">{title}</h3>
-      <p className="mt-2 text-sm text-white/45">
-        This section contains manager-only actions and financial controls.
-      </p>
+      <p className="mt-2 text-sm text-white/45"> {pt("This section contains manager-only actions and financial controls.")} </p>
     </section>
   );
 }
 
 function ClubOfficeAuditLog({ logs, loading, error, onRefresh, t }) {
+  const pt = useProfileText();
   return (
     <section className="border border-white/10 bg-[linear-gradient(135deg,rgba(255,255,255,0.04),rgba(0,0,0,0.24))] shadow-[0_22px_70px_rgba(0,0,0,0.24)]">
       <div className="flex items-center justify-between gap-3 border-b border-white/10 px-4 py-3">
               <div>
-          <h3 className="font-heading text-sm font-black uppercase tracking-[0.18em] text-white">Audit Log</h3>
-          <p className="mt-1 text-xs text-white/40">Recent office and club operation changes.</p>
+          <h3 className="font-heading text-sm font-black uppercase tracking-[0.18em] text-white">{pt("Audit Log")}</h3>
+          <p className="mt-1 text-xs text-white/40">{pt("Recent office and club operation changes.")}</p>
               </div>
         <Button type="button" size="sm" variant="outline" onClick={onRefresh} className="border-cyan-300/20 bg-black/20 text-xs text-cyan-100 hover:bg-cyan-300/10">
-          {t("commonPages.coopRefreshAudit") || "Refresh"}
+          {t("commonPages.coopRefreshAudit") || pt("Refresh")}
         </Button>
               </div>
       {loading ? (
@@ -1309,14 +1311,14 @@ function ClubOfficeAuditLog({ logs, loading, error, onRefresh, t }) {
       ) : error ? (
         <p className="px-4 py-8 text-center text-sm text-destructive">{error}</p>
       ) : logs.length === 0 ? (
-        <p className="px-4 py-8 text-center text-sm text-white/45">{t("commonPages.coopNoAuditHistory") || "No audit history yet."}</p>
+        <p className="px-4 py-8 text-center text-sm text-white/45">{t("commonPages.coopNoAuditHistory") || pt("No audit history yet.")}</p>
       ) : (
         <div className="divide-y divide-white/5">
           {logs.map((log) => (
             <div key={log.id} className="px-4 py-3 transition-colors hover:bg-white/[0.025]">
               <p className="text-sm font-semibold capitalize text-white">{String(log.action || "update").replace(/_/g, " ")}</p>
               <p className="mt-1 text-xs text-white/45">
-                {log.actor_email || t("commonPages.coopSystem") || "System"} · {log.created_date ? new Date(log.created_date).toLocaleString() : ""}
+                {log.actor_email || t("commonPages.coopSystem") || "System"} · {log.created_date ? pt.date(log.created_date, { dateStyle: 'short', timeStyle: 'short' }) : ""}
               </p>
               {log.reason ? <p className="mt-1 text-xs text-white/45">{log.reason}</p> : null}
             </div>
@@ -1427,13 +1429,14 @@ function getCountryFlagStyle(code) {
 }
 
 function NationalityRow({ player }) {
+  const pt = useProfileText();
   const nationality = getPlayerNationality(player);
   return (
     <div
       className="flex items-center justify-between gap-2 overflow-hidden border border-white/10 px-3 py-1.5"
       style={getCountryFlagStyle(nationality.code)}
     >
-      <span className="text-[10px] font-black uppercase tracking-[0.14em] text-white/82 drop-shadow">Nationality</span>
+      <span className="text-[10px] font-black uppercase tracking-[0.14em] text-white/82 drop-shadow">{pt("Nationality")}</span>
       <span className="flex min-w-0 items-center border border-white/15 bg-black/55 px-2 py-0.5 text-[10px] font-black uppercase tracking-[0.1em] text-white shadow-[0_0_18px_rgba(0,0,0,0.28)]">
         <span className="truncate">{getCountryShortName(nationality.code, player.country)}</span>
       </span>
@@ -1442,20 +1445,22 @@ function NationalityRow({ player }) {
 }
 
 function StatusRow({ label, summary }) {
+  const pt = useProfileText();
   return (
     <div className="flex items-center justify-between gap-2 border border-white/10 bg-black/20 px-3 py-1.5">
-      <span className="text-[10px] font-semibold uppercase tracking-[0.14em] text-white/38">{label}</span>
+      <span className="text-[10px] font-semibold uppercase tracking-[0.14em] text-white/38">{pt(label)}</span>
       <StatusPill className={summary.className}>{summary.label}</StatusPill>
     </div>
   );
 }
 
 function InfoTile({ icon: Icon, label, value }) {
+  const pt = useProfileText();
   return (
     <div className="min-w-0 border border-white/10 bg-black/20 px-3 py-1.5">
       <div className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-white/38">
         {Icon ? <Icon className="h-3 w-3" /> : null}
-        <span className="truncate">{label}</span>
+        <span className="truncate">{pt(label)}</span>
       </div>
       <p className="mt-0.5 truncate font-heading text-xs font-black uppercase text-white">{value ?? "--"}</p>
     </div>
@@ -1463,19 +1468,21 @@ function InfoTile({ icon: Icon, label, value }) {
 }
 
 function StatCell({ label, value }) {
+  const pt = useProfileText();
   return (
     <div className="border-r border-white/10 px-2 py-1.5 text-center last:border-r-0">
       <p className="font-heading text-base font-black leading-none text-white">{value ?? "--"}</p>
-      <p className="mt-0.5 text-[9px] font-black uppercase tracking-[0.16em] text-white/35">{label}</p>
+      <p className="mt-0.5 text-[9px] font-black uppercase tracking-[0.16em] text-white/35">{pt(label)}</p>
     </div>
   );
 }
 
 function BackgroundSlider({ label, value, min, max, onChange }) {
+  const pt = useProfileText();
   return (
     <label className="block">
       <div className="mb-1 flex items-center justify-between gap-2 text-[9px] font-black uppercase tracking-[0.14em] text-white/45">
-        <span>{label}</span>
+        <span>{pt(label)}</span>
         <span>{value}</span>
       </div>
       <input
@@ -1563,12 +1570,13 @@ function ClubStatsTables({
   canUseStatsTileBackgrounds = false,
   onClubChanged,
 }) {
+  const pt = useProfileText();
   const [activeBackgroundTable, setActiveBackgroundTable] = useState(null);
   const tables = [
     { title: "Top Scorers", stat: "goals", label: "G" },
     { title: "Top Assists", stat: "assists", label: "A" },
-    { title: "Best Average Rating", stat: "rating", label: "AVG" },
-    { title: "Most Appearances", stat: "matches", label: "MP" },
+    { title: "Best Average Rating", stat: "rating", label: pt("AVG") },
+    { title: "Most Appearances", stat: "matches", label: pt("MP") },
   ];
   const activeTable = tables.find((table) => table.stat === activeBackgroundTable) || null;
 
@@ -1576,8 +1584,8 @@ function ClubStatsTables({
     <>
       <div className="mb-4">
         <div>
-          <p className="text-[10px] font-black uppercase tracking-[0.22em] text-cyan-300/70">Club Stats</p>
-          <h2 className="font-heading text-xl font-black uppercase text-white">Leaderboards</h2>
+          <p className="text-[10px] font-black uppercase tracking-[0.22em] text-cyan-300/70">{pt("Club Stats")}</p>
+          <h2 className="font-heading text-xl font-black uppercase text-white">{pt("Leaderboards")}</h2>
         </div>
       </div>
       <div className="grid gap-3 lg:grid-cols-2">
@@ -1625,6 +1633,7 @@ function ClubLeaderboardTable({
   canUseStatsTileBackgrounds,
   onChangeBackground,
 }) {
+  const pt = useProfileText();
   const backgroundUrl = backgroundConfig?.url || "";
   const backgroundPosition = backgroundConfig?.position || "50% 50%";
   const backgroundZoom = Number(backgroundConfig?.zoom) || 120;
@@ -1651,7 +1660,7 @@ function ClubLeaderboardTable({
           <span
             className="border border-[#f5c542]/35 bg-[#f5c542]/10 px-2.5 py-1 text-[10px] font-black uppercase tracking-[0.16em] text-[#f5c542]"
           >
-            {label}
+            {pt(label)}
           </span>
           {canCustomize ? (
             <DropdownMenu>
@@ -1666,24 +1675,22 @@ function ClubLeaderboardTable({
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end" className="border-white/10 bg-[#071018] text-white">
                 <DropdownMenuItem className="cursor-pointer text-xs font-semibold" onSelect={onChangeBackground}>
-                  {canUseStatsTileBackgrounds ? <ImageIcon className="h-4 w-4" /> : <Lock className="h-4 w-4" />}
-                  Change background
-                </DropdownMenuItem>
+                  {canUseStatsTileBackgrounds ? <ImageIcon className="h-4 w-4" /> : <Lock className="h-4 w-4" />} {pt("Change background")} </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
           ) : null}
         </div>
       </div>
       {rows.length === 0 ? (
-        <p className="relative z-[1] px-6 py-8 text-center text-sm text-white/45">No player stats yet.</p>
+        <p className="relative z-[1] px-6 py-8 text-center text-sm text-white/45">{pt("No player stats yet.")}</p>
       ) : (
         <div className="relative z-[1] max-h-[354px] overflow-auto">
           <table className="w-full min-w-[360px] text-sm">
             <thead>
               <tr className="border-b border-cyan-300/10 text-[10px] uppercase tracking-[0.16em] text-cyan-100/45">
                 <th className="w-12 px-6 py-2 text-left font-black">#</th>
-                <th className="px-2 py-2 text-left font-black">Player</th>
-                <th className="w-20 px-6 py-2 text-right font-black">{label}</th>
+                <th className="px-2 py-2 text-left font-black">{pt("Player")}</th>
+                <th className="w-20 px-6 py-2 text-right font-black">{pt(label)}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-cyan-300/10">
@@ -1704,7 +1711,7 @@ function ClubLeaderboardTable({
                         )}
                       </div>
                       <div className="min-w-0">
-                        <p className="truncate font-semibold text-white">{player.gamertag || "Player"}</p>
+                        <p className="truncate font-semibold text-white">{player.gamertag || pt("Player")}</p>
                         <p className="text-[11px] text-white/35">{[player.position, player.secondary_position].filter(Boolean).join(" / ") || "--"}</p>
                       </div>
                     </div>
@@ -1733,6 +1740,7 @@ function ClubStatsTileBackgroundDialog({
   myPlayer,
   onClubChanged,
 }) {
+  const pt = useProfileText();
   const [backgrounds, setBackgrounds] = useState([]);
   const [backgroundLoading, setBackgroundLoading] = useState(false);
   const [backgroundSaving, setBackgroundSaving] = useState(null);
@@ -1834,24 +1842,20 @@ function ClubStatsTileBackgroundDialog({
       <DialogContent className="max-h-[82vh] max-w-lg overflow-y-auto border-white/10 bg-[#071018] p-4 text-white sm:p-5">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2 font-heading text-xs font-black uppercase tracking-[0.18em] text-[#f5c542]">
-            <ImageIcon className="h-3.5 w-3.5" /> {statTitle || "Stats"} background
-          </DialogTitle>
+            <ImageIcon className="h-3.5 w-3.5" /> {statTitle || pt("Stats")} {pt("background")} </DialogTitle>
         </DialogHeader>
         {!canUseStatsTileBackgrounds ? (
           <div className="border border-[#f5c542]/25 bg-[#f5c542]/10 p-4">
             <div className="mb-3 flex items-start gap-3">
               <Lock className="mt-0.5 h-5 w-5 shrink-0 text-[#f5c542]" />
               <div>
-                <p className="font-heading text-base font-black uppercase text-white">STAGE Plus feature</p>
-                <p className="mt-1 text-sm text-white/60">
-                  Custom club stats tile backgrounds, personal uploads, and exclusive official designs are included with STAGE Plus.
-                </p>
+                <p className="font-heading text-base font-black uppercase text-white">{pt("STAGE Plus feature")}</p>
+                <p className="mt-1 text-sm text-white/60"> {pt("Custom club stats tile backgrounds, personal uploads, and exclusive official designs are included with STAGE Plus.")} </p>
               </div>
             </div>
             <Link to="/store">
               <Button type="button" className="gap-2 bg-[#f5c542] font-black text-black hover:bg-[#f7d46a]">
-                <Sparkles className="h-4 w-4" /> View STAGE Plus
-              </Button>
+                <Sparkles className="h-4 w-4" /> {pt("View STAGE Plus")} </Button>
             </Link>
           </div>
         ) : (
@@ -1863,8 +1867,8 @@ function ClubStatsTileBackgroundDialog({
             ) : null}
             <div className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-white/10 bg-white/[0.03] p-2.5">
               <div>
-                <p className="font-heading text-xs font-black uppercase text-white">{statTitle || "Stats tile"}</p>
-                <p className="text-xs text-white/45">This background applies only to this leaderboard tile.</p>
+                <p className="font-heading text-xs font-black uppercase text-white">{statTitle || pt("Stats tile")}</p>
+                <p className="text-xs text-white/45">{pt("This background applies only to this leaderboard tile.")}</p>
               </div>
               <Button
                 type="button"
@@ -1874,12 +1878,11 @@ function ClubStatsTileBackgroundDialog({
                 onClick={() => saveStatsTileBackground({ type: "default" }, "default")}
                 className="h-8 gap-1.5 border-white/15 bg-black/20 text-xs text-white hover:bg-white/10"
               >
-                <RotateCcw className="h-3.5 w-3.5" /> Reset
-              </Button>
+                <RotateCcw className="h-3.5 w-3.5" /> {pt("Reset")} </Button>
             </div>
 
             <div>
-              <p className="mb-2 text-[10px] font-black uppercase tracking-[0.18em] text-white/45">Official Stage+ designs</p>
+              <p className="mb-2 text-[10px] font-black uppercase tracking-[0.18em] text-white/45">{pt("Official Stage+ designs")}</p>
               {backgroundLoading ? (
                 <div className="flex items-center justify-center border border-white/10 py-8">
                   <Loader2 className="h-5 w-5 animate-spin text-[#f5c542]" />
@@ -1911,14 +1914,12 @@ function ClubStatsTileBackgroundDialog({
                   })}
                 </div>
               ) : (
-                <div className="border border-dashed border-white/10 py-8 text-center text-sm text-white/40">
-                  No official backgrounds are available yet.
-                </div>
+                <div className="border border-dashed border-white/10 py-8 text-center text-sm text-white/40"> {pt("No official backgrounds are available yet.")} </div>
               )}
             </div>
 
             <div className="border border-white/10 bg-black/20 p-3">
-              <p className="mb-2 text-[10px] font-black uppercase tracking-[0.18em] text-white/45">Upload your own</p>
+              <p className="mb-2 text-[10px] font-black uppercase tracking-[0.18em] text-white/45">{pt("Upload your own")}</p>
               <div className="flex flex-col gap-3">
                 {customBackgroundPreview ? (
                   <div className="grid gap-3 sm:grid-cols-[180px_1fr]">
@@ -1936,22 +1937,22 @@ function ClubStatsTileBackgroundDialog({
                       <div className="relative z-[1] flex h-full flex-col justify-between p-3">
                         <p className="font-heading text-sm font-black uppercase text-white">{club?.name || "Club"}</p>
                         <div className="flex items-center justify-between text-[9px] font-black uppercase tracking-[0.16em] text-white/50">
-                          <span>{statTitle || "Leaderboard tile"}</span>
+                          <span>{statTitle || pt("Leaderboard tile")}</span>
                           <span>{myPlayer?.gamertag || "Stage+"}</span>
                         </div>
                       </div>
                     </div>
                     <div className="space-y-2">
                       <BackgroundSlider label="Zoom" value={customBackgroundZoom} min={100} max={260} onChange={setCustomBackgroundZoom} />
-                      <BackgroundSlider label="Horizontal" value={customBackgroundX} min={0} max={100} onChange={setCustomBackgroundX} />
-                      <BackgroundSlider label="Vertical" value={customBackgroundY} min={0} max={100} onChange={setCustomBackgroundY} />
+                      <BackgroundSlider label={pt("Horizontal")} value={customBackgroundX} min={0} max={100} onChange={setCustomBackgroundX} />
+                      <BackgroundSlider label={pt("Vertical")} value={customBackgroundY} min={0} max={100} onChange={setCustomBackgroundY} />
                     </div>
                   </div>
                 ) : null}
                 <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
                   <label className="flex min-h-10 flex-1 cursor-pointer items-center justify-center gap-2 rounded-md border border-dashed border-[#f5c542]/35 bg-[#f5c542]/10 px-3 py-2 text-xs font-bold text-[#f5c542]">
                     <Upload className="h-4 w-4" />
-                    <span className="truncate">{customBackgroundFile ? customBackgroundFile.name : "Choose image"}</span>
+                    <span className="truncate">{customBackgroundFile ? customBackgroundFile.name : pt("Choose image")}</span>
                     <input
                       type="file"
                       accept="image/*"
@@ -1966,9 +1967,7 @@ function ClubStatsTileBackgroundDialog({
                     onClick={uploadCustomBackground}
                     className="h-10 gap-2 bg-[#f5c542] font-black text-black hover:bg-[#f7d46a]"
                   >
-                    {backgroundSaving === "custom" ? <Loader2 className="h-4 w-4 animate-spin" /> : <Upload className="h-4 w-4" />}
-                    Save
-                  </Button>
+                    {backgroundSaving === "custom" ? <Loader2 className="h-4 w-4 animate-spin" /> : <Upload className="h-4 w-4" />} {pt("Save")} </Button>
                 </div>
               </div>
             </div>
@@ -2228,6 +2227,7 @@ function ClubFixturesPanel({
   onFixturesRefresh,
   t,
 }) {
+  const pt = useProfileText();
   const [activeFixtureSection, setActiveFixtureSection] = useState("gameday");
   const [fixtureModalKey, setFixtureModalKey] = useState(null);
   const [fixtureModalView, setFixtureModalView] = useState("active");
@@ -2313,7 +2313,7 @@ function ClubFixturesPanel({
         <DialogContent className="max-h-[82vh] max-w-3xl overflow-hidden border-white/12 bg-[#050b14] p-0 text-white">
           <DialogHeader className="border-b border-white/10 px-5 py-4">
             <DialogTitle className="font-heading text-lg font-black uppercase tracking-[0.16em] text-white">
-              {selectedSection?.label || "Fixtures"}
+              {selectedSection?.label || pt("Fixtures")}
             </DialogTitle>
           </DialogHeader>
           <div className="max-h-[70vh] space-y-4 overflow-y-auto px-5 pb-5 pt-4">
@@ -2355,9 +2355,7 @@ function ClubFixturesPanel({
             ) : null}
             {visibleFixtureCountForMode === 0 && !(eventAvailabilityFixture && fixtureModalView === "active") ? (
               <section className="border border-dashed border-white/10 bg-white/[0.02] p-8 text-center">
-                <p className="text-sm text-white/45">
-                  No {fixtureModalView === "history" ? "history" : "scheduled"} {selectedSection?.emptyLabel || "fixtures"} found.
-                </p>
+                <p className="text-sm text-white/45"> {pt("No")} {fixtureModalView === "history" ? pt("history") : "scheduled"} {selectedSection?.emptyLabel || "fixtures"} {pt("found.")} </p>
               </section>
             ) : visibleGroups.map((group) => (
               <FixtureGroup
@@ -2797,6 +2795,7 @@ function filterFixtureSectionGroups(section, selectedFilter, clubId) {
 }
 
 function FixtureCategoryCards({ sections, activeKey, backgrounds = {}, canCustomize = false, onSelect, onBackgroundChange }) {
+  const pt = useProfileText();
   return (
     <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
       {CLUB_FIXTURE_SECTIONS.map((baseSection) => {
@@ -2828,19 +2827,17 @@ function FixtureCategoryCards({ sections, activeKey, backgrounds = {}, canCustom
               <div className="relative z-[1] flex h-full min-h-[106px] flex-col justify-between">
               <div className="flex items-center justify-between gap-2">
                 <span className={cn("text-[10px] font-black uppercase tracking-[0.16em]", visual.count)}>
-                  {stats.scheduled} live
-                </span>
+                  {stats.scheduled} {pt("live")} </span>
                 {stats.availability > 0 ? (
                   <span className="border border-white/18 bg-black/25 px-2 py-1 text-[9px] font-black uppercase tracking-[0.12em] text-white/70">
-                    {stats.availability} prep
-                  </span>
+                    {stats.availability} {pt("prep")} </span>
                 ) : null}
               </div>
               <h3 className={cn("px-6 text-center font-heading text-xl font-black uppercase leading-tight tracking-[0.08em] sm:text-2xl", visual.text)}>
                 {visual.title}
               </h3>
               <div className="flex items-center justify-between gap-2 text-[10px] font-black uppercase tracking-[0.12em] text-white/40">
-                <span>{stats.history} history</span>
+                <span>{stats.history} {pt("history")}</span>
                 <span>Open</span>
               </div>
             </div>
@@ -2879,11 +2876,12 @@ function FixtureCategoryCards({ sections, activeKey, backgrounds = {}, canCustom
 }
 
 function FixtureModalViewTabs({ activeView, activeCount, historyCount, onChange }) {
+  const pt = useProfileText();
   return (
     <div className="grid grid-cols-2 border border-white/10 bg-black/25 p-1">
       {[
-        { key: "active", label: "Active", count: activeCount },
-        { key: "history", label: "History", count: historyCount },
+        { key: "active", label: pt("Active"), count: activeCount },
+        { key: "history", label: pt("History"), count: historyCount },
       ].map((item) => (
         <button
           key={item.key}
@@ -2896,7 +2894,7 @@ function FixtureModalViewTabs({ activeView, activeCount, historyCount, onChange 
               : "text-white/45 hover:bg-white/[0.05] hover:text-white/78"
           )}
         >
-          {item.label} ({item.count})
+          {pt(item.label)} ({item.count})
         </button>
       ))}
     </div>
@@ -2904,12 +2902,13 @@ function FixtureModalViewTabs({ activeView, activeCount, historyCount, onChange 
 }
 
 function FixtureEventSelector({ section, options, activeKey, onSelect }) {
+  const pt = useProfileText();
   if (!options.length) return null;
   const activeOption = options.find((option) => option.key === activeKey) || options[0];
   return (
     <div className="space-y-2">
       <label className="block text-[10px] font-black uppercase tracking-[0.16em] text-white/45" htmlFor={`fixture-event-${section?.key || "all"}`}>
-        {section?.key === "gameday" ? "View" : "Event"}
+        {section?.key === "gameday" ? pt("View") : pt("Event")}
       </label>
       <div className="relative">
         <select
@@ -2927,7 +2926,7 @@ function FixtureEventSelector({ section, options, activeKey, onSelect }) {
         <ChevronDown className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-white/45" />
       </div>
       {section?.key === "gameday" ? (
-        <p className="mt-2 text-[11px] text-white/35">Filter arranged games by status or home/away. These are single matches, not tournament events.</p>
+        <p className="mt-2 text-[11px] text-white/35">{pt("Filter arranged games by status or home/away. These are single matches, not tournament events.")}</p>
       ) : null}
     </div>
   );
@@ -3086,6 +3085,7 @@ function FixtureGroup({
   onToggleFixtureDetails,
   t,
 }) {
+  const pt = useProfileText();
   const visibleFixtures = asObjectArray(group.fixtures).filter((fixture) => (
     mode === "history" ? fixtureIsTerminal(fixture) : !fixtureIsTerminal(fixture)
   ));
@@ -3103,12 +3103,12 @@ function FixtureGroup({
           <h3 className="break-words font-heading text-sm font-black uppercase tracking-[0.16em] text-white">{group.title}</h3>
         </div>
         <span className="shrink-0 border border-[#f5c542]/30 bg-[#f5c542]/10 px-2.5 py-1 text-[10px] font-black uppercase tracking-[0.12em] text-[#f5c542]">
-          {visibleFixtures.length} {mode === "history" ? "history" : "active"}
+          {visibleFixtures.length} {mode === "history" ? pt("history") : pt("active")}
         </span>
       </div>
       <div className="relative z-[1] px-3 py-3">
         <FixtureRowsBlock
-          label={mode === "history" ? "History" : "Active matches"}
+          label={mode === "history" ? pt("History") : "Active matches"}
           fixtures={visibleFixtures}
           group={group}
           clubId={clubId}
@@ -3160,9 +3160,10 @@ function FixtureRowsBlock({
   onToggleFixtureDetails,
   t,
 }) {
+  const pt = useProfileText();
   return (
     <div className="space-y-2">
-      <p className="text-[10px] font-black uppercase tracking-[0.16em] text-white/36">{label}</p>
+      <p className="text-[10px] font-black uppercase tracking-[0.16em] text-white/36">{pt(label)}</p>
       <div className="space-y-3">
         {fixtures.map((fixture) => {
           const eventAvailabilityId = fixtureEventAvailabilityFixtureId(fixture, clubId);
@@ -3226,6 +3227,7 @@ function CompactFixtureRow({
   onToggleExpanded,
   t,
 }) {
+  const pt = useProfileText();
   const isHome = String(fixture.home_club_id || "") === String(clubId || "");
   const clubName = isHome ? fixture.home_club_name : fixture.away_club_name;
   const opponent = isHome ? fixture.away_club_name : fixture.home_club_name;
@@ -3233,7 +3235,7 @@ function CompactFixtureRow({
   const theirs = isHome ? fixture.away_score : fixture.home_score;
   const completed = fixtureIsCompleted(fixture);
   const hasScore = completed && mine != null && theirs != null;
-  const statusLabel = completed ? "Completed" : (fixture.status || "Scheduled");
+  const statusLabel = completed ? pt("Completed") : (fixture.status || "Scheduled");
 
   return (
     <article className="overflow-hidden border border-white/10 bg-black/22">
@@ -3244,10 +3246,10 @@ function CompactFixtureRow({
       >
         <div className="min-w-0">
           <p className="truncate text-[10px] font-black uppercase tracking-[0.14em] text-cyan-100/55">
-            {fixtureEventName(fixture, group)} · {isHome ? "Home" : "Away"}
+            {fixtureEventName(fixture, group)} · {isHome ? pt("Home") : pt("Away")}
           </p>
           <p className="mt-0.5 truncate font-heading text-sm font-black uppercase text-white">
-            {clubName || "Your club"}
+            {clubName || pt("Your club")}
           </p>
         </div>
         <div className="flex items-center gap-2 sm:justify-center">
@@ -3303,7 +3305,8 @@ function CompactFixtureRow({
 }
 
 function FixtureEventAvailabilityCard() {
-  return <div className="border border-white/10 p-4 text-sm text-white/65">Your club is registered for this event. The Manager confirms the playing squad in GameDay before each match. No availability response is required.</div>;
+  const pt = useProfileText();
+  return <div className="border border-white/10 p-4 text-sm text-white/65">{pt("Your club is registered for this event. The Manager confirms the playing squad in GameDay before each match. No availability response is required.")}</div>;
 }
 
 function FixtureRow({
@@ -3326,6 +3329,7 @@ function FixtureRow({
   onFixturesRefresh,
   t,
 }) {
+  const pt = useProfileText();
   const isHome = fixture.home_club_id === clubId;
   const clubName = isHome ? fixture.home_club_name : fixture.away_club_name;
   const clubTag = isHome ? fixture.home_club_tag : fixture.away_club_tag;
@@ -3362,18 +3366,18 @@ function FixtureRow({
   const registrationKindLabel = isOfficialStageRegistrationFixture
     ? "GOST"
     : isRegionalLeagueRegistrationFixture
-      ? "Regional league"
-      : "Tournament";
+      ? pt("Regional league")
+      : pt("Tournament");
   const registrationPrepLabel = isOfficialStageRegistrationFixture
-    ? "GOST preparation"
+    ? pt("GOST preparation")
     : isRegionalLeagueRegistrationFixture
-      ? "League preparation"
-      : "Tournament preparation";
+      ? pt("League preparation")
+      : pt("Tournament preparation");
   const registrationWaitingLabel = isOfficialStageRegistrationFixture
-    ? "Waiting for GOST fixtures"
+    ? pt("Waiting for GOST fixtures")
     : isRegionalLeagueRegistrationFixture
-      ? "Waiting for league fixtures"
-      : "Waiting for admin draw";
+      ? pt("Waiting for league fixtures")
+      : pt("Waiting for admin draw");
   const registrationSubmitterExempt = String(fixture.registration_submitted_by_user_id || "") === String(currentUser?.id || "")
     || (isRegionalLeagueRegistrationFixture && getPrimaryClubRole(myPlayer) === "president");
 
@@ -3385,7 +3389,7 @@ function FixtureRow({
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex min-w-0 flex-wrap items-center gap-2">
             <span className="border border-cyan-300/22 bg-cyan-300/8 px-2.5 py-1 text-[10px] font-black uppercase tracking-[0.14em] text-cyan-100/70">
-              {isHome ? "Home" : "Away"}
+              {isHome ? pt("Home") : pt("Away")}
             </span>
             <span className="min-w-0 break-words text-[11px] font-black uppercase tracking-[0.14em] text-white/42">{eventName}</span>
           </div>
@@ -3396,13 +3400,13 @@ function FixtureRow({
                 ? "border-white/18 bg-white/[0.04] text-white/70"
                 : "border-cyan-300/25 bg-cyan-300/8 text-cyan-100/75"
             )}>
-              {completed ? "Completed" : statusLabel}
+              {completed ? pt("Completed") : statusLabel}
             </span>
             <span className="max-w-full break-words border border-white/10 bg-white/[0.04] px-3 py-1.5 text-[11px] text-white/50">
               {fixtureDateLabel(fixture)}
             </span>
             {!hasScore ? (
-              <span className="border border-white/10 bg-black/35 px-3 py-1.5 font-heading text-xs font-black uppercase text-white/75">TBD</span>
+              <span className="border border-white/10 bg-black/35 px-3 py-1.5 font-heading text-xs font-black uppercase text-white/75">{pt("TBD")}</span>
             ) : null}
           </div>
         </div>
@@ -3410,14 +3414,14 @@ function FixtureRow({
         <div className="grid gap-4 md:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] md:items-center">
           <div className="min-w-0">
             {isCompetitionRegistrationFixture ? (
-              <p className="mb-2 text-[10px] font-black uppercase tracking-[0.18em] text-[#f5c542]">{registrationKindLabel} approved</p>
+              <p className="mb-2 text-[10px] font-black uppercase tracking-[0.18em] text-[#f5c542]">{registrationKindLabel} {pt("approved")}</p>
             ) : null}
             <p className="break-words font-heading text-xl font-black uppercase leading-tight text-white">
-              {isCompetitionRegistrationFixture ? eventName : (clubName || "Your club")}
+              {isCompetitionRegistrationFixture ? eventName : (clubName || pt("Your club"))}
               {clubTag ? <span className="ml-2 text-sm text-white/45">[{clubTag}]</span> : null}
             </p>
             <p className="mt-1 text-[11px] uppercase tracking-[0.18em] text-white/38">
-              {isCompetitionRegistrationFixture ? registrationPrepLabel : (isHome ? "Hosting" : "Travelling")}
+              {isCompetitionRegistrationFixture ? registrationPrepLabel : (isHome ? pt("Hosting") : pt("Travelling"))}
             </p>
           </div>
 
@@ -3433,10 +3437,10 @@ function FixtureRow({
                     <span className="opacity-80">-</span>
                     <span>{theirs}</span>
                   </span>
-                ) : isCompetitionRegistrationFixture ? "READY" : "VS"}
+                ) : isCompetitionRegistrationFixture ? pt("READY") : "VS"}
               </p>
               <p className="mt-1 text-[9px] font-black uppercase tracking-[0.18em] text-white/35">
-              {hasScore ? "Score" : isCompetitionRegistrationFixture ? "Awaiting fixtures" : "Fixture"}
+              {hasScore ? pt("Score") : isCompetitionRegistrationFixture ? pt("Awaiting fixtures") : pt("Fixture")}
             </p>
               {goalTimeline.length > 0 ? (
                 <GoalTimeline events={goalTimeline} currentSide={currentSide} />
@@ -3446,11 +3450,11 @@ function FixtureRow({
 
           <div className="min-w-0 md:text-right">
             <p className="break-words font-heading text-xl font-black uppercase leading-tight text-white">
-              {isCompetitionRegistrationFixture ? "Fixtures not generated yet" : (opponent || t("commonPages.cdCompetition"))}
+              {isCompetitionRegistrationFixture ? pt("Fixtures not generated yet") : (opponent || t("commonPages.cdCompetition"))}
               {opponentTag ? <span className="ml-2 text-sm text-white/45">[{opponentTag}]</span> : null}
             </p>
             <p className="mt-1 text-[11px] uppercase tracking-[0.18em] text-white/38">
-              {isCompetitionRegistrationFixture ? registrationWaitingLabel : "Opponent"}
+              {isCompetitionRegistrationFixture ? registrationWaitingLabel : pt("Opponent")}
             </p>
           </div>
         </div>
@@ -3460,17 +3464,17 @@ function FixtureRow({
         <div className="relative z-[1] mt-4 grid gap-3 border border-white/10 bg-black/22 p-3 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center">
           {showMemberControls ? (
             <div className="min-w-0">
-              <p className="text-[10px] font-black uppercase tracking-[0.16em] text-cyan-100/45">My availability</p>
+              <p className="text-[10px] font-black uppercase tracking-[0.16em] text-cyan-100/45">{pt("My availability")}</p>
               {isCompetitionRegistrationFixture ? (
                 <p className="mt-1 text-[11px] leading-relaxed text-white/42">
                   {registrationSubmitterExempt
-                    ? "Your club entry is already paid by you. No extra credits are taken here."
+                    ? pt("Your club entry is already paid by you. No extra credits are taken here.")
                     : `Available for this ${registrationKindLabel.toLowerCase()} costs ${registrationAvailabilityCost} credits once.`}
                 </p>
               ) : null}
               <div className="mt-2 flex flex-wrap items-center gap-2">
                 <span className="border border-cyan-300/20 bg-cyan-300/8 px-2.5 py-1 text-[10px] font-black uppercase tracking-[0.14em] text-cyan-100/75">
-                  {availabilityLocked ? "Locked" : (FIXTURE_AVAILABILITY_LABELS[myStatus] || myStatus)}
+                  {availabilityLocked ? pt("Locked") : (FIXTURE_AVAILABILITY_LABELS[myStatus] || myStatus)}
                 </span>
                 {!availabilityLocked && myStatus !== "available" ? (
                   <Button
@@ -3479,9 +3483,7 @@ function FixtureRow({
                     onClick={() => onSetAvailability(fixture, "available")}
                     className="h-8 gap-1.5 rounded-none bg-white px-3 text-[10px] font-black uppercase tracking-[0.12em] text-black hover:bg-white/90 disabled:cursor-not-allowed disabled:bg-white/15 disabled:text-white/35"
                   >
-                    {busyAvailability === `${fixture.id}:available` ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Check className="h-3.5 w-3.5" />}
-                    Available
-                  </Button>
+                    {busyAvailability === `${fixture.id}:available` ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Check className="h-3.5 w-3.5" />} {pt("Available")} </Button>
                 ) : null}
                 {!availabilityLocked && myStatus === "available" ? (
                   <button
@@ -3490,14 +3492,10 @@ function FixtureRow({
                     onClick={() => onSetAvailability(fixture, "no_response")}
                     className="inline-flex h-8 items-center gap-1.5 px-2 text-[10px] font-black uppercase tracking-[0.12em] text-white/42 transition hover:text-cyan-100 disabled:cursor-not-allowed disabled:opacity-45"
                   >
-                    {busyAvailability === `${fixture.id}:no_response` ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <X className="h-3.5 w-3.5" />}
-                    Cancel availability
-                  </button>
+                    {busyAvailability === `${fixture.id}:no_response` ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <X className="h-3.5 w-3.5" />} {pt("Cancel availability")} </button>
                 ) : null}
                 {availabilityLocked ? (
-                  <span className="text-[10px] font-black uppercase tracking-[0.12em] text-white/35">
-                    Availability deadline passed
-                  </span>
+                  <span className="text-[10px] font-black uppercase tracking-[0.12em] text-white/35"> {pt("Availability deadline passed")} </span>
                 ) : null}
               </div>
             </div>
@@ -3506,8 +3504,8 @@ function FixtureRow({
           {showTeamSummary ? (
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-2">
-                <AvailabilityCount label="Available" value={counts.available} className="text-cyan-100/80" />
-                <AvailabilityCount label="Not Confirmed" value={counts.no_response} className="text-white/55" />
+                <AvailabilityCount label={pt("Available")} value={counts.available} className="text-cyan-100/80" />
+                <AvailabilityCount label={pt("Not Confirmed")} value={counts.no_response} className="text-white/55" />
               </div>
               {responseRows.length > 0 ? (
                 <button
@@ -3515,7 +3513,7 @@ function FixtureRow({
                   onClick={onToggleResponses}
                   className="mt-2 text-[10px] font-black uppercase tracking-[0.14em] text-[#00e5ff] hover:text-[#7defff]"
                 >
-                  {responsesOpen ? "Hide responses" : "View responses"}
+                  {responsesOpen ? pt("Hide responses") : pt("View responses")}
           </button>
               ) : null}
         </div>
@@ -3527,7 +3525,7 @@ function FixtureRow({
         <div className="relative z-[1] mt-2 grid gap-1.5 border border-white/10 bg-black/20 p-3 sm:grid-cols-2">
           {responseRows.map((row) => (
             <div key={row.player.id} className="flex items-center justify-between gap-2 rounded border border-white/10 bg-white/[0.03] px-2 py-1.5 text-xs">
-              <span className="truncate text-white/75">{row.player.gamertag || row.player.email || "Player"}</span>
+              <span className="truncate text-white/75">{row.player.gamertag || row.player.email || pt("Player")}</span>
               <span className={cn("shrink-0 rounded-sm border px-1.5 py-0.5 text-[9px] font-black uppercase tracking-[0.12em]", fixtureAvailabilityClass(row.status))}>
                 {FIXTURE_AVAILABILITY_LABELS[row.status] || row.status}
               </span>
@@ -3620,12 +3618,13 @@ function GoalTimeline({ events, currentSide }) {
 }
 
 function GoalScorerList({ scorers, assists, align }) {
+  const pt = useProfileText();
   if (!scorers.length && !assists.length) return <div className="hidden md:block" />;
   return (
     <div className={cn("min-w-0 space-y-2", align === "right" && "md:text-right")}>
       {scorers.length ? (
         <div className="min-w-0 space-y-1">
-          <p className="text-[9px] font-black uppercase tracking-[0.16em] text-white/30">Goals</p>
+          <p className="text-[9px] font-black uppercase tracking-[0.16em] text-white/30">{pt("Goals")}</p>
           {scorers.map((scorer) => (
             <div key={scorer.scorer?.id || scorer.scorerName} className="min-w-0 text-[11px] leading-snug text-white/52">
               <PlayerEventName player={scorer.scorer} fallback={scorer.scorerName} />
@@ -3658,6 +3657,7 @@ function GoalScorerList({ scorers, assists, align }) {
 }
 
 function PlayerEventName({ player, fallback, subtle = false }) {
+  const pt = useProfileText();
   const label = player?.gamertag || fallback || "?";
   const className = cn(
     "min-w-0 truncate font-black uppercase",
@@ -3665,10 +3665,10 @@ function PlayerEventName({ player, fallback, subtle = false }) {
   );
   return player?.id ? (
     <Link to={`/players/${player.id}`} className={className}>
-      {label}
+      {pt(label)}
     </Link>
   ) : (
-    <span className={className}>{label}</span>
+    <span className={className}>{pt(label)}</span>
   );
 }
 
@@ -3707,9 +3707,10 @@ function buildFixtureResponseRows(rows, players, playerById) {
 }
 
 function AvailabilityCount({ label, value, className }) {
+  const pt = useProfileText();
   return (
     <span className={cn("rounded-sm border border-white/10 bg-white/5 px-2 py-1 text-[10px] font-black uppercase tracking-[0.12em]", className)}>
-      {value} {label}
+      {value} {pt(label)}
     </span>
   );
 }
@@ -3732,6 +3733,7 @@ function PlayerCard({
   clubStats,
   onCardBackgroundChanged,
 }) {
+  const pt = useProfileText();
   const { t } = useTranslation();
   const navigate = useNavigate();
   const [statsOpen, setStatsOpen] = useState(false);
@@ -3948,12 +3950,12 @@ function PlayerCard({
             </div>
             <div className="min-w-0 flex-1">
               <p className="truncate font-heading text-[17px] font-black uppercase leading-tight text-white">
-                {player.gamertag || "Player"}
+                {player.gamertag || pt("Player")}
               </p>
               <div className="mt-1 flex flex-wrap items-center gap-1">
                 <StatusPill className={rolePillClass(primaryRole)}>
                   {isPresidentRole ? <Shield className="h-2.5 w-2.5" /> : null}
-                  {roleLabel}
+                  {pt(roleLabel)}
                 </StatusPill>
               </div>
             </div>
@@ -3968,7 +3970,7 @@ function PlayerCard({
                   onClick={stopCardClick}
                   className="flex h-7 w-7 items-center justify-center border border-white/10 bg-black/35 text-white/70 transition-colors hover:border-[#f5c542]/35 hover:text-[#f5c542]"
                   style={{ clipPath: "polygon(18% 0, 100% 0, 82% 100%, 0 100%)" }}
-                  aria-label="Player actions"
+                  aria-label={pt("Player actions")}
                 >
                   <MoreHorizontal className="h-4 w-4" />
                 </button>
@@ -3979,34 +3981,27 @@ function PlayerCard({
                 className="border-white/10 bg-[#071018] text-white"
               >
                 <DropdownMenuItem className={menuItemClass} onSelect={(event) => handleMenuSelect(event, openProfile)}>
-                  <Eye className="h-4 w-4" /> View profile
-                </DropdownMenuItem>
+                  <Eye className="h-4 w-4" /> {pt("View profile")} </DropdownMenuItem>
                 {canViewStats ? (
                   <DropdownMenuItem className={menuItemClass} onSelect={(event) => handleMenuSelect(event, () => setStatsOpen(true))}>
-                    <BarChart3 className="h-4 w-4" /> View club stats
-                  </DropdownMenuItem>
+                    <BarChart3 className="h-4 w-4" /> {pt("View club stats")} </DropdownMenuItem>
                 ) : null}
                 {canChangeOwnBackground ? (
                   <DropdownMenuItem className={menuItemClass} onSelect={(event) => handleMenuSelect(event, () => setBackgroundOpen(true))}>
-                    {canUseCardBackgrounds ? <ImageIcon className="h-4 w-4" /> : <Lock className="h-4 w-4" />}
-                    Change background
-                  </DropdownMenuItem>
+                    {canUseCardBackgrounds ? <ImageIcon className="h-4 w-4" /> : <Lock className="h-4 w-4" />} {pt("Change background")} </DropdownMenuItem>
                 ) : null}
                 {canManageRoles ? (
                   <>
                     <DropdownMenuItem className={menuItemClass} onSelect={(event) => handleMenuSelect(event, () => setContractOpen(true))}>
-                      <FileText className="h-4 w-4" /> View contract
-                    </DropdownMenuItem>
+                      <FileText className="h-4 w-4" /> {pt("View contract")} </DropdownMenuItem>
                     <DropdownMenuSeparator className="bg-white/10" />
                     {canMakeCaptain ? (
                       <DropdownMenuItem className={menuItemClass} onSelect={(event) => handleMenuSelect(event, () => onAssignRole?.(player, "captain"))}>
-                        <UserCheck className="h-4 w-4" /> Make captain
-                      </DropdownMenuItem>
+                        <UserCheck className="h-4 w-4" /> {pt("Make captain")} </DropdownMenuItem>
                     ) : null}
                     {canMakeViceCaptain ? (
                       <DropdownMenuItem className={menuItemClass} onSelect={(event) => handleMenuSelect(event, () => onAssignRole?.(player, "vice-captain"))}>
-                        <UserCheck className="h-4 w-4" /> Make vice-captain
-                      </DropdownMenuItem>
+                        <UserCheck className="h-4 w-4" /> {pt("Make vice-captain")} </DropdownMenuItem>
                     ) : null}
                   </>
                 ) : null}
@@ -4014,12 +4009,10 @@ function PlayerCard({
                   <>
                     <DropdownMenuSeparator className="bg-white/10" />
                     <DropdownMenuItem className={dangerItemClass} disabled={!activeContract && contractSummary.key !== "none"} onSelect={(event) => handleMenuSelect(event, () => onRelease?.(player, activeContract))}>
-                      <UserMinus className="h-4 w-4" /> Release player
-                    </DropdownMenuItem>
+                      <UserMinus className="h-4 w-4" /> {pt("Release player")} </DropdownMenuItem>
                     {canRemoveRole ? (
                       <DropdownMenuItem className={dangerItemClass} onSelect={(event) => handleMenuSelect(event, () => onRemoveRole?.(player))}>
-                        <BadgeX className="h-4 w-4" /> Remove role
-                      </DropdownMenuItem>
+                        <BadgeX className="h-4 w-4" /> {pt("Remove role")} </DropdownMenuItem>
                     ) : null}
                   </>
                 ) : null}
@@ -4029,13 +4022,13 @@ function PlayerCard({
         </div>
 
         <div className="relative z-[1] mt-2.5 grid grid-cols-2 gap-1.5 pl-1 pr-2 sm:pl-2">
-          <InfoTile icon={Footprints} label="Primary" value={player.position || "--"} />
-          <InfoTile icon={Target} label="Secondary" value={player.secondary_position || "--"} />
+          <InfoTile icon={Footprints} label={pt("Primary")} value={player.position || "--"} />
+          <InfoTile icon={Target} label={pt("Secondary")} value={player.secondary_position || "--"} />
         </div>
 
         <div className="relative z-[1] mt-2 grid gap-1.5 pl-1 pr-2 sm:pl-2">
           <StatusRow label="Contract" summary={contractSummary} />
-          <StatusRow label="Next match" summary={availabilitySummary} />
+          <StatusRow label={pt("Next match")} summary={availabilitySummary} />
           <NationalityRow player={player} />
         </div>
 
@@ -4043,10 +4036,10 @@ function PlayerCard({
           className="relative z-[1] mt-2.5 grid grid-cols-4 overflow-hidden border border-white/10 bg-black/25"
           style={{ clipPath: "polygon(4% 0, 100% 0, 96% 100%, 0 100%)" }}
         >
-          <StatCell label="AVG" value={clubAverageRating} />
+          <StatCell label={pt("AVG")} value={clubAverageRating} />
           <StatCell label="G" value={clubGoals} />
           <StatCell label="A" value={clubAssists} />
-          <StatCell label="MP" value={clubMatches} />
+          <StatCell label={pt("MP")} value={clubMatches} />
         </div>
 
       </article>
@@ -4054,15 +4047,13 @@ function PlayerCard({
       <Dialog open={statsOpen} onOpenChange={setStatsOpen}>
         <DialogContent className="max-w-sm border-white/10 bg-[#071018] text-white">
           <DialogHeader>
-            <DialogTitle className="font-heading text-sm font-black uppercase tracking-[0.18em] text-[#f5c542]">
-              Club stats
-            </DialogTitle>
+            <DialogTitle className="font-heading text-sm font-black uppercase tracking-[0.18em] text-[#f5c542]"> {pt("Club stats")} </DialogTitle>
           </DialogHeader>
           <div className="grid grid-cols-2 gap-2">
-            <InfoTile icon={Activity} label="Avg rating" value={clubAverageRating} />
-            <InfoTile icon={Target} label="Goals" value={clubGoals} />
+            <InfoTile icon={Activity} label={pt("Avg rating")} value={clubAverageRating} />
+            <InfoTile icon={Target} label={pt("Goals")} value={clubGoals} />
             <InfoTile icon={Footprints} label="Assists" value={clubAssists} />
-            <InfoTile icon={ClipboardList} label="Matches" value={clubMatches} />
+            <InfoTile icon={ClipboardList} label={pt("Matches")} value={clubMatches} />
           </div>
         </DialogContent>
       </Dialog>
@@ -4074,24 +4065,20 @@ function PlayerCard({
         >
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2 font-heading text-xs font-black uppercase tracking-[0.18em] text-[#f5c542]">
-              <ImageIcon className="h-3.5 w-3.5" /> Change card background
-            </DialogTitle>
+              <ImageIcon className="h-3.5 w-3.5" /> {pt("Change card background")} </DialogTitle>
           </DialogHeader>
           {!canUseCardBackgrounds ? (
             <div className="border border-[#f5c542]/25 bg-[#f5c542]/10 p-4">
               <div className="mb-3 flex items-start gap-3">
                 <Lock className="mt-0.5 h-5 w-5 shrink-0 text-[#f5c542]" />
                 <div>
-                  <p className="font-heading text-base font-black uppercase text-white">STAGE Plus feature</p>
-                  <p className="mt-1 text-sm text-white/60">
-                    Custom player card backgrounds, personal uploads, and exclusive official designs are included with STAGE Plus.
-                  </p>
+                  <p className="font-heading text-base font-black uppercase text-white">{pt("STAGE Plus feature")}</p>
+                  <p className="mt-1 text-sm text-white/60"> {pt("Custom player card backgrounds, personal uploads, and exclusive official designs are included with STAGE Plus.")} </p>
                 </div>
               </div>
               <Link to="/store" onClick={(event) => event.stopPropagation()}>
                 <Button type="button" className="gap-2 bg-[#f5c542] font-black text-black hover:bg-[#f7d46a]">
-                  <Sparkles className="h-4 w-4" /> View STAGE Plus
-                </Button>
+                  <Sparkles className="h-4 w-4" /> {pt("View STAGE Plus")} </Button>
               </Link>
             </div>
           ) : (
@@ -4103,8 +4090,8 @@ function PlayerCard({
               ) : null}
               <div className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-white/10 bg-white/[0.03] p-2.5">
                 <div>
-                  <p className="font-heading text-xs font-black uppercase text-white">Current card</p>
-                  <p className="text-xs text-white/45">Images render under a dark game-card overlay for readability.</p>
+                  <p className="font-heading text-xs font-black uppercase text-white">{pt("Current card")}</p>
+                  <p className="text-xs text-white/45">{pt("Images render under a dark game-card overlay for readability.")}</p>
                 </div>
                 <Button
                   type="button"
@@ -4114,12 +4101,11 @@ function PlayerCard({
                   onClick={() => saveCardBackground({ type: "default" }, "default")}
                   className="h-8 gap-1.5 border-white/15 bg-black/20 text-xs text-white hover:bg-white/10"
                 >
-                  <RotateCcw className="h-3.5 w-3.5" /> Reset
-                </Button>
+                  <RotateCcw className="h-3.5 w-3.5" /> {pt("Reset")} </Button>
               </div>
 
               <div>
-                <p className="mb-2 text-[10px] font-black uppercase tracking-[0.18em] text-white/45">Official Stage+ designs</p>
+                <p className="mb-2 text-[10px] font-black uppercase tracking-[0.18em] text-white/45">{pt("Official Stage+ designs")}</p>
                 {backgroundLoading ? (
                   <div className="flex items-center justify-center border border-white/10 py-8">
                     <Loader2 className="h-5 w-5 animate-spin text-[#f5c542]" />
@@ -4151,14 +4137,12 @@ function PlayerCard({
         })}
       </div>
                 ) : (
-                  <div className="border border-dashed border-white/10 py-8 text-center text-sm text-white/40">
-                    No official backgrounds are available yet.
-                  </div>
+                  <div className="border border-dashed border-white/10 py-8 text-center text-sm text-white/40"> {pt("No official backgrounds are available yet.")} </div>
                 )}
               </div>
 
               <div className="border border-white/10 bg-black/20 p-3">
-                <p className="mb-2 text-[10px] font-black uppercase tracking-[0.18em] text-white/45">Upload your own</p>
+                <p className="mb-2 text-[10px] font-black uppercase tracking-[0.18em] text-white/45">{pt("Upload your own")}</p>
                 <div className="flex flex-col gap-3">
                   {customBackgroundPreview ? (
                     <div className="grid gap-3 sm:grid-cols-[180px_1fr]">
@@ -4176,25 +4160,25 @@ function PlayerCard({
                         <div className="relative z-[1] flex h-full flex-col justify-between p-3">
                           <div className="flex items-start justify-between gap-2">
                             <div className="min-w-0">
-                              <p className="truncate font-heading text-sm font-black uppercase text-white">{player.gamertag || "Player"}</p>
+                              <p className="truncate font-heading text-sm font-black uppercase text-white">{player.gamertag || pt("Player")}</p>
                               <p className="text-[9px] font-black uppercase tracking-[0.16em] text-[#f5c542]">{player.position || "--"}</p>
                             </div>
                             <p className="font-heading text-lg font-black text-[#f5c542]"><CardLevelBadge playerId={player?.id} /></p>
                           </div>
-                          <p className="text-[9px] uppercase tracking-[0.16em] text-white/45">Card frame preview</p>
+                          <p className="text-[9px] uppercase tracking-[0.16em] text-white/45">{pt("Card frame preview")}</p>
                         </div>
                       </div>
                       <div className="space-y-2">
                         <BackgroundSlider label="Zoom" value={customBackgroundZoom} min={100} max={260} onChange={setCustomBackgroundZoom} />
-                        <BackgroundSlider label="Horizontal" value={customBackgroundX} min={0} max={100} onChange={setCustomBackgroundX} />
-                        <BackgroundSlider label="Vertical" value={customBackgroundY} min={0} max={100} onChange={setCustomBackgroundY} />
+                        <BackgroundSlider label={pt("Horizontal")} value={customBackgroundX} min={0} max={100} onChange={setCustomBackgroundX} />
+                        <BackgroundSlider label={pt("Vertical")} value={customBackgroundY} min={0} max={100} onChange={setCustomBackgroundY} />
                       </div>
                     </div>
                   ) : null}
                   <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
                   <label className="flex min-h-10 flex-1 cursor-pointer items-center justify-center gap-2 rounded-md border border-dashed border-[#f5c542]/35 bg-[#f5c542]/10 px-3 py-2 text-xs font-bold text-[#f5c542]">
                     <Upload className="h-4 w-4" />
-                    <span className="truncate">{customBackgroundFile ? customBackgroundFile.name : "Choose image"}</span>
+                    <span className="truncate">{customBackgroundFile ? customBackgroundFile.name : pt("Choose image")}</span>
                     <input
                       type="file"
                       accept="image/*"
@@ -4209,9 +4193,7 @@ function PlayerCard({
                     onClick={uploadCustomBackground}
                     className="h-10 gap-2 bg-[#f5c542] font-black text-black hover:bg-[#f7d46a]"
                   >
-                    {backgroundSaving === "custom" ? <Loader2 className="h-4 w-4 animate-spin" /> : <Upload className="h-4 w-4" />}
-                    Save
-                  </Button>
+                    {backgroundSaving === "custom" ? <Loader2 className="h-4 w-4 animate-spin" /> : <Upload className="h-4 w-4" />} {pt("Save")} </Button>
                   </div>
                 </div>
               </div>
@@ -4230,9 +4212,9 @@ function PlayerCard({
           <div className="space-y-3">
             <StatusRow label="Status" summary={contractSummary} />
             {activeContract?.end_date ? (
-              <p className="text-xs text-white/55">Ends {activeContract.end_date}</p>
+              <p className="text-xs text-white/55">{pt("Ends")} {activeContract.end_date}</p>
             ) : (
-              <p className="text-xs text-white/45">No financial terms are shown on squad cards.</p>
+              <p className="text-xs text-white/45">{pt("No financial terms are shown on squad cards.")}</p>
             )}
           </div>
         </DialogContent>

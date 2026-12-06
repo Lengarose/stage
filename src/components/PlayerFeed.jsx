@@ -1,3 +1,4 @@
+import { useProfileText } from "@/hooks/useProfileText";
 import IdentityAvatar from "@/components/profile/IdentityAvatar";
 import { useState, useEffect, useRef, useId} from "react";
 import { stageClient } from "@/api/stageClient";
@@ -10,6 +11,7 @@ import ImagePositionEditor from "@/components/ImagePositionEditor";
 import { DEFAULT_POST_MEDIA_FRAME } from "@/lib/feedMedia";
 
 export default function PlayerFeed({ currentUser, player, isOwner }) {
+  const pt = useProfileText();
   const [posts, setPosts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [content, setContent] = useState("");
@@ -36,7 +38,7 @@ export default function PlayerFeed({ currentUser, player, isOwner }) {
         const all = await stageClient.entities.Post.filter({ author_email: player.email }, "-created_date", 50);
         if (!cancelled) setPosts(all.filter(p => !p.club_id));
       } catch (err) {
-        if (!cancelled) setLoadError(err?.message || "Could not load posts.");
+        if (!cancelled) setLoadError(err?.message || pt("Could not load posts."));
       } finally {
         if (!cancelled) setLoading(false);
       }
@@ -74,7 +76,7 @@ export default function PlayerFeed({ currentUser, player, isOwner }) {
       setMediaPosition(DEFAULT_POST_MEDIA_FRAME.position);
       setMediaZoom(DEFAULT_POST_MEDIA_FRAME.zoom);
     } catch (err) {
-      setActionError(err?.message || "Could not upload this image.");
+      setActionError(err?.message || pt("Could not upload this image."));
     } finally {
       setUploading(false);
       e.target.value = "";
@@ -108,7 +110,7 @@ export default function PlayerFeed({ currentUser, player, isOwner }) {
       setContent("");
       clearMedia();
     } catch (err) {
-      setActionError(err?.message || "Could not publish this post.");
+      setActionError(err?.message || pt("Could not publish this post."));
     } finally {
       setPosting(false);
     }
@@ -122,7 +124,7 @@ export default function PlayerFeed({ currentUser, player, isOwner }) {
       const result = await stageClient.posts.likeToggle(post.id);
       replacePost(result.post);
     } catch (err) {
-      setActionError(err?.message || "Could not update like.");
+      setActionError(err?.message || pt("Could not update like."));
     } finally {
       setLikePendingId(null);
     }
@@ -147,7 +149,7 @@ export default function PlayerFeed({ currentUser, player, isOwner }) {
             <Textarea
               value={content}
               onChange={e => setContent(e.target.value)}
-              placeholder="Share a moment with the community…"
+              placeholder={pt("Share a moment with the community…")}
               className="bg-secondary border-border rounded-none resize-none text-sm flex-1 min-w-0"
               rows={2}
             />
@@ -164,7 +166,7 @@ export default function PlayerFeed({ currentUser, player, isOwner }) {
                 />
               )}
               <button type="button" onClick={clearMedia}
-                aria-label="Remove photo" className="absolute top-1 right-1 bg-black/60 rounded-none p-1.5 text-white hover:bg-black/80 focus-visible:ring-2 focus-visible:ring-cyan-400">
+                aria-label={pt("Remove photo")} className="absolute top-1 right-1 bg-black/60 rounded-none p-1.5 text-white hover:bg-black/80 focus-visible:ring-2 focus-visible:ring-cyan-400">
                 <X className="w-3.5 h-3.5" />
               </button>
             </div>
@@ -175,19 +177,16 @@ export default function PlayerFeed({ currentUser, player, isOwner }) {
               <input id={imageInputId} ref={imageRef} type="file" accept="image/*" className="sr-only" disabled={uploading} onChange={uploadMedia} />
               <label htmlFor={uploading ? undefined : imageInputId}
                 className="flex min-h-9 items-center gap-1.5 text-xs text-muted-foreground hover:text-foreground transition-colors px-3 py-1.5 rounded-none hover:bg-secondary cursor-pointer touch-manipulation">
-                {uploading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Image className="w-4 h-4" />} Photo
-              </label>
+                {uploading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Image className="w-4 h-4" />} {pt("Photo")} </label>
               {mediaUrl && (
                 <button type="button" onClick={() => setMediaEditorOpen(true)}
                   className="flex min-h-9 items-center gap-1.5 text-xs text-muted-foreground hover:text-foreground transition-colors px-3 py-1.5 rounded-none hover:bg-secondary focus-visible:ring-2 focus-visible:ring-cyan-400">
-                  <Move className="w-4 h-4" /> Frame
-                </button>
+                  <Move className="w-4 h-4" /> {pt("Frame")} </button>
               )}
             </div>
             <Button type="button" onClick={submitPost} disabled={posting || uploading || (!content.trim() && !mediaUrl)}
               aria-busy={posting} size="sm" className="min-h-9 rounded-none border border-cyan-400/40 bg-slate-950 text-cyan-300 hover:bg-cyan-950 hover:text-cyan-100 focus-visible:ring-cyan-400 disabled:cursor-not-allowed disabled:opacity-40 leading-relaxed">
-              {posting ? <Loader2 className="w-4 h-4 animate-spin" /> : <Send className="w-3.5 h-3.5" />}Post
-            </Button>
+              {posting ? <Loader2 className="w-4 h-4 animate-spin" /> : <Send className="w-3.5 h-3.5" />}{pt("Post")} </Button>
           </div>
           {actionError && (
             <p role="alert" className="sm:ml-12 text-xs text-destructive flex items-center gap-1.5">
@@ -199,16 +198,16 @@ export default function PlayerFeed({ currentUser, player, isOwner }) {
 
       {/* Post count */}
       {posts.length > 0 && (
-        <p className="text-sm text-muted-foreground">{posts.length} post{posts.length !== 1 ? "s" : ""}</p>
+        <p className="text-sm text-muted-foreground">{posts.length} {pt("post")}{posts.length !== 1 ? "s" : ""}</p>
       )}
 
       {loading ? (
-        <div role="status" aria-label="Loading posts" className="flex justify-center py-10"><div className="w-7 h-7 border-4 border-primary/20 border-t-primary rounded-full animate-spin" /></div>
+        <div role="status" aria-label={pt("Loading posts")} className="flex justify-center py-10"><div className="w-7 h-7 border-4 border-primary/20 border-t-primary rounded-full animate-spin" /></div>
       ) : loadError ? (
         <div role="alert" className="bg-card border border-border rounded-none p-5 text-sm text-destructive">{loadError}</div>
       ) : posts.length === 0 ? (
         <div className="bg-card border border-border rounded-none p-10 text-center text-muted-foreground text-sm">
-          {isOwner ? "No posts yet. Share your first moment!" : "No posts yet."}
+          {isOwner ? pt("No posts yet. Share your first moment!") : pt("No posts yet.")}
         </div>
       ) : (
         /* Instagram-style grid — always */

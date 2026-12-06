@@ -1,5 +1,6 @@
+import { useProfileText } from "@/hooks/useProfileText";
 import { useState, useEffect } from "react";
-import { format, isPast, differenceInHours, combineDateTimeToMysql } from "@/lib/momentDate";
+import { isPast, differenceInHours, combineDateTimeToMysql } from "@/lib/momentDate";
 import { CalendarDays, Clock, Check, RefreshCw, AlertTriangle, Timer, Lock } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -32,6 +33,7 @@ const STATUS_CLS = {
 // onUpdate:    () => void — called after any write so parent can refresh
 
 export default function FixtureSchedulerPanel({ fixture, fixtureType, myClub, myEmail, myGamertag, onUpdate }) {
+  const pt = useProfileText();
   const { t } = useTranslation();
   const { user } = useAuth();
   const kickoffTimezone = user?.timezone || "Europe/Brussels";
@@ -142,7 +144,7 @@ export default function FixtureSchedulerPanel({ fixture, fixtureType, myClub, my
             ? t("commonPages.fspDeadlinePassed")
             : hoursLeft < 24
             ? t("commonPages.fspDeadlineIn", { hours: hoursLeft })
-            : t("commonPages.fspDeadline", { date: format(deadline, "EEE d MMM, HH:mm") })}
+            : t("commonPages.fspDeadline", { date: pt.date(deadline, { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) })}
         </div>
       )}
 
@@ -150,7 +152,7 @@ export default function FixtureSchedulerPanel({ fixture, fixtureType, myClub, my
       {sched === "confirmed" && fixture.confirmed_date && (
         <div className="flex items-center gap-2 text-success text-sm font-semibold">
           <Check className="w-4 h-4 shrink-0" />
-          {format(new Date(fixture.confirmed_date), "EEEE d MMMM yyyy 'at' HH:mm")}
+          {pt.date(fixture.confirmed_date, { dateStyle: "full", timeStyle: "short" })}
         </div>
       )}
 
@@ -176,7 +178,7 @@ export default function FixtureSchedulerPanel({ fixture, fixtureType, myClub, my
             <div>
               <p className="text-[11px] text-muted-foreground">{t("commonPages.fspOpponentProposes")}</p>
               <p className="text-sm font-semibold text-foreground">
-                {format(new Date(pendingProposal), "EEEE d MMMM yyyy 'at' HH:mm")}
+                {pt.date(pendingProposal, { dateStyle: "full", timeStyle: "short" })}
               </p>
             </div>
           </div>
@@ -202,7 +204,7 @@ export default function FixtureSchedulerPanel({ fixture, fixtureType, myClub, my
         <div className="flex items-center gap-2 text-muted-foreground text-xs">
           <Clock className="w-3.5 h-3.5 shrink-0" />
           {t("commonPages.fspYourProposal")}: <span className="text-foreground font-medium ml-1">
-            {format(new Date(myPendingProposal), "EEE d MMM 'at' HH:mm")}
+            {pt.date(myPendingProposal, { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}
           </span>
           <span className="ml-1">— {t("commonPages.fspWaitingResponse")}</span>
         </div>
@@ -256,6 +258,7 @@ export default function FixtureSchedulerPanel({ fixture, fixtureType, myClub, my
 }
 
 function ProposalForm({ t, propDate, propTime, deadline, kickoffTimezone, onDateChange, onTimeChange, onSubmit, onCancel, busy }) {
+  const pt = useProfileText();
   const minDate = new Date().toISOString().split("T")[0];
   const deadlineIso = deadline instanceof Date
     ? (Number.isNaN(deadline.getTime()) ? null : deadline.toISOString())
@@ -266,11 +269,11 @@ function ProposalForm({ t, propDate, propTime, deadline, kickoffTimezone, onDate
       <p className="text-[11px] text-warning font-semibold uppercase tracking-wider flex items-center gap-1">
         <AlertTriangle className="w-3 h-3" /> {t("commonPages.fspProposeTime")}
         {deadline && <span className="normal-case font-normal ml-1 text-muted-foreground">
-          ({t("commonPages.fspMustBeBefore", { date: format(new Date(deadline), "d MMM") })})
+          ({t("commonPages.fspMustBeBefore", { date: pt.date(deadline, { day: "numeric", month: "short" }) })})
         </span>}
       </p>
       <p className="text-[10px] text-muted-foreground">
-        Kickoff in {kickoffTimezone || "Europe/Brussels"}
+        {pt("Kickoff in")} {kickoffTimezone || "Europe/Brussels"}
       </p>
       <div className="flex gap-2">
         <div className="relative flex-1">

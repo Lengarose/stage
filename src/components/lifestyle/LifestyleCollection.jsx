@@ -1,14 +1,16 @@
+import { useProfileText } from "@/hooks/useProfileText";
 import { cn } from "@/lib/utils";
 import { LIFESTYLE_CATEGORIES, LIFESTYLE_TIER_STYLES } from "@/lib/lifestyleItems";
 import { TrendingUp, Package, CalendarClock, ShoppingCart } from "lucide-react";
 
 export default function LifestyleCollection({ purchases, items }) {
+  const pt = useProfileText();
   if (purchases.length === 0) {
     return (
       <div className="text-center py-20">
         <Package className="w-12 h-12 mx-auto mb-3 text-muted-foreground/20" />
-        <p className="text-muted-foreground text-sm">Your collection is empty.</p>
-        <p className="text-xs text-muted-foreground mt-1">Head to the Store and start building your lifestyle!</p>
+        <p className="text-muted-foreground text-sm">{pt("Your collection is empty.")}</p>
+        <p className="text-xs text-muted-foreground mt-1">{pt("Head to the Store and start building your lifestyle!")}</p>
       </div>
     );
   }
@@ -46,12 +48,10 @@ export default function LifestyleCollection({ purchases, items }) {
                      <p className="font-bold text-foreground text-sm truncate">{purchase.item_name || item?.name}</p>
                      {purchase.purchase_type === "rent" ? (
                        <span className="flex items-center gap-0.5 text-[10px] font-semibold text-primary bg-primary/10 border border-primary/20 px-1.5 py-0.5 rounded-full">
-                         <CalendarClock className="w-2.5 h-2.5" /> Renting
-                       </span>
+                         <CalendarClock className="w-2.5 h-2.5" /> {pt("Renting")} </span>
                      ) : (
                        <span className="flex items-center gap-0.5 text-[10px] font-semibold text-success bg-success/10 border border-success/20 px-1.5 py-0.5 rounded-full">
-                         <ShoppingCart className="w-2.5 h-2.5" /> Owned
-                       </span>
+                         <ShoppingCart className="w-2.5 h-2.5" /> {pt("Owned")} </span>
                      )}
                    </div>
                    <p className="text-xs text-muted-foreground">

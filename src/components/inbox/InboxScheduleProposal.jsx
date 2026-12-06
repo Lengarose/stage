@@ -1,6 +1,6 @@
+import { useInboxText } from '@/hooks/useInboxText';
 import { useState, useEffect } from "react";
 import { stageClient } from "@/api/stageClient";
-import { format } from "@/lib/momentDate";
 import { Check, X, CalendarDays } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -28,6 +28,7 @@ function parseMessageMetadata(value) {
 }
 
 export default function InboxScheduleProposal({ message, myClub, myEmail, myGamertag, onActioned }) {
+  const it = useInboxText();
   void myGamertag;
   const safeMessage = message && typeof message === "object" ? message : {};
   const meta     = parseMessageMetadata(safeMessage.metadata);
@@ -97,7 +98,7 @@ export default function InboxScheduleProposal({ message, myClub, myEmail, myGame
   }
 
   if (!fixture) {
-    return <p className="text-xs text-muted-foreground mt-3">Could not load fixture details.</p>;
+    return <p className="text-xs text-muted-foreground mt-3">{it("Could not load fixture details.")}</p>;
   }
 
   const proposedDate = meta.proposed_date ? new Date(meta.proposed_date) : null;
@@ -120,11 +121,10 @@ export default function InboxScheduleProposal({ message, myClub, myEmail, myGame
     <div className="mt-4 space-y-3">
       {/* Context card */}
       <div className="bg-secondary/60 border border-border rounded-none p-3 space-y-1">
-        <p className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">{meta.match_context || "League Match"}</p>
-        <p className="text-sm font-semibold text-foreground">{fixture.home_club_name} vs {fixture.away_club_name}</p>
+        <p className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">{meta.match_context || it("League Match")}</p>
+        <p className="text-sm font-semibold text-foreground">{fixture.home_club_name} {it("vs")} {fixture.away_club_name}</p>
         {deadline && (
-          <p className="text-[11px] text-muted-foreground">
-            Scheduling deadline: {format(deadline, "EEE d MMM yyyy, HH:mm")}
+          <p className="text-[11px] text-muted-foreground"> {it("Scheduling deadline:")} {it.date(deadline)}
           </p>
         )}
       </div>
@@ -134,8 +134,8 @@ export default function InboxScheduleProposal({ message, myClub, myEmail, myGame
         <div className="flex items-center gap-2.5 bg-primary/5 border border-primary/20 rounded-none px-3 py-2.5">
           <CalendarDays className="w-4 h-4 text-primary shrink-0" />
           <div>
-            <p className="text-[10px] text-muted-foreground">Proposed match time</p>
-            <p className="text-sm font-bold text-foreground">{format(proposedDate, "EEEE d MMMM yyyy 'at' HH:mm")}</p>
+            <p className="text-[10px] text-muted-foreground">{it("Proposed match time")}</p>
+            <p className="text-sm font-bold text-foreground">{it.date(proposedDate)}</p>
           </div>
         </div>
       )}
@@ -143,7 +143,7 @@ export default function InboxScheduleProposal({ message, myClub, myEmail, myGame
       {/* Error */}
       {error && (
         <p className="text-xs text-destructive bg-destructive/10 border border-destructive/20 rounded px-2 py-1.5">
-          {error}
+          {it(error)}
         </p>
       )}
 
@@ -153,12 +153,12 @@ export default function InboxScheduleProposal({ message, myClub, myEmail, myGame
           <Button size="sm" onClick={handleAccept} disabled={!!busy}
             className="bg-success text-white hover:bg-success/90 gap-1.5 h-8 text-xs">
             <Check className="w-3.5 h-3.5" />
-            {busy === "accept" ? "Confirming…" : "Accept This Time"}
+            {busy === "accept" ? it("Confirming…") : it("Accept This Time")}
           </Button>
           <Button size="sm" variant="outline" onClick={handleDecline} disabled={!!busy}
             className={cn("gap-1.5 h-8 text-xs", "border-warning/40 text-warning hover:bg-warning/10")}>
             <X className="w-3.5 h-3.5" />
-            {busy === "decline" ? "Declining…" : "Decline"}
+            {busy === "decline" ? it("Declining…") : it("Decline")}
           </Button>
         </div>
       ) : (
@@ -168,11 +168,11 @@ export default function InboxScheduleProposal({ message, myClub, myEmail, myGame
           : isActionableProposal && !hasOpenProposal ? "text-warning bg-warning/10 border-warning/20"
           : "text-muted-foreground bg-secondary border-border"
         )}>
-          {fixtureConfirmed || safeMessage.status === "confirmed" ? "✅ This match time is confirmed."
-          : safeMessage.status === "declined" ? "Proposal declined. The home club can send a new time."
-          : isActionableProposal && !hasOpenProposal ? "No proposed time is currently waiting for your response."
-          : !isActionableProposal ? "No response is needed for this message."
-          : `Responded: ${String(safeMessage.status || "pending").replace(/_/g, " ")}`}
+          {fixtureConfirmed || safeMessage.status === "confirmed" ? it("✅ This match time is confirmed.")
+          : safeMessage.status === "declined" ? it("Proposal declined. The home club can send a new time.")
+          : isActionableProposal && !hasOpenProposal ? it("No proposed time is currently waiting for your response.")
+          : !isActionableProposal ? it("No response is needed for this message.")
+          : `${it("Responded:")} ${it(safeMessage.status || "pending")}`}
         </div>
       )}
     </div>

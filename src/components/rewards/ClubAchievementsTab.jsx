@@ -1,3 +1,4 @@
+import { useProfileText } from "@/hooks/useProfileText";
 import { useState, useEffect } from "react";
 import { stageClient } from "@/api/stageClient";
 import { BADGE_STYLE } from "@/lib/rewardsEngine";
@@ -14,6 +15,7 @@ function BadgePill({ badgeType }) {
 }
 
 export default function ClubAchievementsTab({ clubId }) {
+  const pt = useProfileText();
   const [items, setItems]     = useState([]);
   const [loading, setLoading] = useState(true);
 
@@ -31,14 +33,14 @@ export default function ClubAchievementsTab({ clubId }) {
       });
   }, [clubId]);
 
-  if (loading) return <p className="text-xs text-white/40 py-8 text-center">Loading achievements…</p>;
+  if (loading) return <p className="text-xs text-white/40 py-8 text-center">{pt("Loading achievements…")}</p>;
 
   if (!items.length) {
     return (
       <div className="py-12 text-center">
         <Trophy className="w-10 h-10 text-white/10 mx-auto mb-3" />
-        <p className="text-xs text-white/40">No achievements yet.</p>
-        <p className="text-[11px] text-white/20 mt-1">Complete a season to earn trophies and STC prizes.</p>
+        <p className="text-xs text-white/40">{pt("No achievements yet.")}</p>
+        <p className="text-[11px] text-white/20 mt-1">{pt("Complete a season to earn trophies and STC prizes.")}</p>
       </div>
     );
   }
@@ -60,7 +62,7 @@ export default function ClubAchievementsTab({ clubId }) {
       <div className="grid grid-cols-2 gap-3">
         <div className="bg-yellow-500/10 border border-yellow-500/20 rounded-xl p-3 text-center">
           <p className="font-heading text-2xl font-black text-yellow-400">{winnerCount}</p>
-          <p className="text-[10px] text-white/40 uppercase tracking-wider mt-0.5">Trophies Won</p>
+          <p className="text-[10px] text-white/40 uppercase tracking-wider mt-0.5">{pt("Trophies Won")}</p>
         </div>
         <div className="bg-emerald-500/10 border border-emerald-500/20 rounded-xl p-3 text-center">
           <p className="font-heading text-2xl font-black text-emerald-400">
@@ -70,7 +72,7 @@ export default function ClubAchievementsTab({ clubId }) {
               ? `${(totalStc / 1000).toFixed(0)}K`
               : totalStc}
           </p>
-          <p className="text-[10px] text-white/40 uppercase tracking-wider mt-0.5">STC Earned</p>
+          <p className="text-[10px] text-white/40 uppercase tracking-wider mt-0.5">{pt("STC Earned")}</p>
         </div>
       </div>
 

@@ -1,3 +1,4 @@
+import { useProfileText } from "@/hooks/useProfileText";
 import "../profileTypography.css";
 import { CardLevelPhotoMark } from "@/components/card/CardProgression";
 import { playerPhotoFrame, playerPhotoFrameStyle } from "@/lib/playerPhotoFrame";
@@ -194,11 +195,12 @@ export function GamerPlayerCard({ player, onAvatarClick, className }) {
 }
 
 export function GamerRecordStrip({ wins = 0, draws = 0, losses = 0, className }) {
+  const pt = useProfileText();
   return (
     <div className={cn("inline-flex items-center gap-1 rounded-full border border-white/10 bg-white/[0.04] p-1", className)}>
       <span className="rounded-full bg-emerald-500/15 px-2.5 py-1 text-[10px] font-black text-emerald-400">{wins}W</span>
-      <span className="rounded-full bg-white/10 px-2.5 py-1 text-[10px] font-black text-white/60">{draws}D</span>
-      <span className="rounded-full bg-rose-500/15 px-2.5 py-1 text-[10px] font-black text-rose-400">{losses}L</span>
+      <span className="rounded-full bg-white/10 px-2.5 py-1 text-[10px] font-black text-white/60">{draws}{pt("D")}</span>
+      <span className="rounded-full bg-rose-500/15 px-2.5 py-1 text-[10px] font-black text-rose-400">{losses}{pt("L")}</span>
     </div>
   );
 }
@@ -245,6 +247,7 @@ export function GamerHeroAction({ children, className, style, as: Component = "b
 }
 
 export function GamerTabNav({ tabs, active, onChange, className }) {
+  const pt = useProfileText();
   return (
     <div className={cn("flex flex-wrap gap-x-7 gap-y-3 overflow-visible pb-0", className)}>
       {tabs.map((tab) => {
@@ -261,7 +264,7 @@ export function GamerTabNav({ tabs, active, onChange, className }) {
                 : "text-white/42 hover:text-cyan-50 hover:drop-shadow-[0_0_14px_rgba(0,229,255,0.45)]"
             )}
           >
-            {tab.label}
+            {pt(tab.label)}
             {tab.badge ? (
               <span
                 className="ml-1.5 inline-flex h-[18px] min-w-[22px] items-center justify-center bg-cyan-300 px-1 text-[9px] font-black normal-case tracking-normal text-black"
@@ -278,10 +281,11 @@ export function GamerTabNav({ tabs, active, onChange, className }) {
 }
 
 export function GamerStatTile({ label, value, accent = "cyan", sub, className, shape = "rounded", tinted = false }) {
+  const pt = useProfileText();
   const rounded = shape === "rounded";
   const copy = (
     <>
-      <p className={cn("text-[9px] font-bold uppercase tracking-[0.22em] mb-1 truncate", tinted ? "text-white/55" : "text-white/40")}>{label}</p>
+      <p className={cn("text-[9px] font-bold uppercase tracking-[0.22em] mb-1 truncate", tinted ? "text-white/55" : "text-white/40")}>{pt(label)}</p>
       <p className={cn(
         "font-heading text-2xl font-black leading-none",
         tinted
@@ -290,7 +294,7 @@ export function GamerStatTile({ label, value, accent = "cyan", sub, className, s
       )}>
         {value}
       </p>
-      {sub ? <p className={cn("text-[10px] mt-1 truncate", tinted ? "text-white/50" : "text-white/40")}>{sub}</p> : null}
+      {sub ? <p className={cn("text-[10px] mt-1 truncate", tinted ? "text-white/50" : "text-white/40")}>{pt(sub)}</p> : null}
     </>
   );
 
@@ -325,11 +329,12 @@ export function GamerStatTile({ label, value, accent = "cyan", sub, className, s
 }
 
 export function GamerAttributeBar({ label, value, max = 99, accent = "cyan" }) {
+  const pt = useProfileText();
   const pct = Math.max(0, Math.min(100, (Number(value) / max) * 100));
   return (
     <div className="space-y-1.5">
       <div className="flex items-center justify-between gap-2">
-        <span className="text-[10px] font-black uppercase tracking-wider text-white/50">{label}</span>
+        <span className="text-[10px] font-black uppercase tracking-wider text-white/50">{pt(label)}</span>
         <span className="font-heading text-sm font-black text-white">{Math.round(value)}</span>
       </div>
       <div className="h-2 rounded-full bg-white/[0.06] overflow-hidden">
@@ -343,6 +348,7 @@ export function GamerAttributeBar({ label, value, max = 99, accent = "cyan" }) {
 }
 
 export function GamerSectionCard({ title, action, children, className, frameClassName, shape = "rounded" }) {
+  const pt = useProfileText();
   const rounded = shape === "rounded";
   const body = (
     <>
@@ -351,7 +357,7 @@ export function GamerSectionCard({ title, action, children, className, frameClas
           "flex items-center justify-between gap-3 border-b px-5 py-3",
           rounded || shape === "stage" ? "border-white/10 bg-black/35" : "border-cyan-300/10 bg-black/35",
         )}>
-          <h3 className="font-heading text-sm font-black uppercase tracking-[0.16em] text-white/90">{title}</h3>
+          <h3 className="font-heading text-sm font-black uppercase tracking-[0.16em] text-white/90">{pt(title)}</h3>
           {action}
         </div>
       ) : null}

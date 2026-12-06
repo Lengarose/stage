@@ -1,3 +1,4 @@
+import { useProfileText } from "@/hooks/useProfileText";
 import { useState, useRef, useEffect, useId } from "react";
 import BannerPreviewEditor from "./BannerPreviewEditor";
 import { stageClient } from "@/api/stageClient";
@@ -8,6 +9,7 @@ import { Upload, Move } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 export default function BannerSelector({ open, onClose, currentBannerId, onSelect, previewData, currentBannerPosition, currentBannerZoom }) {
+  const pt = useProfileText();
   const [uploading, setUploading] = useState(false);
   const [uploadError, setUploadError] = useState(null);
   const [pendingUrl, setPendingUrl] = useState(null);
@@ -71,7 +73,7 @@ export default function BannerSelector({ open, onClose, currentBannerId, onSelec
         onPointerDownOutside={e => e.preventDefault()}
       >
         <DialogHeader>
-          <DialogTitle className="text-xl">Change Banner</DialogTitle>
+          <DialogTitle className="text-xl">{pt("Change Banner")}</DialogTitle>
         </DialogHeader>
         <input
           id={fileInputId}
@@ -92,8 +94,8 @@ export default function BannerSelector({ open, onClose, currentBannerId, onSelec
             )}
           >
             {uploading
-              ? <><div className="w-4 h-4 border-2 border-primary/30 border-t-primary rounded-full animate-spin shrink-0" /> Uploading…</>
-              : <><Upload className="w-4 h-4 shrink-0" /> Upload a banner image</>}
+              ? <><div className="w-4 h-4 border-2 border-primary/30 border-t-primary rounded-full animate-spin shrink-0" /> {pt("Uploading…")}</>
+              : <><Upload className="w-4 h-4 shrink-0" /> {pt("Upload a banner image")}</>}
           </label>
           {uploadError && (
             <p className="text-xs text-red-500 bg-red-500/10 border border-red-500/20 rounded-lg px-3 py-2">
@@ -106,9 +108,7 @@ export default function BannerSelector({ open, onClose, currentBannerId, onSelec
               onClick={handleReposition}
               className="flex items-center gap-3 w-full border border-border rounded-xl p-4 text-sm text-muted-foreground hover:border-primary/50 hover:text-foreground transition-colors"
             >
-              <Move className="w-4 h-4 shrink-0" />
-              Reposition current banner
-            </button>
+              <Move className="w-4 h-4 shrink-0" /> {pt("Reposition current banner")} </button>
           )}
         </div>
       </DialogContent>

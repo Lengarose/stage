@@ -1,3 +1,4 @@
+import { useProfileText } from "@/hooks/useProfileText";
 import {
   GamerAttributeBar,
   GamerSectionCard,
@@ -6,6 +7,7 @@ import {
 } from "./GamerProfileUI";
 
 export default function GamerProfileStatsPanel({ player, stats, t }) {
+  const pt = useProfileText();
   const source = stats?.playerFields || player;
   const matches = Number(source?.matches_played || 0);
   const goals = Number(source?.goals || 0);
@@ -31,12 +33,12 @@ export default function GamerProfileStatsPanel({ player, stats, t }) {
 
       <GamerSectionCard title={t("commonPages.gamerAttributes")}>
         <div className="grid sm:grid-cols-2 gap-4">
-          <GamerAttributeBar label="MAT" value={gamerStatScore(matches, 120)} max={99} accent="sky" />
-          <GamerAttributeBar label="GOL" value={gamerStatScore(goals, 80)} max={99} accent="green" />
+          <GamerAttributeBar label={pt("MAT")} value={gamerStatScore(matches, 120)} max={99} accent="sky" />
+          <GamerAttributeBar label={pt("GOL")} value={gamerStatScore(goals, 80)} max={99} accent="green" />
           <GamerAttributeBar label="ASS" value={gamerStatScore(assists, 60)} max={99} accent="violet" />
-          <GamerAttributeBar label="RAT" value={gamerStatScore(avgRating, 10)} max={99} accent="gold" />
+          <GamerAttributeBar label={pt("RAT")} value={gamerStatScore(avgRating, 10)} max={99} accent="gold" />
           <GamerAttributeBar label="WIN" value={winRate} max={99} accent="green" />
-          <GamerAttributeBar label="CLN" value={gamerStatScore(cleanSheets, 40)} max={99} accent="cyan" />
+          <GamerAttributeBar label={pt("CLN")} value={gamerStatScore(cleanSheets, 40)} max={99} accent="cyan" />
         </div>
       </GamerSectionCard>
     </div>

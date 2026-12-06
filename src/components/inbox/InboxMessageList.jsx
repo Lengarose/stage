@@ -3,6 +3,7 @@ import IdentityAvatar from "@/components/profile/IdentityAvatar";
 import { format, isToday } from "@/lib/momentDate";
 import { cn } from "@/lib/utils";
 import { inboxMessageIsActioned } from "@/lib/inboxActionTypes";
+import { localizeInboxMessage } from "@/lib/inboxLocalization";
 import { useTranslation } from "@/hooks/useTranslation";
 
 function isYesterdayLocal(dateValue) {
@@ -37,7 +38,7 @@ function SenderAvatar({ msg }) {
 }
 
 export default function InboxMessageList({ messages, selectedId, onSelect }) {
-  const { t } = useTranslation();
+  const { t, language } = useTranslation();
 
   if (messages.length === 0) {
     return (
@@ -54,8 +55,9 @@ export default function InboxMessageList({ messages, selectedId, onSelect }) {
         const unread = !msg.is_read;
         const needsAction = inboxNeedsResponse(msg);
         const isActioned = inboxMessageIsActioned(msg);
-        const name = inboxSender(msg).name;
-        const preview = previewText(msg);
+        const name = inboxSender(msg, language).name;
+        const localized = localizeInboxMessage(msg, language);
+        const preview = previewText(localized);
         const time = listTimestamp(msg.created_date, t);
 
         return (
@@ -99,10 +101,10 @@ export default function InboxMessageList({ messages, selectedId, onSelect }) {
                     unread ? "text-white/70" : "text-white/40"
                   )}
                 >
-                  {msg.subject ? (
+                  {localized.subject ? (
                     <>
-                      <span className={unread ? "text-white/90" : "text-white/55"}>{msg.subject}</span>
-                      {preview && preview !== msg.subject ? (
+                      <span className={unread ? "text-white/90" : "text-white/55"}>{localized.subject}</span>
+                      {preview && preview !== localized.subject ? (
                         <span className="text-white/35"> — {preview}</span>
                       ) : null}
                     </>

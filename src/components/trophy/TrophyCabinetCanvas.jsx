@@ -1,3 +1,4 @@
+import { useProfileText } from "@/hooks/useProfileText";
 /**
  * TrophyCabinetCanvas — cabinet image with placed trophies.
  * Supports HTML5 drop from the collection and pointer rearrange of drafts.
@@ -21,6 +22,7 @@ export default function TrophyCabinetCanvas({
   wonTournamentsMap,
   dropActive = false,
 }) {
+  const pt = useProfileText();
   const cabinetRef = useRef(null);
   const [cabinetSize, setCabinetSize] = useState({ width: 400, height: 300 });
   const [isDragOver, setIsDragOver] = useState(false);
@@ -107,7 +109,7 @@ export default function TrophyCabinetCanvas({
     >
       <img
         src={CabinetImg}
-        alt="Trophy Cabinet"
+        alt={pt("Trophy Cabinet")}
         className="pointer-events-none absolute inset-0 h-full w-full object-fill"
         draggable={false}
       />
@@ -128,15 +130,11 @@ export default function TrophyCabinetCanvas({
 
       {editMode && placements.length === 0 && (
         <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
-          <div className="rounded-xl bg-black/60 px-4 py-2 text-xs font-medium text-amber-300">
-            Drag a trophy from below and drop it here
-          </div>
+          <div className="rounded-xl bg-black/60 px-4 py-2 text-xs font-medium text-amber-300"> {pt("Drag a trophy from below and drop it here")} </div>
         </div>
       )}
       {editMode && placements.some((p) => !p.locked_at && p.award_id) && (
-        <div className="pointer-events-none absolute bottom-2 left-1/2 -translate-x-1/2 rounded-full bg-black/55 px-3 py-1 text-[10px] font-semibold text-amber-200/90">
-          Drag draft trophies to rearrange · Done locks them permanently
-        </div>
+        <div className="pointer-events-none absolute bottom-2 left-1/2 -translate-x-1/2 rounded-full bg-black/55 px-3 py-1 text-[10px] font-semibold text-amber-200/90"> {pt("Drag draft trophies to rearrange · Done locks them permanently")} </div>
       )}
     </div>
   );

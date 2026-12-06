@@ -1,3 +1,4 @@
+import { useProfileText } from "@/hooks/useProfileText";
 import { Gamepad2, Globe } from "lucide-react";
 import PageBannerShell from "@/components/PageBannerShell";
 import AdaptiveBannerBackground from "@/components/profile/AdaptiveBannerBackground";
@@ -7,7 +8,6 @@ import { GamerRecordStrip } from "./GamerProfileUI";
 import ProfileBannerDivider from "./ProfileBannerDivider";
 import ProfileBannerIdentity, { PROFILE_BANNER_SIZE } from "./ProfileBannerIdentity";
 import { formatProfilePlatform } from "@/lib/profilePlatform";
-import { getCountryShortName } from "@/lib/countryDisplay";
 import { useTranslation } from "@/hooks/useTranslation";
 import { cn } from "@/lib/utils";
 
@@ -30,6 +30,7 @@ function GamerClubProfileHero({
   stickyLayout = false,
   stickyDockChildren = null,
 }) {
+  const pt = useProfileText();
   const { t } = useTranslation();
   const countryFlag = club?.country_code ? getCountryFlag(club.country_code) : "";
   const card = logoUploadHtmlFor ? (
@@ -39,7 +40,7 @@ function GamerClubProfileHero({
     >
       <GamerClubPhotoFrame club={club} winRate={winRate} className="pointer-events-none" />
       <span className="absolute inset-0 z-10 rounded-full bg-black/45 flex items-center justify-center opacity-100 md:opacity-0 md:hover:opacity-100 transition-opacity">
-        <span className="text-[10px] font-black uppercase tracking-wider text-white bg-black/50 px-2 py-1 rounded-none">{logoUploading ? "…" : "Change logo"}</span>
+        <span className="text-[10px] font-black uppercase tracking-wider text-white bg-black/50 px-2 py-1 rounded-none">{logoUploading ? "…" : pt("Change logo")}</span>
       </span>
     </label>
   ) : <GamerClubCard club={club} winRate={winRate} onLogoClick={onLogoClick} className="pointer-events-auto" />;
@@ -66,15 +67,15 @@ function GamerClubProfileHero({
       {topLeftActions ? <div className="absolute top-4 left-4 z-20 flex items-center gap-2">{topLeftActions}</div> : null}
       {topActions ? <div className="absolute top-4 right-4 z-20 flex items-center gap-2">{topActions}</div> : null}
       <ProfileBannerIdentity className="pl-[212px] pb-4 pt-20 sm:pl-72 lg:pt-32 xl:pt-40">
-        <p className="font-heading text-[10px] font-black uppercase tracking-[0.34em] text-amber-200/55">Club Headquarters</p>
+        <p className="font-heading text-[10px] font-black uppercase tracking-[0.34em] text-amber-200/55">{pt("Club Headquarters")}</p>
         <div className="flex flex-wrap items-center gap-2">
           <h1 className="min-w-0 [overflow-wrap:anywhere] font-heading text-2xl sm:text-4xl lg:text-6xl font-black uppercase tracking-normal leading-none drop-shadow-[0_8px_28px_rgba(0,0,0,0.85)]">{club?.name || "Club"}</h1>
           {club?.tag ? <span className="font-heading text-xl font-black text-amber-400/80 border border-amber-400/25 rounded-lg px-2 py-0.5">[{club.tag}]</span> : null}
         </div>
         <div className="club-profile-metadata flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-white/70">
           {club?.platform ? <span className="inline-flex items-center gap-1.5"><Gamepad2 className="w-3 h-3 shrink-0 text-amber-400" />{formatProfilePlatform(club.platform)}</span> : null}
-          {club?.region ? <span className="inline-flex items-center gap-1.5"><Globe className="w-3 h-3 shrink-0 text-cyan-400" />{club.region}</span> : null}
-          {club?.country || club?.country_code ? <span>{countryFlag} {getCountryShortName(club.country_code, club.country)}</span> : null}
+          {club?.region ? <span className="inline-flex items-center gap-1.5"><Globe className="w-3 h-3 shrink-0 text-cyan-400" />{pt(club.region)}</span> : null}
+          {club?.country || club?.country_code ? <span>{countryFlag} {pt.country(club.country_code, club.country)}</span> : null}
           {infoAside}
         </div>
         <div className="pointer-events-auto flex flex-wrap items-center gap-4">

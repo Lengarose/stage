@@ -1,3 +1,4 @@
+import { useProfileText } from "@/hooks/useProfileText";
 import { useState } from "react";
 import { stageClient } from "@/api/stageClient";
 import { cn } from "@/lib/utils";
@@ -24,6 +25,7 @@ function formatSTC(v) {
 }
 
 export default function AssetCard({ purchase, item, playerStc, onUpgraded, onCancelRent }) {
+  const pt = useProfileText();
   const { t } = useTranslation();
   const [showUpgrades, setShowUpgrades] = useState(false);
   const [showMaint, setShowMaint] = useState(false);
@@ -128,7 +130,7 @@ export default function AssetCard({ purchase, item, playerStc, onUpgraded, onCan
                 {item?.tier || purchase.item_tier}
               </span>
               {isMaxed && <span className="text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-warning/20 text-warning uppercase">MAX</span>}
-              {isDefaulted && <span className="text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-destructive/20 text-destructive uppercase">DEFAULT</span>}
+              {isDefaulted && <span className="text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-destructive/20 text-destructive uppercase">{pt("DEFAULT")}</span>}
             </div>
 
             {purchase.location_city && (

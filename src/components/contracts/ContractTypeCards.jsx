@@ -1,8 +1,10 @@
+import { useProfileText } from "@/hooks/useProfileText";
 import { cn } from "@/lib/utils";
 import { CONTRACT_TYPE_OPTIONS } from "@/lib/contractTypes";
 import { Gamepad2, Clock } from "lucide-react";
 
 export default function ContractTypeCards({ selectedType, onSelect }) {
+  const pt = useProfileText();
   return (
     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
       {CONTRACT_TYPE_OPTIONS.map((opt) => {
@@ -36,11 +38,11 @@ export default function ContractTypeCards({ selectedType, onSelect }) {
             <div className="mt-3 space-y-1.5">
               <div className="flex items-center gap-2 text-xs text-muted-foreground">
                 <Gamepad2 className="w-3.5 h-3.5 shrink-0" />
-                <span>{opt.max_games} games</span>
+                <span>{opt.max_games} {pt("games")}</span>
               </div>
               <div className="flex items-center gap-2 text-xs text-muted-foreground">
                 <Clock className="w-3.5 h-3.5 shrink-0" />
-                <span>{opt.max_days} days</span>
+                <span>{opt.max_days} {pt("days")}</span>
               </div>
             </div>
           </button>

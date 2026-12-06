@@ -1,3 +1,4 @@
+import { useProfileText } from "@/hooks/useProfileText";
 import { useState } from "react";
 import { Loader2, Save, Trash2 } from "lucide-react";
 import { Input } from "@/components/ui/input";
@@ -19,6 +20,7 @@ export default function ClubProfileEdit({
   onDelete = null,
   canDelete = false,
 }) {
+  const pt = useProfileText();
   const { t } = useTranslation();
   const [form, setForm] = useState(() => ({
     name: club?.name || "",
@@ -169,7 +171,7 @@ export default function ClubProfileEdit({
             <SelectTrigger className="bg-secondary border-border"><SelectValue /></SelectTrigger>
             <SelectContent>
               {REGIONS.map((r) => (
-                <SelectItem key={r} value={r}>{r}</SelectItem>
+                <SelectItem key={r} value={r}>{pt(r)}</SelectItem>
               ))}
             </SelectContent>
           </Select>
@@ -182,7 +184,7 @@ export default function ClubProfileEdit({
             </SelectTrigger>
             <SelectContent>
               {COUNTRIES.map((c) => (
-                <SelectItem key={c.code} value={c.code}>{c.name}</SelectItem>
+                <SelectItem key={c.code} value={c.code}>{pt.country(c.code, c.name)}</SelectItem>
               ))}
             </SelectContent>
           </Select>

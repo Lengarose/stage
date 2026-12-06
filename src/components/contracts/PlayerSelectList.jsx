@@ -1,3 +1,4 @@
+import { useProfileText } from "@/hooks/useProfileText";
 import IdentityAvatar from "@/components/profile/IdentityAvatar";
 import { cn } from "@/lib/utils";
 import { CONTRACT_TYPES } from "@/lib/contractTypes";
@@ -5,6 +6,7 @@ import { getContractTargetPlayerId, getContractType, normalizePlayerContracts } 
 import { User, CheckCircle } from "lucide-react";
 
 export default function PlayerSelectList({ players, contracts, selectedId, onSelect }) {
+  const pt = useProfileText();
   const safeContracts = normalizePlayerContracts(contracts);
 
   function getPlayerContractStatus(playerId) {
@@ -59,10 +61,10 @@ export default function PlayerSelectList({ players, contracts, selectedId, onSel
                   "text-[11px] font-medium",
                   contractInfo.status === "active" ? "text-success" : "text-warning"
                 )}>
-                  {contractInfo.status === "active" ? "Active" : contractInfo.status.replace("_", " ")}: {contractInfo.meta?.label}
+                  {contractInfo.status === "active" ? pt("Active") : contractInfo.status.replace("_", " ")}: {contractInfo.meta?.label}
                 </span>
               ) : (
-                <span className="text-[11px] text-muted-foreground">No contract</span>
+                <span className="text-[11px] text-muted-foreground">{pt("No contract")}</span>
               )}
             </div>
 
@@ -74,9 +76,7 @@ export default function PlayerSelectList({ players, contracts, selectedId, onSel
       })}
 
       {players.length === 0 && (
-        <div className="text-center py-8 text-sm text-muted-foreground">
-          No players in the roster
-        </div>
+        <div className="text-center py-8 text-sm text-muted-foreground"> {pt("No players in the roster")} </div>
       )}
     </div>
   );

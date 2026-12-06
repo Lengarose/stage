@@ -1,3 +1,4 @@
+import { useProfileText } from "@/hooks/useProfileText";
 import CardProgression from "@/components/card/CardProgression";
 import { useState, useEffect } from "react";
 import PlayerFeed from "../components/PlayerFeed";
@@ -37,28 +38,29 @@ function formatPositions(player) {
   return [player?.position, player?.secondary_position].filter(Boolean).join(" / ");
 }
 
-function formatUpcomingMatch(match, club) {
-  if (!match) return "No scheduled fixture";
+function formatUpcomingMatch(match, club, pt) {
+  if (!match) return pt("No scheduled fixture");
   const isHome = String(match.home_club_id || "") === String(club?.id || "");
   const opponent = isHome ? match.away_club_name : match.home_club_name;
   const date = match.scheduled_date || match.match_date;
-  const when = date ? new Date(date).toLocaleDateString(undefined, { month: "short", day: "numeric" }) : "Scheduled";
-  return `${when} vs ${opponent || "Opponent"}`;
+  const when = date ? pt.date(date, { month: "short", day: "numeric" }) : pt("Scheduled");
+  return `${when} vs ${opponent || pt("Opponent")}`;
 }
 
 function PlayerProfileOverview({ player, club, activeContract, upcomingMatches, clubStats, career }) {
+  const pt = useProfileText();
   const nextMatch = asObjectArray(upcomingMatches)[0] || null;
   const playerCareer = career?.player_career || {};
   const clubCareer = career?.club_career || {};
   const stats = [
-    { label: "Matches", value: clubStats?.matches ?? clubCareer.games ?? playerCareer.games ?? 0, accent: "cyan", sub: "Recorded" },
-    { label: "Goals", value: clubStats?.goals ?? clubCareer.goals ?? playerCareer.goals_for ?? 0, accent: "green", sub: "Career" },
-    { label: "Assists", value: clubStats?.assists ?? clubCareer.assists ?? 0, accent: "sky", sub: "Career" },
+    { label: pt("Matches"), value: clubStats?.matches ?? clubCareer.games ?? playerCareer.games ?? 0, accent: "cyan", sub: pt("Recorded") },
+    { label: pt("Goals"), value: clubStats?.goals ?? clubCareer.goals ?? playerCareer.goals_for ?? 0, accent: "green", sub: pt("Career") },
+    { label: "Assists", value: clubStats?.assists ?? clubCareer.assists ?? 0, accent: "sky", sub: pt("Career") },
   ];
 
   return (
     <div className="grid gap-4 xl:grid-cols-[1.15fr_0.85fr]">
-      <GamerSectionCard title="Command Overview" className="border-cyan-300/20">
+      <GamerSectionCard title={pt("Command Overview")} className="border-cyan-300/20">
         <div className="grid gap-3 sm:grid-cols-4">
           {stats.map((stat) => (
             <GamerStatTile key={stat.label} {...stat} shape="rounded" tinted />
@@ -67,39 +69,39 @@ function PlayerProfileOverview({ player, club, activeContract, upcomingMatches, 
         <div className="mt-4 grid gap-3 md:grid-cols-3">
           <div className="border border-white/10 bg-white/[0.03] p-4">
             <p className="flex items-center gap-2 text-[10px] font-black uppercase tracking-[0.2em] text-white/40"><Shield className="h-3.5 w-3.5 text-cyan-300" /> Club</p>
-            <p className="mt-2 truncate font-heading text-xl font-black uppercase text-white">{club?.name || "Free Agent"}</p>
-            <p className="mt-1 text-xs text-white/42">{activeContract ? "Under contract" : "Available profile"}</p>
+            <p className="mt-2 truncate font-heading text-xl font-black uppercase text-white">{club?.name || pt("Free Agent")}</p>
+            <p className="mt-1 text-xs text-white/42">{activeContract ? pt("Under contract") : pt("Available profile")}</p>
           </div>
           <div className="border border-white/10 bg-white/[0.03] p-4">
             <p className="flex items-center gap-2 text-[10px] font-black uppercase tracking-[0.2em] text-white/40"><FileText className="h-3.5 w-3.5 text-amber-300" /> Contract</p>
             <p className="mt-2 truncate font-heading text-xl font-black uppercase text-white">{activeContract ? getContractType(activeContract) : "Open"}</p>
-            <p className="mt-1 text-xs text-white/42">{activeContract?.weekly_salary_stc ? `${formatSTC(activeContract.weekly_salary_stc)}/wk` : "No weekly salary set"}</p>
+            <p className="mt-1 text-xs text-white/42">{activeContract?.weekly_salary_stc ? `${pt.number(activeContract.weekly_salary_stc)} STC${pt("/wk")}` : pt("No weekly salary set")}</p>
           </div>
           <div className="border border-white/10 bg-white/[0.03] p-4">
-            <p className="flex items-center gap-2 text-[10px] font-black uppercase tracking-[0.2em] text-white/40"><CalendarClock className="h-3.5 w-3.5 text-emerald-300" /> Next Match</p>
-            <p className="mt-2 line-clamp-2 font-heading text-lg font-black uppercase text-white">{formatUpcomingMatch(nextMatch, club)}</p>
-            <p className="mt-1 text-xs text-white/42">{nextMatch?.competition_context || nextMatch?.type || "GameDay ready"}</p>
+            <p className="flex items-center gap-2 text-[10px] font-black uppercase tracking-[0.2em] text-white/40"><CalendarClock className="h-3.5 w-3.5 text-emerald-300" /> {pt("Next Match")}</p>
+            <p className="mt-2 line-clamp-2 font-heading text-lg font-black uppercase text-white">{formatUpcomingMatch(nextMatch, club, pt)}</p>
+            <p className="mt-1 text-xs text-white/42">{nextMatch?.competition_context || nextMatch?.type || pt("GameDay ready")}</p>
           </div>
         </div>
       </GamerSectionCard>
 
-      <GamerSectionCard title="Player Signal" className="border-amber-300/20">
+      <GamerSectionCard title={pt("Player Signal")} className="border-amber-300/20">
         <div className="space-y-3">
           <div className="flex items-center justify-between border-b border-white/10 pb-3">
-            <span className="text-xs font-bold uppercase tracking-[0.18em] text-white/42">Profile</span>
-            <span className="font-heading text-lg font-black uppercase text-cyan-100">{player?.gamertag || "Player"}</span>
+            <span className="text-xs font-bold uppercase tracking-[0.18em] text-white/42">{pt("Profile")}</span>
+            <span className="font-heading text-lg font-black uppercase text-cyan-100">{player?.gamertag || pt("Player")}</span>
           </div>
           <div className="flex items-center justify-between border-b border-white/10 pb-3">
             <span className="text-xs font-bold uppercase tracking-[0.18em] text-white/42">Platform</span>
             <span className="font-heading text-lg font-black uppercase text-white">{player?.platform || "-"}</span>
           </div>
           <div className="flex items-center justify-between border-b border-white/10 pb-3">
-            <span className="text-xs font-bold uppercase tracking-[0.18em] text-white/42">Country</span>
-            <span className="font-heading text-lg font-black uppercase text-white">{player?.country || "-"}</span>
+            <span className="text-xs font-bold uppercase tracking-[0.18em] text-white/42">{pt("Country")}</span>
+            <span className="font-heading text-lg font-black uppercase text-white">{pt.country(player?.country_code, player?.country) || "-"}</span>
           </div>
           <div className="flex items-center justify-between">
-            <span className="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.18em] text-white/42"><Star className="h-3.5 w-3.5 text-amber-300" /> Stage Role</span>
-            <span className="font-heading text-lg font-black uppercase text-amber-200">{club ? "Squad Player" : "Scout Target"}</span>
+            <span className="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.18em] text-white/42"><Star className="h-3.5 w-3.5 text-amber-300" /> {pt("Stage Role")}</span>
+            <span className="font-heading text-lg font-black uppercase text-amber-200">{club ? pt("Squad Player") : pt("Scout Target")}</span>
           </div>
         </div>
       </GamerSectionCard>
@@ -108,6 +110,7 @@ function PlayerProfileOverview({ player, club, activeContract, upcomingMatches, 
 }
 
 export default function PlayerProfile({ overridePlayerId, tournamentId = null, editMode: _editMode } = {}) {
+  const pt = useProfileText();
   const { t } = useTranslation();
   const { user: authUser } = useAuth();
   const { windowOpen, offersAvailable, officialRecruitment } = useTransferWindowStatus();
@@ -363,14 +366,13 @@ export default function PlayerProfile({ overridePlayerId, tournamentId = null, e
             <div className="flex items-center gap-1.5 flex-wrap">
               {activeContract.weekly_salary_stc > 0 ? (
                 <span className="flex items-center gap-1 text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 font-medium">
-                  <Coins className="w-2.5 h-2.5" />{formatSTC(activeContract.weekly_salary_stc)}/wk
-                </span>
+                  <Coins className="w-2.5 h-2.5" />{formatSTC(activeContract.weekly_salary_stc)}{pt("/wk")} </span>
               ) : null}
               <span className="flex items-center gap-1 text-[10px] px-2 py-0.5 rounded-full bg-white/5 border border-white/10 text-white/50 font-medium capitalize">
-                <FileText className="w-2.5 h-2.5" />{getContractType(activeContract)} contract
+                <FileText className="w-2.5 h-2.5" />{pt(getContractType(activeContract))} contract
               </span>
               {activeContract.compensation_policy_version && activeContract.end_date ? (
-                <span className="text-[10px] text-white/50">Ends {new Date(activeContract.end_date).toLocaleDateString()}</span>
+                <span className="text-[10px] text-white/50">{pt("Ends")} {pt.date(activeContract.end_date, undefined)}</span>
               ) : null}
             </div>
           );
@@ -391,7 +393,7 @@ export default function PlayerProfile({ overridePlayerId, tournamentId = null, e
               clubStats={clubStats}
               career={career}
             />
-            <GamerSectionCard title="Latest From The Player">
+            <GamerSectionCard title={pt("Latest From The Player")}>
               <PlayerFeed currentUser={currentUser} player={player} isOwner={isOwner} />
             </GamerSectionCard>
           </div>

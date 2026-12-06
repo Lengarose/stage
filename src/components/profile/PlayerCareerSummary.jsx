@@ -1,3 +1,4 @@
+import { useProfileText } from "@/hooks/useProfileText";
 import IdentityAvatar from "@/components/profile/IdentityAvatar";
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
@@ -67,20 +68,20 @@ function number(value) {
   return Number.isFinite(parsed) ? parsed : 0;
 }
 
-function formatRating(value) {
+function formatRating(value, pt) {
   const rating = number(value);
-  return rating > 0 ? rating.toFixed(2).replace(/0$/, "").replace(/\.$/, "") : "-";
+  return rating > 0 ? pt.number(rating, 2) : "-";
 }
 
-function formatDate(row) {
+function formatDate(row, pt) {
   const date = row?.played_at || row?.scheduled_date || row?.updated_date || row?.created_date;
   if (!date || Number.isNaN(new Date(date).getTime())) return "";
-  return new Date(date).toLocaleDateString("en-GB", { day: "2-digit", month: "short" });
+  return pt.date(date, { day: "2-digit", month: "short" });
 }
 
-function formatDateTime(value) {
-  if (!value || Number.isNaN(new Date(value).getTime())) return "TBD";
-  return new Date(value).toLocaleString([], { dateStyle: "short", timeStyle: "short" });
+function formatDateTime(value, pt) {
+  if (!value || Number.isNaN(new Date(value).getTime())) return pt("TBD");
+  return pt.date(value, { dateStyle: "short", timeStyle: "short" });
 }
 
 function scoreFor(row) {
@@ -166,6 +167,7 @@ function MatchScore({ row }) {
 }
 
 function PlayerMini({ player, align = "left" }) {
+  const pt = useProfileText();
   const avatarUrl = resolvePlayerAvatarUrl(player);
   const content = (
     <span className={cn("group flex min-w-0 items-center gap-2", align === "right" && "flex-row-reverse text-right")}>
@@ -174,14 +176,14 @@ function PlayerMini({ player, align = "left" }) {
         style={{ clipPath: "polygon(14% 0, 100% 0, 86% 100%, 0 100%)" }}
       >
         {avatarUrl ? (
-          <IdentityAvatar src={avatarUrl} alt={player?.gamertag || "Player"} className="h-full w-full object-cover" style={{ objectPosition: player?.avatar_position || "50% 50%" }} />
+          <IdentityAvatar src={avatarUrl} alt={player?.gamertag || pt("Player")} className="h-full w-full object-cover" style={{ objectPosition: player?.avatar_position || "50% 50%" }} />
         ) : (
           <span className="font-heading text-xs font-black text-[#f5c542]">{playerAvatarInitials(player)}</span>
         )}
       </span>
       <span className="min-w-0">
-        <span className="block truncate text-xs font-black uppercase text-white group-hover:text-cyan-200">{player?.gamertag || "Player"}</span>
-        <span className="block text-[10px] uppercase tracking-[0.16em] text-white/35">{[player?.position, player?.secondary_position].filter(Boolean).join(" / ") || "Career"}</span>
+        <span className="block truncate text-xs font-black uppercase text-white group-hover:text-cyan-200">{player?.gamertag || pt("Player")}</span>
+        <span className="block text-[10px] uppercase tracking-[0.16em] text-white/35">{[player?.position, player?.secondary_position].filter(Boolean).join(" / ") || pt("Career")}</span>
       </span>
     </span>
   );
@@ -214,6 +216,7 @@ function ClubMini({ id, name, tag, logoUrl, align = "left" }) {
 }
 
 function TileMenu({ tileKey, title, canCustomize, canUseBackgrounds, onChangeBackground }) {
+  const pt = useProfileText();
   if (!canCustomize) return null;
   return (
     <DropdownMenu>
@@ -221,22 +224,21 @@ function TileMenu({ tileKey, title, canCustomize, canUseBackgrounds, onChangeBac
         <button
           type="button"
           className="flex h-8 w-8 items-center justify-center border border-cyan-300/20 bg-black/35 text-cyan-100/65 transition hover:border-cyan-200/50 hover:text-cyan-50"
-          aria-label={`${title || TILE_LABELS[tileKey]} actions`}
+          aria-label={`${pt(title || TILE_LABELS[tileKey])} ${pt("actions")}`}
         >
           <MoreHorizontal className="h-4 w-4" />
         </button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="border-white/10 bg-[#071018] text-white">
         <DropdownMenuItem className="cursor-pointer text-xs font-semibold" onSelect={() => onChangeBackground(tileKey)}>
-          {canUseBackgrounds ? <ImageIcon className="h-4 w-4" /> : <Lock className="h-4 w-4" />}
-          Change background
-        </DropdownMenuItem>
+          {canUseBackgrounds ? <ImageIcon className="h-4 w-4" /> : <Lock className="h-4 w-4" />} {pt("Change background")} </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
   );
 }
 
 export function CareerTile({ tileKey, title, eyebrow, player, canCustomize, canUseBackgrounds, onChangeBackground, children, className }) {
+  const pt = useProfileText();
   const bg = backgroundStyle(getTileBackground(player, tileKey));
   return (
     <section
@@ -247,10 +249,10 @@ export function CareerTile({ tileKey, title, eyebrow, player, canCustomize, canU
       <div aria-hidden className="absolute inset-x-8 top-0 h-px bg-cyan-200/45" />
       <div className="relative z-[1] flex items-center justify-between gap-3 border-b border-cyan-300/15 py-3 pl-8 pr-5 sm:pl-10 lg:pl-14 lg:pr-8">
         <div className="min-w-0">
-          {eyebrow ? <p className="text-[9px] font-black uppercase tracking-[0.22em] text-cyan-200/50">{eyebrow}</p> : null}
-          <h3 className="truncate font-heading text-sm font-black uppercase tracking-[0.16em] text-white">{title}</h3>
+          {eyebrow ? <p className="text-[9px] font-black uppercase tracking-[0.22em] text-cyan-200/50">{pt(eyebrow)}</p> : null}
+          <h3 className="truncate font-heading text-sm font-black uppercase tracking-[0.16em] text-white">{pt(title)}</h3>
         </div>
-        <TileMenu tileKey={tileKey} title={title} canCustomize={canCustomize} canUseBackgrounds={canUseBackgrounds} onChangeBackground={onChangeBackground} />
+        <TileMenu tileKey={tileKey} title={pt(title)} canCustomize={canCustomize} canUseBackgrounds={canUseBackgrounds} onChangeBackground={onChangeBackground} />
       </div>
       <div className="relative z-[1] py-4 pl-6 pr-4 sm:pl-8 lg:pl-10 lg:pr-8">{children}</div>
     </section>
@@ -258,11 +260,12 @@ export function CareerTile({ tileKey, title, eyebrow, player, canCustomize, canU
 }
 
 function StatGrid({ stats }) {
+  const pt = useProfileText();
   return (
     <div className="grid grid-cols-2 gap-2 sm:grid-cols-5">
       {stats.map((stat) => (
-        <div key={stat.label} className="min-w-0 border border-white/10 bg-black/18 px-3 py-2">
-          <p className="truncate text-[9px] font-black uppercase tracking-[0.18em] text-white/40">{stat.label}</p>
+        <div key={pt(stat.label)} className="min-w-0 border border-white/10 bg-black/18 px-3 py-2">
+          <p className="truncate text-[9px] font-black uppercase tracking-[0.18em] text-white/40">{pt(stat.label)}</p>
           <p className="mt-1 font-heading text-lg font-black leading-none text-white">{stat.value}</p>
         </div>
       ))}
@@ -271,9 +274,10 @@ function StatGrid({ stats }) {
 }
 
 function UpcomingTile({ matches, player, club, canCustomize, canUseBackgrounds, onChangeBackground, t }) {
+  const pt = useProfileText();
   const rows = asObjectArray(matches);
   return (
-    <CareerTile tileKey="upcoming" title={text(t, "homeUpcoming") || "Upcoming"} eyebrow="Next fixtures" player={player} canCustomize={canCustomize} canUseBackgrounds={canUseBackgrounds} onChangeBackground={onChangeBackground}>
+    <CareerTile tileKey="upcoming" title={text(t, "homeUpcoming") || pt("Upcoming")} eyebrow="Next fixtures" player={player} canCustomize={canCustomize} canUseBackgrounds={canUseBackgrounds} onChangeBackground={onChangeBackground}>
       {rows.length ? (
         <div className="max-h-[306px] space-y-2 overflow-y-auto pr-1">
           {rows.map((match) => {
@@ -289,14 +293,14 @@ function UpcomingTile({ matches, player, club, canCustomize, canUseBackgrounds, 
                 <ClubMini id={club?.id} name={club?.name} tag={club?.tag} logoUrl={club?.logo_url} />
                 <div className="flex items-center gap-2 text-[10px] font-black uppercase tracking-[0.18em] text-[#f5c542] sm:justify-center">
                   <Swords className="h-3.5 w-3.5" />
-                  <span>{isHome ? "Home" : "Away"}</span>
+                  <span>{isHome ? pt("Home") : pt("Away")}</span>
                 </div>
                 <div className="sm:justify-self-end">
                   <ClubMini {...opponent} align="right" />
                 </div>
                 <div className="sm:col-span-3 flex flex-wrap items-center justify-between gap-2 border-t border-white/10 pt-2 text-[11px] text-white/45">
                   <span>{match.competition_name || match.tournament_name || text(t, "ppCareerMatch")}</span>
-                  <span>{formatDateTime(match.scheduled_date)}</span>
+                  <span>{formatDateTime(match.scheduled_date, pt)}</span>
                 </div>
               </div>
             );
@@ -304,16 +308,16 @@ function UpcomingTile({ matches, player, club, canCustomize, canUseBackgrounds, 
         </div>
       ) : (
         <div className="flex items-center gap-2 py-4 text-sm text-white/40">
-          <CalendarClock className="h-4 w-4 text-cyan-300/60" /> No upcoming fixtures.
-        </div>
+          <CalendarClock className="h-4 w-4 text-cyan-300/60" /> {pt("No upcoming fixtures.")} </div>
       )}
     </CareerTile>
   );
 }
 
 function HistoryRows({ history, playerCareer = false, t, player, club }) {
+  const pt = useProfileText();
   const rows = Array.isArray(history) ? history : [];
-  if (rows.length === 0) return <p className="py-4 text-sm text-white/38">No recent matches yet.</p>;
+  if (rows.length === 0) return <p className="py-4 text-sm text-white/38">{pt("No recent matches yet.")}</p>;
 
   return (
     <div className="mt-4 space-y-2">
@@ -328,7 +332,7 @@ function HistoryRows({ history, playerCareer = false, t, player, club }) {
         const source = row?.source_label || row?.competition_name || row?.competition || text(t, "ppCareerMatch");
         const detail = playerCareer
           ? ""
-          : [row?.goals != null ? `${number(row.goals)} goals` : null, row?.assists != null ? `${number(row.assists)} assists` : null, row?.rating != null ? `${formatRating(row.rating)} rating` : null].filter(Boolean).join(" · ");
+          : [row?.goals != null ? `${number(row.goals)} ${pt("goals")}` : null, row?.assists != null ? `${number(row.assists)} ${pt("assists")}` : null, row?.rating != null ? `${formatRating(row.rating, pt)} ${pt("rating")}` : null].filter(Boolean).join(" · ");
         const opponentPlayer = {
           id: row?.opponent_id || row?.opponent_player_id,
           gamertag: opponent,
@@ -367,7 +371,7 @@ function HistoryRows({ history, playerCareer = false, t, player, club }) {
                   )}
                 </div>
                 {detail ? <p className="truncate text-xs font-semibold text-white">{detail}</p> : null}
-                <p className="truncate text-[10px] text-white/40">{source}{formatDate(row) ? ` · ${formatDate(row)}` : ""}</p>
+                <p className="truncate text-[10px] text-white/40">{source}{formatDate(row, pt) ? ` · ${formatDate(row, pt)}` : ""}</p>
               </div>
             </div>
           </div>
@@ -379,8 +383,9 @@ function HistoryRows({ history, playerCareer = false, t, player, club }) {
 }
 
 function CareerStatsTile({ tileKey, title, stats, history, playerCareer = false, player, club, canCustomize, canUseBackgrounds, onChangeBackground, t }) {
+  const pt = useProfileText();
   return (
-    <CareerTile tileKey={tileKey} title={title} eyebrow="Career record" player={player} canCustomize={canCustomize} canUseBackgrounds={canUseBackgrounds} onChangeBackground={onChangeBackground}>
+    <CareerTile tileKey={tileKey} title={pt(title)} eyebrow="Career record" player={player} canCustomize={canCustomize} canUseBackgrounds={canUseBackgrounds} onChangeBackground={onChangeBackground}>
       <StatGrid stats={stats} />
       <HistoryRows history={history} playerCareer={playerCareer} t={t} player={player} club={club} />
     </CareerTile>
@@ -406,6 +411,7 @@ function BackgroundSlider({ label, value, min, max, onChange }) {
 }
 
 export function CareerTileBackgroundDialog({ player, tileKey, open, onOpenChange, canUseBackgrounds, onPlayerChanged }) {
+  const pt = useProfileText();
   const [backgrounds, setBackgrounds] = useState([]);
   const [loading, setLoading] = useState(false);
   const [saving, setSaving] = useState(null);
@@ -471,7 +477,7 @@ export function CareerTileBackgroundDialog({ player, tileKey, open, onOpenChange
 
   async function uploadCustom() {
     if (!file) {
-      setError("Choose an image first.");
+      setError(pt("Choose an image first."));
       return;
     }
     setSaving("custom");
@@ -495,24 +501,20 @@ export function CareerTileBackgroundDialog({ player, tileKey, open, onOpenChange
       <DialogContent className="max-h-[82vh] max-w-lg overflow-y-auto border-white/10 bg-[#071018] p-4 text-white sm:p-5">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2 font-heading text-xs font-black uppercase tracking-[0.18em] text-[#f5c542]">
-            <ImageIcon className="h-3.5 w-3.5" /> {title} background
-          </DialogTitle>
+            <ImageIcon className="h-3.5 w-3.5" /> {pt(title)} {pt("background")} </DialogTitle>
         </DialogHeader>
         {!canUseBackgrounds ? (
           <div className="border border-[#f5c542]/25 bg-[#f5c542]/10 p-4">
             <div className="mb-3 flex items-start gap-3">
               <Lock className="mt-0.5 h-5 w-5 shrink-0 text-[#f5c542]" />
               <div>
-                <p className="font-heading text-base font-black uppercase text-white">STAGE Plus feature</p>
-                <p className="mt-1 text-sm text-white/60">
-                  Custom Career tab backgrounds, personal uploads, and exclusive official designs are included with STAGE Plus.
-                </p>
+                <p className="font-heading text-base font-black uppercase text-white">{pt("STAGE Plus feature")}</p>
+                <p className="mt-1 text-sm text-white/60"> {pt("Custom Career tab backgrounds, personal uploads, and exclusive official designs are included with STAGE Plus.")} </p>
               </div>
             </div>
             <Link to="/store">
               <Button type="button" className="gap-2 bg-[#f5c542] font-black text-black hover:bg-[#f7d46a]">
-                <Sparkles className="h-4 w-4" /> View STAGE Plus
-              </Button>
+                <Sparkles className="h-4 w-4" /> {pt("View STAGE Plus")} </Button>
             </Link>
           </div>
         ) : (
@@ -520,15 +522,14 @@ export function CareerTileBackgroundDialog({ player, tileKey, open, onOpenChange
             {error ? <div className="rounded-md border border-red-300/30 bg-red-500/10 px-3 py-2 text-sm text-red-200">{error}</div> : null}
             <div className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-white/10 bg-white/[0.03] p-2.5">
               <div>
-                <p className="font-heading text-xs font-black uppercase text-white">{title}</p>
-                <p className="text-xs text-white/45">This background applies only to this Career tile.</p>
+                <p className="font-heading text-xs font-black uppercase text-white">{pt(title)}</p>
+                <p className="text-xs text-white/45">{pt("This background applies only to this Career tile.")}</p>
               </div>
               <Button type="button" size="sm" variant="outline" disabled={Boolean(saving)} onClick={() => save({ type: "default" }, "default")} className="h-8 gap-1.5 border-white/15 bg-black/20 text-xs text-white hover:bg-white/10">
-                <RotateCcw className="h-3.5 w-3.5" /> Reset
-              </Button>
+                <RotateCcw className="h-3.5 w-3.5" /> {pt("Reset")} </Button>
             </div>
             <div>
-              <p className="mb-2 text-[10px] font-black uppercase tracking-[0.18em] text-white/45">Official Stage+ designs</p>
+              <p className="mb-2 text-[10px] font-black uppercase tracking-[0.18em] text-white/45">{pt("Official Stage+ designs")}</p>
               {loading ? (
                 <div className="flex items-center justify-center border border-white/10 py-8"><Loader2 className="h-5 w-5 animate-spin text-[#f5c542]" /></div>
               ) : backgrounds.length ? (
@@ -547,38 +548,36 @@ export function CareerTileBackgroundDialog({ player, tileKey, open, onOpenChange
                   })}
                 </div>
               ) : (
-                <div className="border border-dashed border-white/10 py-8 text-center text-sm text-white/40">No official backgrounds are available yet.</div>
+                <div className="border border-dashed border-white/10 py-8 text-center text-sm text-white/40">{pt("No official backgrounds are available yet.")}</div>
               )}
             </div>
             <div className="border border-white/10 bg-black/20 p-3">
-              <p className="mb-2 text-[10px] font-black uppercase tracking-[0.18em] text-white/45">Upload your own</p>
+              <p className="mb-2 text-[10px] font-black uppercase tracking-[0.18em] text-white/45">{pt("Upload your own")}</p>
               {preview ? (
                 <div className="mb-3 grid gap-3 sm:grid-cols-[180px_1fr]">
                     <div className="relative h-[116px] overflow-hidden border border-cyan-300/35 bg-black">
                     <div aria-hidden className="absolute inset-0 bg-no-repeat" style={{ backgroundImage: `url(${preview})`, backgroundPosition: `${x}% ${y}%`, backgroundSize: `${zoom}%` }} />
                     <div aria-hidden className="absolute inset-0 bg-gradient-to-br from-cyan-400/12 via-black/58 to-blue-950/80" />
                     <div className="relative z-[1] flex h-full flex-col justify-between p-3">
-                      <p className="font-heading text-sm font-black uppercase text-white">{title}</p>
+                      <p className="font-heading text-sm font-black uppercase text-white">{pt(title)}</p>
                       <p className="text-[9px] font-black uppercase tracking-[0.16em] text-white/50">{player?.gamertag || "Stage+"}</p>
                     </div>
                   </div>
                   <div className="space-y-2">
                     <BackgroundSlider label="Zoom" value={zoom} min={100} max={260} onChange={setZoom} />
-                    <BackgroundSlider label="Horizontal" value={x} min={0} max={100} onChange={setX} />
-                    <BackgroundSlider label="Vertical" value={y} min={0} max={100} onChange={setY} />
+                    <BackgroundSlider label={pt("Horizontal")} value={x} min={0} max={100} onChange={setX} />
+                    <BackgroundSlider label={pt("Vertical")} value={y} min={0} max={100} onChange={setY} />
                   </div>
                 </div>
               ) : null}
               <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
                 <label className="flex min-h-10 flex-1 cursor-pointer items-center justify-center gap-2 rounded-md border border-dashed border-[#f5c542]/35 bg-[#f5c542]/10 px-3 py-2 text-xs font-bold text-[#f5c542]">
                   <Upload className="h-4 w-4" />
-                  <span className="truncate">{file ? file.name : "Choose image"}</span>
+                  <span className="truncate">{file ? file.name : pt("Choose image")}</span>
                   <input type="file" accept="image/*" className="sr-only" onChange={(event) => setFile(event.target.files?.[0] || null)} />
                 </label>
                 <Button type="button" size="sm" disabled={!file || Boolean(saving)} onClick={uploadCustom} className="h-10 gap-2 bg-[#f5c542] font-black text-black hover:bg-[#f7d46a]">
-                  {saving === "custom" ? <Loader2 className="h-4 w-4 animate-spin" /> : <Upload className="h-4 w-4" />}
-                  Save
-                </Button>
+                  {saving === "custom" ? <Loader2 className="h-4 w-4 animate-spin" /> : <Upload className="h-4 w-4" />} {pt("Save")} </Button>
               </div>
             </div>
           </div>
@@ -599,6 +598,7 @@ export default function PlayerCareerSummary({
   canUseCareerTileBackgrounds = false,
   onPlayerChanged,
 }) {
+  const pt = useProfileText();
   const { t } = useTranslation();
   const [activeTile, setActiveTile] = useState(null);
 
@@ -620,11 +620,11 @@ export default function PlayerCareerSummary({
         <CareerBackgroundArt player={player} />
         <div className="relative z-[1] min-h-[220px] p-5 sm:min-h-[250px] sm:p-7">
           <div className="min-w-0 space-y-3 sm:max-w-3xl">
-            <p className="text-[10px] font-black uppercase tracking-[0.28em] text-red-100/60">Career Mode</p>
+            <p className="text-[10px] font-black uppercase tracking-[0.28em] text-red-100/60">{pt("Career Mode")}</p>
             <h2 className="font-heading text-3xl font-black uppercase leading-none text-white sm:text-5xl">
-              {player?.gamertag || "Player"} <span className="text-red-300">Career</span>
+              {player?.gamertag || pt("Player")} <span className="text-red-300">{pt("Career")}</span>
             </h2>
-            <p className="max-w-xl text-sm text-white/52">StageLeagues career record, fixtures, form, and transfer path in one competitive profile.</p>
+            <p className="max-w-xl text-sm text-white/52">{pt("StageLeagues career record, fixtures, form, and transfer path in one competitive profile.")}</p>
           </div>
         </div>
       </div>
@@ -649,7 +649,7 @@ export default function PlayerCareerSummary({
             { label: text(t, "ppCareerGames"), value: number(clubCareer.games) },
             { label: text(t, "ppCareerGoals"), value: number(clubCareer.goals) },
             { label: text(t, "ppCareerAssists"), value: number(clubCareer.assists) },
-            { label: text(t, "ppCareerAvgRating"), value: formatRating(clubCareer.avg_rating) },
+            { label: text(t, "ppCareerAvgRating"), value: formatRating(clubCareer.avg_rating, pt) },
             { label: text(t, "ppCareerWins"), value: number(clubCareer.wins) },
             { label: text(t, "ppCareerDraws"), value: number(clubCareer.draws) },
             { label: text(t, "ppCareerLosses"), value: number(clubCareer.losses) },

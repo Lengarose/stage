@@ -1,3 +1,4 @@
+import { useProfileText } from "@/hooks/useProfileText";
 import { useState, useEffect, useCallback, useMemo } from "react";
 import { stageClient } from "@/api/stageClient";
 import { formatSTC } from "@/lib/playerValue";
@@ -84,6 +85,7 @@ function StatCard({ icon: Icon, label, value, color, sub }) {
 
 // ── Transaction Row ────────────────────────────────────────────────────────
 function TxRow({ tx, isAdmin, onDelete }) {
+  const pt = useProfileText();
   const { t } = useTranslation();
   const meta = getCategoryMeta(tx, t);
   const Icon = meta.icon;
@@ -98,7 +100,7 @@ function TxRow({ tx, isAdmin, onDelete }) {
         <div className="flex items-center gap-2 mt-0.5">
           <span className={cn("text-[10px] px-1.5 py-0.5 border font-medium", meta.bg, meta.border, meta.color)}>{meta.label}</span>
           <span className="text-[10px] text-muted-foreground">
-            {new Date(tx.created_date).toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "2-digit" })}
+            {pt.date(tx.created_date, { day: "2-digit", month: "short", year: "2-digit" })}
           </span>
           {tx.balance_after != null && (
             <span className="text-[10px] text-muted-foreground">→ {formatSTC(tx.balance_after)}</span>
@@ -125,6 +127,7 @@ function TxRow({ tx, isAdmin, onDelete }) {
 
 // ── Main component ─────────────────────────────────────────────────────────
 export default function ClubFinanceTab({ club, isAdmin = false }) {
+  const pt = useProfileText();
   const { t } = useTranslation();
   const categoryFilters = useMemo(() => buildCategoryFilters(t), [t]);
   const [data, setData]       = useState(null);
@@ -217,11 +220,11 @@ export default function ClubFinanceTab({ club, isAdmin = false }) {
 
       {/* Balance + Budget Cards */}
       <div className="grid grid-cols-2 lg:grid-cols-3 gap-2.5">
-        <StatCard icon={Wallet}  label={t("commonPages.cfinClubBalance")}     value={formatSTC(balance)}          color="text-success"  sub={`Available: ${formatSTC(available_balance)}`} />
-        <StatCard icon={Users}   label="Weekly wage cap"      value={`${formatSTC(wage_budget)}/wk`}       color="text-warning"  sub={`Room: ${formatSTC(wage_room)}/wk`} />
-        <StatCard icon={Coins}   label="Transfer cap"  value={formatSTC(transfer_budget)}   color="text-primary"  sub={`Remaining: ${formatSTC(transfer_remaining)}`} />
-        <StatCard icon={Building2} label="Stadium tier" value={stadium_tier?.name || "Local Ground"} color="text-cyan-300" sub={`${Number(stadium_capacity || 0).toLocaleString()} capacity`} />
-        <StatCard icon={DollarSign} label="Monthly costs" value={formatSTC(monthly_operating_cost_estimate)} color="text-destructive" sub="Wages + stadium maintenance" />
+        <StatCard icon={Wallet}  label={t("commonPages.cfinClubBalance")}     value={formatSTC(balance)}          color="text-success"  sub={`${pt("Available:")} ${formatSTC(available_balance)}`} />
+        <StatCard icon={Users}   label={pt("Weekly wage cap")}      value={`${formatSTC(wage_budget)}/wk`}       color="text-warning"  sub={`${pt("Room:")} ${formatSTC(wage_room)}${pt("/wk")}`} />
+        <StatCard icon={Coins}   label={pt("Transfer cap")}  value={formatSTC(transfer_budget)}   color="text-primary"  sub={`${pt("Remaining:")} ${formatSTC(transfer_remaining)}`} />
+        <StatCard icon={Building2} label={pt("Stadium tier")} value={stadium_tier?.name || pt("Local Ground")} color="text-cyan-300" sub={`${pt.number(stadium_capacity)} ${pt("capacity")}`} />
+        <StatCard icon={DollarSign} label={pt("Monthly costs")} value={formatSTC(monthly_operating_cost_estimate)} color="text-destructive" sub={pt("Wages + stadium maintenance")} />
       </div>
 
       {/* Wage Usage Bar */}
@@ -253,12 +256,12 @@ export default function ClubFinanceTab({ club, isAdmin = false }) {
               <div key={c.id} className="flex items-center justify-between text-xs">
                 <span className="text-muted-foreground">{t("commonPages.cfinContractLabel", { name: c.player_gamertag || getContractType(c) })}</span>
                 <span className={cn("font-medium", c.status === "active" ? "text-foreground" : "text-warning")}>
-                  {formatSTC(c.weekly_salary_stc || 0)}/wk{c.status !== "active" ? " pending" : ""}
+                  {formatSTC(c.weekly_salary_stc || 0)}{pt("/wk")}{c.status !== "active" ? ` ${pt("pending")}` : ""}
                 </span>
               </div>
             ))}
             {pending_weekly_wages > 0 && (
-              <p className="text-[10px] text-warning pt-1">Pending offers reserve {formatSTC(pending_weekly_wages)}/wk inside the cap.</p>
+              <p className="text-[10px] text-warning pt-1">{pt("Pending offers reserve")} {formatSTC(pending_weekly_wages)}{pt("/wk inside the cap.")}</p>
             )}
           </div>
         )}
@@ -268,19 +271,17 @@ export default function ClubFinanceTab({ club, isAdmin = false }) {
       <div className="border border-white/10 bg-[#071018]/82 p-4 space-y-3 shadow-[0_18px_50px_rgba(0,0,0,0.22)]">
         <div className="flex items-center justify-between">
           <p className="text-sm font-bold text-foreground flex items-center gap-2">
-            <ArrowLeftRight className="w-4 h-4 text-muted-foreground" /> Transfer Budget
-          </p>
+            <ArrowLeftRight className="w-4 h-4 text-muted-foreground" /> {pt("Transfer Budget")} </p>
           <p className="text-sm font-light text-primary">
-            {formatSTC(transfer_remaining)} remaining
-          </p>
+            {formatSTC(transfer_remaining)} {pt("remaining")} </p>
         </div>
         <div className="w-full h-2 bg-secondary overflow-hidden">
           <div className="h-full transition-all bg-warning" style={{ width: `${transferUsedPct}%` }} />
         </div>
         <div className="grid grid-cols-3 gap-2 text-[10px] text-muted-foreground">
-          <span>Cap: <b className="text-foreground">{formatSTC(transfer_budget)}</b></span>
-          <span>Locked: <b className="text-warning">{formatSTC(transfer_locked)}</b></span>
-          <span>Balance: <b className="text-success">{formatSTC(balance)}</b></span>
+          <span>{pt("Cap:")} <b className="text-foreground">{formatSTC(transfer_budget)}</b></span>
+          <span>{pt("Locked:")} <b className="text-warning">{formatSTC(transfer_locked)}</b></span>
+          <span>{pt("Balance:")} <b className="text-success">{formatSTC(balance)}</b></span>
         </div>
       </div>
 

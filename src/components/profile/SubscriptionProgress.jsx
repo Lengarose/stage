@@ -1,3 +1,4 @@
+import { useProfileText } from "@/hooks/useProfileText";
 import { Crown } from "lucide-react";
 import { getSubscriptionCountdown } from "@/lib/subscriptionUtils";
 
@@ -10,11 +11,12 @@ import { getSubscriptionCountdown } from "@/lib/subscriptionUtils";
  * Renders nothing when the player has no active STAGE Plus subscription.
  */
 export default function SubscriptionProgress({ player }) {
+  const pt = useProfileText();
   const info = getSubscriptionCountdown(player);
   if (!info) return null;
 
   const { billing, daysLeft, totalDays, percent, monthsElapsed, monthsLeft, expiresAt, isExpired } = info;
-  const renewalDate = expiresAt.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
+  const renewalDate = pt.date(expiresAt, { day: "numeric", month: "short", year: "numeric" });
 
   return (
     <div className="max-w-5xl mx-auto px-3 sm:px-4 mb-4">
@@ -26,17 +28,17 @@ export default function SubscriptionProgress({ player }) {
             </div>
             <div>
               <p className="text-sm font-bold text-white">
-                STAGE Plus · <span className="capitalize text-cyan-300">{billing}</span>
+                STAGE Plus · <span className="capitalize text-cyan-300">{pt(billing)}</span>
               </p>
               <p className="text-[11px] text-white/50">
-                {isExpired ? "Renewal due" : `Renews ${renewalDate}`}
+                {isExpired ? pt("Renewal due") : `${pt("Renews")} ${renewalDate}`}
               </p>
             </div>
           </div>
           <div className="text-right">
             <p className="text-2xl font-black leading-none text-cyan-300">{daysLeft}</p>
             <p className="text-[10px] uppercase tracking-wider text-white/50">
-              {daysLeft === 1 ? "day left" : "days left"}
+              {daysLeft === 1 ? pt("day left") : pt("days left")}
             </p>
           </div>
         </div>
@@ -48,7 +50,7 @@ export default function SubscriptionProgress({ player }) {
           aria-valuemin={0}
           aria-valuemax={100}
           aria-valuenow={percent}
-          aria-label="Time elapsed in current billing period"
+          aria-label={pt("Time elapsed in current billing period")}
         >
           <div
             className="h-full rounded-full bg-gradient-to-r from-cyan-400 to-emerald-400 transition-all"
@@ -57,11 +59,10 @@ export default function SubscriptionProgress({ player }) {
         </div>
 
         <div className="flex items-center justify-between mt-1.5 text-[10px] text-white/45">
-          <span>{totalDays - daysLeft} / {totalDays} days used</span>
+          <span>{totalDays - daysLeft} / {totalDays} {pt("days used")}</span>
           {billing === "yearly" && (
             <span>
-              {monthsElapsed} {monthsElapsed === 1 ? "month" : "months"} in · {monthsLeft} to go
-            </span>
+              {monthsElapsed} {monthsElapsed === 1 ? pt("month") : pt("months")} {pt("in ·")} {monthsLeft} {pt("to go")} </span>
           )}
         </div>
       </div>

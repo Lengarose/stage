@@ -1,7 +1,9 @@
+import { useInboxText } from '@/hooks/useInboxText';
 import { useMemo, useState, useEffect } from "react";
 import { stageClient, resolveMyPlayerAndClub } from "@/api/stageClient";
 import { inboxCategory, inboxNeedsResponse } from "@/lib/inboxPresentation";
 import "./inbox.css";
+import { localizeInboxMessage } from "@/lib/inboxLocalization";
 import { CheckCheck, Inbox, Search } from "lucide-react";
 import InboxMessageList from "@/components/inbox/InboxMessageList";
 import InboxMessageDetail from "@/components/inbox/InboxMessageDetail";
@@ -13,7 +15,8 @@ function hasInboxContent(m) {
 }
 
 export default function InboxPage({ tournamentId: scopedTournamentId } = {}) {
-  const { t } = useTranslation();
+  const it = useInboxText();
+  const { t, language } = useTranslation();
   const [messages, setMessages] = useState([]);
   const [selected, setSelected] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -147,7 +150,9 @@ export default function InboxPage({ tournamentId: scopedTournamentId } = {}) {
       if (filter === "unread" && m.is_read) return false;
       if (filter === "response" && !inboxNeedsResponse(m)) return false;
       if (category !== "all" && inboxCategory(m) !== category) return false;
+      const localized = localizeInboxMessage(m, language);
       const hay = [
+        localized.subject, localized.body,
         m.subject,
         m.body,
         m.sender_gamertag,
@@ -156,21 +161,21 @@ export default function InboxPage({ tournamentId: scopedTournamentId } = {}) {
       ].map((v) => String(v || "").toLowerCase()).join(" ");
       return hay.includes(q);
     });
-  }, [mailboxMessages, query, filter, category]);
+  }, [mailboxMessages, query, filter, category, language]);
 
-  if (loading) return <div className="stage-inbox inbox-loading" role="status">Loading your Inbox…</div>;
+  if (loading) return <div className="stage-inbox inbox-loading" role="status">{it("Loading your Inbox…")}</div>;
   return <main className={`stage-inbox ${selected ? "has-selection" : ""}`}>
     {background && <div className="inbox-artwork" aria-hidden="true" style={{backgroundImage:`url(${JSON.stringify(background)})`}}/>}
-    <header className="inbox-page-header"><div><p className="inbox-eyebrow">STAGE / CORRESPONDENCE</p><h1>{t("matchFlow.inboxTitle")}<span className="inbox-title-square" aria-hidden="true" /></h1><p>Your club. Your matches. Your next move.</p></div><div className="inbox-header-actions"><span>{unreadCount} unread</span><button type="button" disabled={marking || !unreadCount} onClick={markAllAsRead}><CheckCheck size={17}/>{marking ? "Marking…" : t("matchFlow.markAllRead")}</button></div></header>
-    {error && <p role="alert" className="inbox-error">{error}</p>}
+    <header className="inbox-page-header"><div><p className="inbox-eyebrow">{it("STAGE / CORRESPONDENCE")}</p><h1>{t("matchFlow.inboxTitle")}<span className="inbox-title-square" aria-hidden="true" /></h1><p>{it("Your club. Your matches. Your next move.")}</p></div><div className="inbox-header-actions"><span>{unreadCount} {it("unread")}</span><button type="button" disabled={marking || !unreadCount} onClick={markAllAsRead}><CheckCheck size={17}/>{marking ? it("Marking…") : t("matchFlow.markAllRead")}</button></div></header>
+    {error && <p role="alert" className="inbox-error">{it(error)}</p>}
     <div className="inbox-workspace">
-      <aside className="inbox-sidebar" aria-label="Messages"><div className="inbox-tools">
-        <label className="inbox-search"><Search size={18}/><input aria-label="Search messages" value={query} onChange={e=>setQuery(e.target.value)} placeholder="Search your Inbox"/></label>
-        <nav className="inbox-filters" aria-label="Message filters">{[["all","All"],["unread","Unread"],["response","Needs response"]].map(([value,label])=><button type="button" key={value} aria-pressed={filter===value} onClick={()=>setFilter(value)}>{label}</button>)}</nav>
-        <label className="inbox-category">Category<select value={category} onChange={e=>setCategory(e.target.value)}>{[["all","All categories"],["contracts","Contracts"],["matches","Matches"],["competitions","Competitions"],["system","System & other"]].map(([value,label])=><option key={value} value={value}>{label}</option>)}</select></label>
-        <p className="inbox-result-count">{filtered.length} {filtered.length===1?"message":"messages"}{messages.length>=200?" · latest 200 loaded":""}</p>
-      </div><div className="inbox-message-scroll">{filtered.length?<InboxMessageList messages={filtered} selectedId={selected?.id} onSelect={openMessage}/>:<div className="inbox-empty"><Inbox size={32}/><h2>{mailboxMessages.length?"No matching messages":"You're all caught up"}</h2><p>{mailboxMessages.length?"Try another filter or search.":"New correspondence will appear here."}</p></div>}</div></aside>
-      <section className="inbox-reading" aria-label="Selected correspondence">{selected?<InboxMessageDetail message={selected} onDeleted={handleDeleted} onStatusChanged={handleStatusChanged} onBack={()=>setSelected(null)} myClub={myClub} myEmail={user?.email} myGamertag={myPlayer?.gamertag}/>:<div className="inbox-empty inbox-welcome"><span className="inbox-eyebrow">YOUR CLUB OFFICE</span><h2>Every next step<br/>starts with a message.</h2><p>Select correspondence to read it and review any available response.</p></div>}</section>
+      <aside className="inbox-sidebar" aria-label={it("Messages")}><div className="inbox-tools">
+        <label className="inbox-search"><Search size={18}/><input aria-label={it("Search messages")} value={query} onChange={e=>setQuery(e.target.value)} placeholder={it("Search your Inbox")}/></label>
+        <nav className="inbox-filters" aria-label={it("Message filters")}>{[["all","All"],["unread","Unread"],["response","Needs response"]].map(([value,label])=><button type="button" key={value} aria-pressed={filter===value} onClick={()=>setFilter(value)}>{it(label)}</button>)}</nav>
+        <label className="inbox-category">{it("Category")}<select value={category} onChange={e=>setCategory(e.target.value)}>{[["all","All categories"],["contracts","Contracts"],["matches","Matches"],["competitions","Competitions"],["system","System & other"]].map(([value,label])=><option key={value} value={value}>{it(label)}</option>)}</select></label>
+        <p className="inbox-result-count">{filtered.length} {filtered.length===1?it("message"):it("messages")}{messages.length>=200?it(" · latest 200 loaded"):""}</p>
+      </div><div className="inbox-message-scroll">{filtered.length?<InboxMessageList messages={filtered} selectedId={selected?.id} onSelect={openMessage}/>:<div className="inbox-empty"><Inbox size={32}/><h2>{mailboxMessages.length?it("No matching messages"):it("You're all caught up")}</h2><p>{mailboxMessages.length?it("Try another filter or search."):it("New correspondence will appear here.")}</p></div>}</div></aside>
+      <section className="inbox-reading" aria-label={it("Selected correspondence")}>{selected?<InboxMessageDetail message={selected} onDeleted={handleDeleted} onStatusChanged={handleStatusChanged} onBack={()=>setSelected(null)} myClub={myClub} myEmail={user?.email} myGamertag={myPlayer?.gamertag}/>:<div className="inbox-empty inbox-welcome"><span className="inbox-eyebrow">{it("YOUR CLUB OFFICE")}</span><h2>{it("Every next step")}<br/>{it("starts with a message.")}</h2><p>{it("Select correspondence to read it and review any available response.")}</p></div>}</section>
     </div>
   </main>;
 }

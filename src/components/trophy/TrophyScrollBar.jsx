@@ -1,3 +1,4 @@
+import { useProfileText } from "@/hooks/useProfileText";
 /**
  * Trophy collection picker beneath the cabinet (legacy filename retained).
  * States: locked | available | draft | placed
@@ -32,6 +33,7 @@ export default function TrophyScrollBar({
   onPlace,
   onSelect,
 }) {
+  const pt = useProfileText();
   const [search, setSearch] = useState('');
   const [status, setStatus] = useState('all');
   const [source, setSource] = useState('all');
@@ -41,28 +43,24 @@ export default function TrophyScrollBar({
   const currentPage = Math.min(page, pages - 1);
   const shown = filtered.slice(currentPage * PAGE_SIZE, (currentPage + 1) * PAGE_SIZE);
   return (
-    <section aria-label="Trophy collection" className="mx-auto mt-4 w-full max-w-4xl space-y-3 rounded-none border border-border bg-card p-3 sm:p-4">
+    <section aria-label={pt("Trophy collection")} className="mx-auto mt-4 w-full max-w-4xl space-y-3 rounded-none border border-border bg-card p-3 sm:p-4">
       <div className="flex items-center justify-between gap-2 px-1">
-        <h4 className="text-sm uppercase tracking-widest text-foreground font-semibold">
-          Trophy Collection
-        </h4>
+        <h4 className="text-sm uppercase tracking-widest text-foreground font-semibold"> {pt("Trophy Collection")} </h4>
         {error ? (
           <button
             type="button"
             onClick={onRetry}
             className="text-[11px] font-semibold text-destructive underline-offset-2 hover:underline"
-          >
-            Retry catalogue
-          </button>
+          > {pt("Retry catalogue")} </button>
         ) : null}
       </div>
-      <p className="text-xs text-muted-foreground">Browse every trophy design, including official competitions. Earned copies unlock automatically; use Edit to drag or place them in your cabinet.</p>
+      <p className="text-xs text-muted-foreground">{pt("Browse every trophy design, including official competitions. Earned copies unlock automatically; use Edit to drag or place them in your cabinet.")}</p>
       <div className="grid gap-2 sm:grid-cols-[minmax(0,1fr)_minmax(0,0.7fr)]">
-        <label className="relative block"><span className="sr-only">Search loaded trophies</span><Search aria-hidden className="absolute left-3 top-2.5 h-4 w-4 text-muted-foreground" /><input type="search" value={search} onChange={e => { setSearch(e.target.value); setPage(0); }} placeholder="Search trophies or competitions" className="min-h-10 w-full min-w-0 rounded-none border border-border bg-background pl-9 pr-3 text-sm" /></label>
-        <label><span className="sr-only">Competition type</span><select value={source} onChange={e => { setSource(e.target.value); setPage(0); }} className="min-h-10 w-full rounded-none border border-border bg-background px-3 text-sm"><option value="all">All competition types</option>{Object.entries(CATEGORIES).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></label>
+        <label className="relative block"><span className="sr-only">{pt("Search loaded trophies")}</span><Search aria-hidden className="absolute left-3 top-2.5 h-4 w-4 text-muted-foreground" /><input type="search" value={search} onChange={e => { setSearch(e.target.value); setPage(0); }} placeholder={pt("Search trophies or competitions")} className="min-h-10 w-full min-w-0 rounded-none border border-border bg-background pl-9 pr-3 text-sm" /></label>
+        <label><span className="sr-only">{pt("Competition type")}</span><select value={source} onChange={e => { setSource(e.target.value); setPage(0); }} className="min-h-10 w-full rounded-none border border-border bg-background px-3 text-sm"><option value="all">{pt("All competition types")}</option>{Object.entries(CATEGORIES).map(([value, label]) => <option key={value} value={value}>{pt(label)}</option>)}</select></label>
       </div>
-      <div className="flex flex-wrap gap-2" role="group" aria-label="Trophy availability">
-        {[['all', 'All trophies'], ['available', 'Available to place'], ['earned', 'Won / awarded']].map(([value, label]) => <button type="button" key={value} aria-pressed={status === value} onClick={() => { setStatus(value); setPage(0); }} className={cn('min-h-10 rounded-none border px-3 text-xs font-semibold', status === value ? 'border-primary bg-primary/10 text-primary' : 'border-border text-muted-foreground hover:text-foreground')}>{label}</button>)}
+      <div className="flex flex-wrap gap-2" role="group" aria-label={pt("Trophy availability")}>
+        {[['all', 'All trophies'], ['available', 'Available to place'], ['earned', 'Won / awarded']].map(([value, label]) => <button type="button" key={value} aria-pressed={status === value} onClick={() => { setStatus(value); setPage(0); }} className={cn('min-h-10 rounded-none border px-3 text-xs font-semibold', status === value ? 'border-primary bg-primary/10 text-primary' : 'border-border text-muted-foreground hover:text-foreground')}>{pt(label)}</button>)}
       </div>
 
       {error ? (
@@ -71,7 +69,7 @@ export default function TrophyScrollBar({
         </p>
       ) : null}
 
-      <p className="text-xs text-muted-foreground" role="status">{filtered.length} matching designs · {entries.length} loaded{hasMore ? ' · More designs available below' : ''}</p>
+      <p className="text-xs text-muted-foreground" role="status">{filtered.length} {pt("matching designs ·")} {entries.length} {pt("loaded")}{hasMore ? ` · ${pt('More designs available below')}` : ''}</p>
       <div role="list" className="grid grid-cols-2 gap-2 sm:grid-cols-4">
         {shown.map((entry) => {
           const unlocked = entry.state === 'available' && editMode && canEdit && !busy;
@@ -97,7 +95,7 @@ export default function TrophyScrollBar({
                   onPointerDragStart?.(e, entry);
                 }
               } : undefined}
-              title={`${entry.name} — ${entry.statusLabel}`}
+              title={`${entry.name} — ${pt(entry.statusLabel)}`}
             >
               <div
                 className={cn('relative flex h-12 w-12 items-center justify-center', entry.state === 'locked' && 'opacity-60 grayscale')}
@@ -124,7 +122,7 @@ export default function TrophyScrollBar({
               </p>
               <p className="text-center text-[10px] text-muted-foreground">{CATEGORIES[trophyCategory(entry)]}</p>
               <p className="text-center text-[11px] leading-snug text-muted-foreground">
-                {entry.statusLabel}
+                {pt(entry.statusLabel)}
               </p>
               {unlocked ? (
                 <button
@@ -132,29 +130,25 @@ export default function TrophyScrollBar({
                   aria-label={`Place ${entry.name}`}
                   className="mt-auto min-h-10 w-full rounded-none border border-amber-400/30 text-xs font-semibold text-amber-300 hover:bg-amber-400/10"
                   onClick={() => onPlace?.(entry)}
-                >
-                  Place
-                </button>
+                > {pt("Place")} </button>
               ) : entry.state === 'available' && canEdit && !editMode ? (
-                <p className="text-[11px] text-muted-foreground">Edit to place</p>
+                <p className="text-[11px] text-muted-foreground">{pt("Edit to place")}</p>
               ) : null}
               {entry.state === 'available' && entry.availableCount > 1 && editMode && canEdit && !busy ? (
                 <button
                   type="button"
                   className="min-h-9 text-xs text-cyan-300 underline-offset-2 hover:underline"
                   onClick={() => onSelect?.(entry)}
-                >
-                  Choose copy
-                </button>
+                > {pt("Choose copy")} </button>
               ) : null}
             </div>
           );
         })}
 
       </div>
-      {!error && filtered.length === 0 && <p className="py-4 text-sm text-muted-foreground">{entries.length ? 'No trophies match these filters.' : 'No trophies in the library yet.'}{hasMore ? ' Load more designs to include them in your search.' : ''}</p>}
+      {!error && filtered.length === 0 && <p className="py-4 text-sm text-muted-foreground">{entries.length ? pt("No trophies match these filters.") : pt("No trophies in the library yet.")}{hasMore ? ` ${pt('Load more designs to include them in your search.')}` : ''}</p>}
       <div className="flex flex-wrap items-center justify-between gap-3">
-        {pages > 1 && <nav aria-label="Trophy collection pages" className="flex items-center gap-3 text-xs"><button type="button" disabled={currentPage === 0} onClick={() => setPage(currentPage - 1)} className="min-h-10 rounded-none border border-border px-3 disabled:opacity-40">Previous</button><span>Page {currentPage + 1} of {pages}</span><button type="button" disabled={currentPage === pages - 1} onClick={() => setPage(currentPage + 1)} className="min-h-10 rounded-none border border-border px-3 disabled:opacity-40">Next</button></nav>}
+        {pages > 1 && <nav aria-label={pt("Trophy collection pages")} className="flex items-center gap-3 text-xs"><button type="button" disabled={currentPage === 0} onClick={() => setPage(currentPage - 1)} className="min-h-10 rounded-none border border-border px-3 disabled:opacity-40">{pt("Previous")}</button><span>{pt("Page")} {currentPage + 1} {pt("of")} {pages}</span><button type="button" disabled={currentPage === pages - 1} onClick={() => setPage(currentPage + 1)} className="min-h-10 rounded-none border border-border px-3 disabled:opacity-40">{pt("Next")}</button></nav>}
         {hasMore && (
           <button
             type="button"
@@ -162,7 +156,7 @@ export default function TrophyScrollBar({
             onClick={onLoadMore}
             className="min-h-10 rounded-none border border-border px-3 text-xs font-semibold text-muted-foreground hover:text-foreground disabled:opacity-50"
           >
-            {loadingMore ? 'Loading…' : 'Load more designs'}
+            {loadingMore ? pt("Loading…") : pt("Load more designs")}
           </button>
         )}
       </div>

@@ -1,3 +1,4 @@
+import { useInboxText } from '@/hooks/useInboxText';
 import IdentityAvatar from "@/components/profile/IdentityAvatar";
 import { useState } from "react";
 import { stageClient } from "@/api/stageClient";
@@ -9,6 +10,7 @@ import { useTransferWindowStatus } from "@/lib/useTransferWindowStatus";
 import { Loader2, Check, X, ClipboardList } from "lucide-react";
 
 export default function InboxTrialRequest({ message, onActioned }) {
+  const it = useInboxText();
   const { offersAvailable } = useTransferWindowStatus();
   const [loading, setLoading] = useState(null);
   const [done, setDone] = useState(null);
@@ -110,8 +112,7 @@ export default function InboxTrialRequest({ message, onActioned }) {
   if (done === "offered") {
     return (
       <div className="mt-4 flex items-center gap-2 px-3 py-2.5 rounded-lg bg-success/10 border border-success/20 text-sm text-success font-medium">
-        <Check className="w-4 h-4 shrink-0" />
-        Trial contract offer sent to {playerGamertag}.
+        <Check className="w-4 h-4 shrink-0" /> {it("Trial contract offer sent to")} {playerGamertag}.
       </div>
     );
   }
@@ -119,9 +120,7 @@ export default function InboxTrialRequest({ message, onActioned }) {
   if (done === "declined") {
     return (
       <div className="mt-4 flex items-center gap-2 px-3 py-2.5 rounded-lg bg-destructive/10 border border-destructive/20 text-sm text-destructive font-medium">
-        <X className="w-4 h-4 shrink-0" />
-        Trial request declined.
-      </div>
+        <X className="w-4 h-4 shrink-0" /> {it("Trial request declined.")} </div>
     );
   }
 
@@ -136,7 +135,7 @@ export default function InboxTrialRequest({ message, onActioned }) {
         }`}
       >
         {accepted ? <Check className="w-4 h-4 shrink-0" /> : <X className="w-4 h-4 shrink-0" />}
-        {accepted ? "Trial request already accepted." : "Trial request already declined."}
+        {accepted ? it("Trial request already accepted.") : it("Trial request already declined.")}
       </div>
     );
   }
@@ -157,8 +156,8 @@ export default function InboxTrialRequest({ message, onActioned }) {
           </p>
         </div>
         <div className="text-right shrink-0">
-          <p className="text-[10px] text-white/30 uppercase tracking-wider">Trial</p>
-          <p className="text-xs text-white/60 font-medium">{trialMeta.max_games}g / {trialMeta.max_days}d</p>
+          <p className="text-[10px] text-white/30 uppercase tracking-wider">{it("Trial")}</p>
+          <p className="text-xs text-white/60 font-medium">{trialMeta.max_games}{it("g /")} {trialMeta.max_days}{it("d")}</p>
         </div>
       </div>
 
@@ -170,9 +169,7 @@ export default function InboxTrialRequest({ message, onActioned }) {
             disabled={!!loading}
             className="flex-1 bg-success/20 text-success hover:bg-success/30 border border-success/30 gap-1.5"
           >
-            {loading === "offer" ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Check className="w-3.5 h-3.5" />}
-            Offer Trial Contract
-          </Button>
+            {loading === "offer" ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Check className="w-3.5 h-3.5" />} {it("Offer Trial Contract")} </Button>
         ) : null}
         <Button
           size="sm"
@@ -181,9 +178,7 @@ export default function InboxTrialRequest({ message, onActioned }) {
           disabled={!!loading}
           className="flex-1 border-destructive/30 text-destructive hover:bg-destructive/10 gap-1.5"
         >
-          {loading === "decline" ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <X className="w-3.5 h-3.5" />}
-          Decline
-        </Button>
+          {loading === "decline" ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <X className="w-3.5 h-3.5" />} {it("Decline")} </Button>
       </div>
     </div>
   );

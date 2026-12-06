@@ -1,3 +1,4 @@
+import { useProfileText } from "@/hooks/useProfileText";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -14,6 +15,7 @@ function getPresidentName(president) {
 }
 
 export default function PresidentContractDialog({ open, club, president, contractId, onSigned, onClose }) {
+  const pt = useProfileText();
   const [signing, setSigning] = useState(false);
   const [error, setError] = useState(null);
   const presidentName = getPresidentName(president);
@@ -49,24 +51,21 @@ export default function PresidentContractDialog({ open, club, president, contrac
       <DialogContent className="bg-[#0d1225] border-white/10 text-white max-w-md">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2 text-xl">
-            <Building2 className="w-5 h-5 text-primary" />
-            Club Manager Contract
-          </DialogTitle>
+            <Building2 className="w-5 h-5 text-primary" /> {pt("Club Manager Contract")} </DialogTitle>
         </DialogHeader>
         <div className="space-y-4">
           <div className="rounded-xl border border-primary/25 bg-primary/10 p-4">
             <p className="text-xs uppercase tracking-widest text-primary font-bold mb-1">Manager</p>
-            <p className="text-lg font-black">{presidentName || "Manager profile required"}</p>
-            <p className="text-sm text-white/55 mt-1">{club?.name || "Your club"}</p>
+            <p className="text-lg font-black">{presidentName || pt("Manager profile required")}</p>
+            <p className="text-sm text-white/55 mt-1">{club?.name || pt("Your club")}</p>
           </div>
           <div className="rounded-xl border border-white/10 bg-white/[0.03] p-4 space-y-2 text-sm text-white/70">
             <p className="flex items-center gap-2 font-semibold text-white">
-              <FileText className="w-4 h-4 text-primary" /> Contract terms
-            </p>
-            <p>Role: Club Manager</p>
-            <p>Duration: 10 years</p>
-            <p>Salary: 0 STC/week</p>
-            <p>This confirms you as the club creator and manager. Captaincy remains a separate staff title that must be assigned later.</p>
+              <FileText className="w-4 h-4 text-primary" /> {pt("Contract terms")} </p>
+            <p>{pt("Role: Club Manager")}</p>
+            <p>{pt("Duration: 10 years")}</p>
+            <p>{pt("Salary: 0 STC/week")}</p>
+            <p>{pt("This confirms you as the club creator and manager. Captaincy remains a separate staff title that must be assigned later.")}</p>
           </div>
           {error && (
             <div className="rounded-lg border border-destructive/30 bg-destructive/10 px-3 py-2 text-sm text-destructive">
@@ -75,7 +74,7 @@ export default function PresidentContractDialog({ open, club, president, contrac
           )}
           <Button onClick={signContract} disabled={signing} className="w-full gap-2">
             {signing ? <Loader2 className="w-4 h-4 animate-spin" /> : <CheckCircle className="w-4 h-4" />}
-            {signing ? "Signing..." : "Sign Manager Contract"}
+            {signing ? "Signing..." : pt("Sign Manager Contract")}
           </Button>
         </div>
       </DialogContent>

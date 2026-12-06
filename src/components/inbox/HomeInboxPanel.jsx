@@ -1,12 +1,17 @@
+import { useInboxText } from '@/hooks/useInboxText';
 import IdentityAvatar from "@/components/profile/IdentityAvatar";
 import { useState, useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { stageClient } from "@/api/stageClient";
-import { formatDistanceToNow } from "@/lib/momentDate";
+import { useTranslation } from "@/hooks/useTranslation";
+import { localizeInboxMessage } from "@/lib/inboxLocalization";
+import { inboxSender } from "@/lib/inboxPresentation";
 import { Inbox, ArrowRight } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 export default function HomeInboxPanel() {
+  const it = useInboxText();
+  const {language} = useTranslation();
   const [messages, setMessages] = useState([]);
   const [loading, setLoading] = useState(true);
   const [unreadCount, setUnreadCount] = useState(0);
@@ -74,9 +79,7 @@ export default function HomeInboxPanel() {
   if (loading) return null;
   if (messages.length === 0) return (
     <div className="text-center py-6 text-muted-foreground text-sm">
-      <Inbox className="w-8 h-8 mx-auto mb-2 opacity-30" />
-      No messages
-    </div>
+      <Inbox className="w-8 h-8 mx-auto mb-2 opacity-30" /> {it("No messages")} </div>
   );
 
   return (
@@ -107,18 +110,18 @@ export default function HomeInboxPanel() {
           <div className="flex-1 min-w-0">
             <div className="flex items-center gap-1.5">
               <span className={cn("text-xs truncate", !msg.is_read ? "font-bold text-foreground" : "font-medium text-muted-foreground")}>
-                {msg.is_system ? "STAGE System" : (msg.sender_gamertag || "Unknown")}
+                {inboxSender(msg, language).name}
               </span>
               {!msg.is_read && <span className="shrink-0 w-1.5 h-1.5 rounded-full bg-primary" />}
             </div>
             <p className={cn("text-xs truncate", !msg.is_read ? "text-foreground" : "text-muted-foreground")}>
-              {msg.subject}
+              {localizeInboxMessage(msg, language).subject}
             </p>
           </div>
 
           {/* Time */}
           <span className="text-[10px] text-muted-foreground/50 shrink-0">
-            {formatDistanceToNow(new Date(msg.created_date), { addSuffix: false })}
+            {it.date(msg.created_date)}
           </span>
         </button>
       ))}
@@ -126,8 +129,7 @@ export default function HomeInboxPanel() {
       <Link
         to="/inbox"
         className="flex items-center justify-center gap-1.5 px-4 py-2.5 text-xs font-medium text-primary hover:text-primary/80 transition-colors bg-card"
-      >
-        View all messages <ArrowRight className="w-3 h-3" />
+      > {it("View all messages")} <ArrowRight className="w-3 h-3" />
       </Link>
     </div>
   );

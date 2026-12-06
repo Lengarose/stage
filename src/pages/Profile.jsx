@@ -1,3 +1,4 @@
+import { useProfileText } from "@/hooks/useProfileText";
 import IdentityAvatar from "@/components/profile/IdentityAvatar";
 import PlayerPhotoFramePicker from "@/components/profile/PlayerPhotoFramePicker";
 import { playerPhotoFrame } from "@/lib/playerPhotoFrame";
@@ -62,6 +63,7 @@ export default function Profile({
   tournamentId = null,
   initialView = "profile",
 } = {}) {
+  const pt = useProfileText();
   const { t } = useTranslation();
   const navigate = useNavigate();
   const [view, setView] = useState(initialView);
@@ -475,15 +477,15 @@ export default function Profile({
 
               {profileTab === "overview" ? (
                 <div className="pt-2 space-y-4">
-                  <GamerSectionCard title="Command Overview" className="border-cyan-300/20">
+                  <GamerSectionCard title={pt("Command Overview")} className="border-cyan-300/20">
                     <div className="grid gap-3 sm:grid-cols-4">
                       <CardLevelBadge playerId={player?.id} />
-                      <GamerStatTile label="Club" value={signedClub?.tag || signedClub?.name || "Free"} accent="cyan" sub={signedClub ? "Signed" : "Agent"} shape="rounded" tinted />
-                      <GamerStatTile label="Career" value={career?.club_career?.games || career?.player_career?.games || 0} accent="green" sub="Matches" shape="rounded" tinted />
-                      <GamerStatTile label="Next" value={upcomingMatches.length || 0} accent="sky" sub="Fixtures" shape="rounded" tinted />
+                      <GamerStatTile label="Club" value={signedClub?.tag || signedClub?.name || pt("Free")} accent="cyan" sub={signedClub ? pt("Signed") : pt("Agent")} shape="rounded" tinted />
+                      <GamerStatTile label={pt("Career")} value={career?.club_career?.games || career?.player_career?.games || 0} accent="green" sub={pt("Matches")} shape="rounded" tinted />
+                      <GamerStatTile label={pt("Next")} value={upcomingMatches.length || 0} accent="sky" sub={pt("Fixtures")} shape="rounded" tinted />
                     </div>
                   </GamerSectionCard>
-                  <GamerSectionCard title="Latest From The Player">
+                  <GamerSectionCard title={pt("Latest From The Player")}>
                     <PlayerFeed currentUser={user} player={player} isOwner={true} />
                   </GamerSectionCard>
                 </div>
@@ -693,7 +695,7 @@ export default function Profile({
                 <SelectValue placeholder={t("commonPages.profSelectCountry")} />
               </SelectTrigger>
               <SelectContent>
-                {COUNTRIES.map(c => <SelectItem key={c.code} value={c.name}>{c.name}</SelectItem>)}
+                {COUNTRIES.map(c => <SelectItem key={c.code} value={c.name}>{pt.country(c.code, c.name)}</SelectItem>)}
               </SelectContent>
             </Select>
             {!playerForm.country && <p className="text-[11px] text-destructive mt-1">{t("commonPages.profCountryRequired")}</p>}
@@ -708,7 +710,7 @@ export default function Profile({
                 const v = e.target.value === "" ? "" : Math.min(99, Math.max(1, parseInt(e.target.value) || 1));
                 setPlayerForm(f => ({ ...f, shirt_number: v }));
               }}
-              placeholder="e.g. 10"
+              placeholder={pt("e.g. 10")}
               className="bg-secondary border-border"
             />
           </div>
@@ -911,7 +913,7 @@ export default function Profile({
               <div className="flex-1 min-w-0">
                 <p className="text-sm font-semibold text-foreground">{n.title}</p>
                 {n.body && <p className="text-xs text-muted-foreground mt-0.5">{n.body}</p>}
-                <p className="text-[10px] text-muted-foreground/60 mt-1">{n.created_date ? new Date(n.created_date).toLocaleString([], { dateStyle: "short", timeStyle: "short" }) : ""}</p>
+                <p className="text-[10px] text-muted-foreground/60 mt-1">{n.created_date ? pt.date(n.created_date, { dateStyle: "short", timeStyle: "short" }) : ""}</p>
               </div>
               <div className="flex items-center gap-1 shrink-0">
                 {n.link && (

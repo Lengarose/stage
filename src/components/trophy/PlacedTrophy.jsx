@@ -1,3 +1,4 @@
+import { useProfileText } from "@/hooks/useProfileText";
 /**
  * PlacedTrophy — a trophy placed on the cabinet.
  * In edit mode: pointer drag to rearrange (mouse + touch), resize, remove.
@@ -23,6 +24,7 @@ export default function PlacedTrophy({
   onMoveSave,
   onRemove,
 }) {
+  const pt = useProfileText();
   const [tooltip, setTooltip] = useState(false);
   const [dragging, setDragging] = useState(false);
   const [draftPosition, setDraftPosition] = useState(null);
@@ -190,7 +192,7 @@ export default function PlacedTrophy({
     award.winning_name,
     award.format,
     `${award.participant_count ?? 'Unknown'} ${award.participant_type || 'participants'}`,
-    award.completed_at ? new Date(award.completed_at).toLocaleDateString() : 'Completion date unavailable',
+    award.completed_at ? pt.date(award.completed_at, undefined) : pt("Completion date unavailable"),
   ].filter(Boolean).join('\n');
 
   return (
@@ -198,8 +200,8 @@ export default function PlacedTrophy({
       ref={rootRef}
       role={editMode ? 'group' : 'button'}
       tabIndex={0}
-      aria-label={placement.trophy_name || 'Earned trophy details'}
-      title={editMode ? `${placement.trophy_name || 'Trophy'} — drag to rearrange` : details}
+      aria-label={placement.trophy_name || pt("Earned trophy details")}
+      title={editMode ? `${placement.trophy_name || pt("Trophy")} — drag to rearrange` : details}
       onKeyDown={(e) => {
         if (e.target !== e.currentTarget) return;
         if (!editMode && ['Enter', ' '].includes(e.key)) {
@@ -262,17 +264,17 @@ export default function PlacedTrophy({
         >
           <button
             type="button"
-            aria-label="Drag trophy"
+            aria-label={pt("Drag trophy")}
             onPointerDown={beginDrag}
             className="cursor-grab p-0.5 text-white/70 hover:text-cyan-200 active:cursor-grabbing"
           >
             <Move className="h-3.5 w-3.5" />
           </button>
-          <button type="button" aria-label="Shrink trophy" title="Shrink trophy" onClick={(e) => { e.stopPropagation(); scaleBy(-0.15); }} className="p-0.5 text-white hover:text-primary">
+          <button type="button" aria-label={pt("Shrink trophy")} title={pt("Shrink trophy")} onClick={(e) => { e.stopPropagation(); scaleBy(-0.15); }} className="p-0.5 text-white hover:text-primary">
             <ZoomOut className="h-3.5 w-3.5" />
           </button>
           <input
-            aria-label="Resize trophy"
+            aria-label={pt("Resize trophy")}
             type="range"
             min="0.3"
             max="3"
@@ -283,11 +285,11 @@ export default function PlacedTrophy({
             onBlur={handleScaleCommit}
             className="w-24 accent-cyan-300"
           />
-          <button type="button" aria-label="Enlarge trophy" title="Enlarge trophy" onClick={(e) => { e.stopPropagation(); scaleBy(0.15); }} className="p-0.5 text-white hover:text-primary">
+          <button type="button" aria-label={pt("Enlarge trophy")} title={pt("Enlarge trophy")} onClick={(e) => { e.stopPropagation(); scaleBy(0.15); }} className="p-0.5 text-white hover:text-primary">
             <ZoomIn className="h-3.5 w-3.5" />
           </button>
           <span className="min-w-9 text-center text-[10px] font-bold text-white/70">{Math.round(scale * 100)}%</span>
-          <button type="button" aria-label="Remove draft trophy" title="Remove draft trophy" onClick={(e) => { e.stopPropagation(); onRemove(placement.id); }} className="p-0.5 text-white hover:text-destructive">
+          <button type="button" aria-label={pt("Remove draft trophy")} title={pt("Remove draft trophy")} onClick={(e) => { e.stopPropagation(); onRemove(placement.id); }} className="p-0.5 text-white hover:text-destructive">
             <X className="h-3.5 w-3.5" />
           </button>
         </div>
@@ -302,24 +304,24 @@ export default function PlacedTrophy({
           onPointerDown={(e) => e.stopPropagation()}
           className="max-h-[80vh] overflow-y-auto rounded-none"
         >
-          <DialogHeader><DialogTitle>{placement.trophy_name || 'Earned Trophy'}</DialogTitle></DialogHeader>
+          <DialogHeader><DialogTitle>{placement.trophy_name || pt("Earned Trophy")}</DialogTitle></DialogHeader>
           <dl className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)] gap-3 text-sm">
             {[
               ['Competition', award.competition_name],
               ['Edition', award.edition_label],
               ['Winner', award.winning_name],
               ['Format', award.format],
-              ['Participants', award.participant_count == null ? 'Unavailable' : `${award.participant_count} ${award.participant_type}`],
-              ['Completed', award.completed_at ? new Date(award.completed_at).toLocaleDateString() : 'Completion date unavailable'],
-              ['Placement', placement.locked_at ? 'Permanent' : 'Draft'],
+              ['Participants', award.participant_count == null ? pt("Unavailable") : `${award.participant_count} ${award.participant_type}`],
+              ['Completed', award.completed_at ? pt.date(award.completed_at, undefined) : pt("Completion date unavailable")],
+              ['Placement', placement.locked_at ? pt("Permanent") : pt("Draft")],
             ].map(([label, value]) => (
-              <div key={label} className="min-w-0 break-words">
-                <dt className="text-muted-foreground">{label}</dt>
-                <dd>{value || 'Unavailable'}</dd>
+              <div key={pt(label)} className="min-w-0 break-words">
+                <dt className="text-muted-foreground">{pt(label)}</dt>
+                <dd>{value || pt("Unavailable")}</dd>
               </div>
             ))}
           </dl>
-          {award.archive_path ? <Link to={award.archive_path} className="text-primary">View competition history</Link> : null}
+          {award.archive_path ? <Link to={award.archive_path} className="text-primary">{pt("View competition history")}</Link> : null}
         </DialogContent>
       </Dialog>
     </div>

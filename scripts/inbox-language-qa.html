@@ -1,0 +1,28 @@
+<!doctype html><html lang="nl"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Dutch Inbox preview</title></head><body style="margin:0"><div id="root"></div><script type="module">
+import React from 'react';import {createRoot} from 'react-dom/client';import {BrowserRouter} from 'react-router-dom';
+import '/src/registerFonts.js';import '/src/index.css';
+import {stageClient} from '/src/api/stageClient.js';import {TranslationProvider} from '/src/lib/TranslationContext.jsx';
+import Inbox from '/src/pages/Inbox.jsx';
+// All application data reads/writes are mocked: never sends, accepts or deletes real mail.
+localStorage.setItem('language',new URLSearchParams(location.search).get('language')||'nl');
+const user={id:'inbox-qa',email:'manager@example.invalid',player_id:'player-qa'};
+const player={id:'player-qa',email:user.email,gamertag:'Arena Manager'};
+stageClient.auth.hasToken=()=>false;stageClient.auth.isAuthenticated=async()=>true;stageClient.auth.me=async()=>user;
+for(const entity of Object.values(stageClient.entities)){entity.filter=async()=>[];entity.list=async()=>[];entity.get=async()=>null;entity.subscribe=()=>()=>{};for(const method of ['create','update','delete','bulkCreate'])entity[method]=async()=>({});}
+stageClient.entities.Player.get=async()=>player;stageClient.entities.Player.filter=async()=>[player];
+let messages=[
+{id:'result',sender_gamertag:'STAGE System',is_system:1,subject:'Confirm match result',body:'The Hooded FC submitted Home 2–Away 2. Is this result correct?',message_type:'match_result',action_type:'open_match',status:'pending'},
+{id:'match',sender_club_name:'Spider-Men FC',sender_gamertag:'Alex',subject:'New kickoff proposal — The Hooded FC vs Spider-Men FC',body:'Dear The Hooded FC team,\n\nSpider-Men FC would like to propose a different kickoff time for The Hooded FC vs Spider-Men FC.\n\nProposed kickoff: Tuesday 24 November 2026 at 20:40 (Europe/Brussels)\n\nPlease open “Review request” to accept this time, decline, or propose an alternative. The game is only scheduled or changed once a proposal is accepted. You can then find the confirmed fixture in GameDay and Schedule, including Fixtures and Calendar.\n\nKind regards,\nSpider-Men FC Management',message_type:'match_invite',action_type:'accept_decline_date',status:'pending'},
+{id:'cup',sender_gamertag:'Club Board',is_system:1,subject:'Your tournament entry — STAGE Cup',body:'Dear Manager and players,\n\nThe Hooded FC’s registration for STAGE Cup is confirmed. Your place is confirmed, and we are delighted to see your squad taking part.\n\nTournament: STAGE Cup\nPlatform: PS5\nReview the published schedule and rules, including your local match times, at /tournaments/cup-qa.\n\nTournament results do not affect management salary or Card XP, and this event has no Club Board performance objectives. Before each kickoff, your Manager selects the participating players in GameDay → Match Squad. Players do not need to register availability separately.\n\nGood luck to the whole squad. Play with pride, enjoy the competition, and give your supporters something to cheer about.\n\nThe Club Board',message_type:'general',status:'accepted'},
+{id:'personal',sender_gamertag:'Alex',subject:'See you tonight!',body:'Hello Manager,\n\nReady for our game? STAGE FC is my favourite club name.',message_type:'general',status:'none'},
+].map(m=>({...m,sender_email:'office@example.invalid',recipient_email:user.email,created_date:'2026-11-24T18:30:00Z',is_read:false}));
+stageClient.entities.InboxMessage.filter=async()=>messages;
+stageClient.entities.InboxMessage.update=async(id,p)=>{messages=messages.map(m=>m.id===id?{...m,...p}:m);return messages.find(m=>m.id===id);};
+stageClient.entities.InboxMessage.delete=async id=>{messages=messages.filter(m=>m.id!==id);return{deleted_ids:[id]};};
+stageClient.http.get=async()=>({});
+stageClient.http.post=async(path)=>{if(path.includes('mark-all-read'))messages=messages.map(m=>({...m,is_read:true}));if(path.includes('delete-conversation')){const id=path.split('/')[2];messages=messages.filter(m=>m.id!==id);return{deleted_ids:[id]};}return{success:true};};
+for(const method of ['patch','delete'])stageClient.http[method]=async()=>({});
+stageClient.functions.invoke=async(name,p)=>{window.__lastMockResponse=p;messages=messages.map(m=>m.id===p.message_id?{...m,status:p.action}:m);return{data:{success:true}};};
+function Preview(){return React.createElement(Inbox)}
+createRoot(document.getElementById('root')).render(React.createElement(BrowserRouter,null,React.createElement(TranslationProvider,null,React.createElement(Preview))));
+</script></body></html>

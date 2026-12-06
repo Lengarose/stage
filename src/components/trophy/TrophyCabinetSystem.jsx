@@ -1,3 +1,4 @@
+import { useProfileText } from "@/hooks/useProfileText";
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Check, Pencil, Trophy } from 'lucide-react';
 import toast from 'react-hot-toast';
@@ -22,6 +23,7 @@ function emptyReport() {
 }
 
 export default function TrophyCabinetSystem({ ownerId, ownerType, canEdit }) {
+  const pt = useProfileText();
   const { t } = useTranslation();
   const [report, setReport] = useState(emptyReport);
   const [catalogue, setCatalogue] = useState([]);
@@ -113,7 +115,7 @@ export default function TrophyCabinetSystem({ ownerId, ownerType, canEdit }) {
       }
       return result;
     } catch (err) {
-      toast.error(err?.message || 'Cabinet change failed');
+      toast.error(err?.message || pt('Cabinet change failed'));
       if (refresh && active.current === identity) {
         try { await loadEntitlements(); } catch { /* keep previous report */ }
       }
@@ -175,7 +177,7 @@ export default function TrophyCabinetSystem({ ownerId, ownerType, canEdit }) {
     if (!editMode || !canEdit || !award?.id) return;
     const already = (report.placements || []).some((p) => p.award_id === award.id);
     if (already) {
-      toast.error('That earned copy is already in the cabinet.');
+      toast.error(pt('That earned copy is already in the cabinet.'));
       return;
     }
     const spot = pos || findOpenSpot(placements);
@@ -286,7 +288,7 @@ export default function TrophyCabinetSystem({ ownerId, ownerType, canEdit }) {
     try {
       latest = await loadEntitlements() || report;
     } catch {
-      toast.error('Could not refresh drafts before confirmation.');
+      toast.error(pt('Could not refresh drafts before confirmation.'));
       return;
     }
     const drafts = (latest.placements || []).filter((p) => p.award_id && !p.locked_at);
@@ -295,11 +297,7 @@ export default function TrophyCabinetSystem({ ownerId, ownerType, canEdit }) {
       return;
     }
     const ok = await swalConfirm(
-      t(
-        'trophy.confirmPermanent',
-        'Once confirmed, these trophies cannot be moved, resized, removed, or replaced.\n\nConfirm permanent placement for {count} draft {noun}? Previously locked trophies are unchanged.',
-        { count: drafts.length, noun: drafts.length === 1 ? 'trophy' : 'trophies' },
-      ),
+      `${pt('Once confirmed, these trophies cannot be moved, resized, removed, or replaced.')}\n\n${pt('Confirm permanent placement')}: ${drafts.length} ${pt(drafts.length === 1 ? 'trophy' : 'trophies')}? ${pt('Previously locked trophies are unchanged.')}`,
     );
     if (!ok) return;
     try {
@@ -327,7 +325,7 @@ export default function TrophyCabinetSystem({ ownerId, ownerType, canEdit }) {
   }
 
   if (loading) {
-    return <p role="status" className="py-8 text-sm text-muted-foreground">Loading trophy history…</p>;
+    return <p role="status" className="py-8 text-sm text-muted-foreground">{pt("Loading trophy history…")}</p>;
   }
 
   return (
@@ -335,10 +333,9 @@ export default function TrophyCabinetSystem({ ownerId, ownerType, canEdit }) {
       <header className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-2">
           <Trophy size={18} className="text-amber-400" />
-          <h3 className="font-heading">{t('trophy.cabinet', 'Trophy Cabinet')}</h3>
+          <h3 className="font-heading">{pt(t('trophy.cabinet', 'Trophy Cabinet'))}</h3>
           <span className="text-xs text-muted-foreground">
-            {report.titles?.all_time || 0} all-time honours · {report.titles?.official_ranking || 0} official titles
-          </span>
+            {report.titles?.all_time || 0} {pt("all-time honours ·")} {report.titles?.official_ranking || 0} {pt("official titles")} </span>
         </div>
         {canEdit ? (
           <button
@@ -348,7 +345,7 @@ export default function TrophyCabinetSystem({ ownerId, ownerType, canEdit }) {
             className="inline-flex items-center gap-2 text-primary disabled:opacity-40"
           >
             {editMode ? <Check size={16} /> : <Pencil size={16} />}
-            {editMode ? t('trophy.done', 'Done') : t('trophy.edit', 'Edit')}
+            {editMode ? pt(t('trophy.done', 'Done')) : pt(t('trophy.edit', 'Edit'))}
           </button>
         ) : null}
       </header>
@@ -356,14 +353,12 @@ export default function TrophyCabinetSystem({ ownerId, ownerType, canEdit }) {
       {entitlementError ? (
         <p role="alert" className="text-sm text-destructive">
           {entitlementError}{' '}
-          <button type="button" className="underline" onClick={reload}>Retry</button>
+          <button type="button" className="underline" onClick={reload}>{pt("Retry")}</button>
         </p>
       ) : null}
 
       {!!report.discrepancies?.length && (
-        <p role="status" className="text-xs text-amber-300/90">
-          Some legacy records need admin review before permanent placement. Historical evidence is preserved.
-        </p>
+        <p role="status" className="text-xs text-amber-300/90"> {pt("Some legacy records need admin review before permanent placement. Historical evidence is preserved.")} </p>
       )}
 
       <TrophyCabinetCanvas
@@ -384,7 +379,7 @@ export default function TrophyCabinetSystem({ ownerId, ownerType, canEdit }) {
         busy={pending > 0}
         error={catalogueError}
         onRetry={() => loadCataloguePage(0, false).catch((err) => {
-          setCatalogueError(err?.message || 'Could not load the trophy catalogue.');
+          setCatalogueError(err?.message || pt("Could not load the trophy catalogue."));
         })}
         onLoadMore={loadMoreCatalogue}
         hasMore={hasMoreCatalogue}
@@ -396,13 +391,9 @@ export default function TrophyCabinetSystem({ ownerId, ownerType, canEdit }) {
       />
 
       {editMode ? (
-        <p className="text-[10px] text-muted-foreground">
-          Drag an available copy onto the cabinet, then drag draft trophies around inside it. Use Place if drag is unavailable. Done permanently locks drafts after confirmation.
-        </p>
+        <p className="text-[10px] text-muted-foreground"> {pt("Drag an available copy onto the cabinet, then drag draft trophies around inside it. Use Place if drag is unavailable. Done permanently locks drafts after confirmation.")} </p>
       ) : canEdit ? (
-        <p className="text-[10px] text-muted-foreground">
-          Tap Edit to place unlocked trophies and rearrange drafts inside the cabinet.
-        </p>
+        <p className="text-[10px] text-muted-foreground"> {pt("Tap Edit to place unlocked trophies and rearrange drafts inside the cabinet.")} </p>
       ) : null}
 
       {pointerDrag ? (
@@ -423,7 +414,7 @@ export default function TrophyCabinetSystem({ ownerId, ownerType, canEdit }) {
         <div
           role="dialog"
           aria-modal="true"
-          aria-label="Choose earned trophy copy"
+          aria-label={pt("Choose earned trophy copy")}
           className="fixed inset-0 z-50 flex items-end justify-center bg-black/55 p-4 sm:items-center"
           onClick={() => setCopyPicker(null)}
         >
@@ -431,10 +422,8 @@ export default function TrophyCabinetSystem({ ownerId, ownerType, canEdit }) {
             className="w-full max-w-md space-y-3 border border-border bg-[#0b1524] p-4 shadow-xl"
             onClick={(e) => e.stopPropagation()}
           >
-            <h4 className="font-heading text-sm text-amber-200">Choose which copy to place</h4>
-            <p className="text-xs text-muted-foreground">
-              Each copy belongs to a specific competition edition. Selecting places that exact earned award.
-            </p>
+            <h4 className="font-heading text-sm text-amber-200">{pt("Choose which copy to place")}</h4>
+            <p className="text-xs text-muted-foreground"> {pt("Each copy belongs to a specific competition edition. Selecting places that exact earned award.")} </p>
             <ul className="max-h-64 space-y-2 overflow-y-auto">
               {copyPicker.entry.availableAwards.map((award) => (
                 <li key={award.id}>
@@ -453,9 +442,7 @@ export default function TrophyCabinetSystem({ ownerId, ownerType, canEdit }) {
                 </li>
               ))}
             </ul>
-            <button type="button" className="text-xs text-muted-foreground underline" onClick={() => setCopyPicker(null)}>
-              Cancel
-            </button>
+            <button type="button" className="text-xs text-muted-foreground underline" onClick={() => setCopyPicker(null)}> {pt("Cancel")} </button>
           </div>
         </div>
       ) : null}

@@ -1,3 +1,4 @@
+import { useProfileText } from "@/hooks/useProfileText";
 import IdentityAvatar from "@/components/profile/IdentityAvatar";
 import { cn } from "@/lib/utils";
 import { CONTRACT_TYPES, getContractProgress } from "@/lib/contractTypes";
@@ -23,6 +24,7 @@ function isEnabled(value) {
 }
 
 export default function ContractCard({ contract: rawContract, player, canManage, isMyContract, onAccept, onReject, onTerminate, onCancel, onRenew, onNegotiate, dualContract = false }) {
+  const pt = useProfileText();
   const contract = normalizePlayerContract(rawContract);
   if (!contract) return null;
   const contractType = getContractType(contract);
@@ -49,13 +51,13 @@ export default function ContractCard({ contract: rawContract, player, canManage,
       {isPendingWindow && (
         <div className="flex items-center gap-2 mb-3 px-3 py-2 bg-blue-500/10 border border-blue-500/20 text-blue-400 text-xs font-semibold">
           <Clock className="w-3.5 h-3.5 shrink-0" />
-          <span>Accepted — awaiting transfer window to execute</span>
+          <span>{pt("Accepted — awaiting transfer window to execute")}</span>
         </div>
       )}
       {isNegotiating && (
         <div className="flex items-center gap-2 mb-3 px-3 py-2 bg-purple-500/10 border border-purple-500/20 text-purple-400 text-xs font-semibold">
           <MessageSquare className="w-3.5 h-3.5 shrink-0" />
-          <span>Negotiating — Round {contract.negotiation_round || 1} · Waiting for response</span>
+          <span>{pt("Negotiating — Round")} {contract.negotiation_round || 1} {pt("· Waiting for response")}</span>
         </div>
       )}
 
@@ -63,8 +65,7 @@ export default function ContractCard({ contract: rawContract, player, canManage,
       {isNearEnd && (
         <div className="flex items-center gap-2 mb-3 px-3 py-2 bg-warning/10 border border-warning/30 text-warning text-xs font-semibold">
           <AlertTriangle className="w-3.5 h-3.5 shrink-0" />
-          <span>
-            Contract expiring soon —{" "}
+          <span> {pt("Contract expiring soon —")}{" "}
             {(hasMatchLimit && progress.gamesLeft <= 10) && `${progress.gamesLeft} game${progress.gamesLeft !== 1 ? "s" : ""} left`}
             {(hasMatchLimit && progress.gamesLeft <= 10) && progress.daysLeft <= 7 && " · "}
             {progress.daysLeft <= 7 && `${progress.daysLeft} day${progress.daysLeft !== 1 ? "s" : ""} left`}
@@ -83,7 +84,7 @@ export default function ContractCard({ contract: rawContract, player, canManage,
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-2 flex-wrap">
             <Link to={`/players/${player?.id}`} className="font-bold text-foreground hover:text-primary transition-colors truncate">
-              {player?.gamertag || "Unknown Player"}
+              {player?.gamertag || pt("Unknown Player")}
             </Link>
             <span className={cn("text-[10px] px-2 py-0.5 border font-semibold uppercase tracking-wider", meta.badge)}>
               {isOwnershipContract ? <span className="flex items-center gap-1"><Building2 className="w-2.5 h-2.5" /> Manager</span> : meta.label}
@@ -93,18 +94,17 @@ export default function ContractCard({ contract: rawContract, player, canManage,
             </span>
             {dualContract && (
               <span className="text-[10px] px-2 py-0.5 border font-semibold bg-purple-500/15 text-purple-400 border-purple-500/30 flex items-center gap-1">
-                <Building2 className="w-2.5 h-2.5" /> Dual Contract
-              </span>
+                <Building2 className="w-2.5 h-2.5" /> {pt("Dual Contract")} </span>
             )}
           </div>
 
           <p className="text-xs text-muted-foreground mt-0.5">
             {meta.description}
             {contract.start_date && contract.status === "active" && (
-              <> · Started {new Date(contract.start_date).toLocaleDateString()}</>
+              <> {pt("· Started")} {pt.date(contract.start_date, undefined)}</>
             )}
             {contract.end_date && contract.status === "active" && (
-              <> · Ends {new Date(contract.end_date).toLocaleDateString()}</>
+              <> {pt("· Ends")} {pt.date(contract.end_date, undefined)}</>
             )}
           </p>
 
@@ -117,8 +117,7 @@ export default function ContractCard({ contract: rawContract, player, canManage,
             <div className="flex flex-wrap gap-2 mt-2">
               {contract.weekly_salary_stc > 0 && (
                 <span className="flex items-center gap-1 text-[10px] px-2 py-0.5 bg-success/10 border border-success/20 text-success font-medium">
-                  <Coins className="w-2.5 h-2.5" /> {contract.weekly_salary_stc.toLocaleString()} STC/wk
-                </span>
+                  <Coins className="w-2.5 h-2.5" /> {contract.weekly_salary_stc.toLocaleString()} {pt("STC/wk")} </span>
               )}
               {contract.signing_bonus_stc > 0 && (
                 <span className="flex items-center gap-1 text-[10px] px-2 py-0.5 bg-warning/10 border border-warning/20 text-warning font-medium">
@@ -126,9 +125,7 @@ export default function ContractCard({ contract: rawContract, player, canManage,
                 </span>
               )}
               {isEnabled(contract.captaincy_offered) && (
-                <span className="text-[10px] px-2 py-0.5 bg-warning/10 border border-warning/20 text-warning font-medium">
-                  ⭐ Captaincy
-                </span>
+                <span className="text-[10px] px-2 py-0.5 bg-warning/10 border border-warning/20 text-warning font-medium"> {pt("⭐ Captaincy")} </span>
               )}
             </div>
           )}
@@ -137,7 +134,7 @@ export default function ContractCard({ contract: rawContract, player, canManage,
           {contract.performance_targets?.length > 0 && (
             <div className="flex items-center gap-1 mt-1.5 text-[10px] text-muted-foreground">
               <Target className="w-2.5 h-2.5 shrink-0" />
-              {contract.performance_targets.length} performance target{contract.performance_targets.length > 1 ? "s" : ""}
+              {contract.performance_targets.length} {pt("performance target")}{contract.performance_targets.length > 1 ? "s" : ""}
             </div>
           )}
 
@@ -154,8 +151,7 @@ export default function ContractCard({ contract: rawContract, player, canManage,
                   />
                 </div>
                 <span className={cn("shrink-0", (hasMatchLimit && progress.gamesLeft <= 10) ? "text-warning font-semibold" : "")}>
-                  {progress.gamesPlayed}/{progress.maxGames} games
-                </span>
+                  {progress.gamesPlayed}/{progress.maxGames} {pt("games")} </span>
               </div>
               )}
               <div className="flex items-center gap-2 text-xs text-muted-foreground">
@@ -167,8 +163,7 @@ export default function ContractCard({ contract: rawContract, player, canManage,
                   />
                 </div>
                 <span className={cn("shrink-0", progress.daysLeft <= 7 ? "text-warning font-semibold" : "")}>
-                  {progress.daysLeft}d left
-                </span>
+                  {progress.daysLeft}{pt("d left")} </span>
               </div>
             </div>
           )}
@@ -176,9 +171,8 @@ export default function ContractCard({ contract: rawContract, player, canManage,
           {/* Completed/expired summary */}
           {["completed", "expired", "terminated", "cancelled"].includes(contract.status) && progress && (
             <p className="text-xs text-muted-foreground mt-2">
-              {contract.games_played || 0} games played
-              {contract.start_date && contract.end_date && (
-                <> · {new Date(contract.start_date).toLocaleDateString()} – {new Date(contract.end_date).toLocaleDateString()}</>
+              {contract.games_played || 0} {pt("games played")} {contract.start_date && contract.end_date && (
+                <> · {pt.date(contract.start_date, undefined)} – {pt.date(contract.end_date, undefined)}</>
               )}
             </p>
           )}
@@ -187,58 +181,47 @@ export default function ContractCard({ contract: rawContract, player, canManage,
         {/* Actions */}
         <div className="flex flex-col gap-1.5 shrink-0">
           {lifecycleOwned && (
-            <span className="text-[10px] px-2 py-1 border border-white/15 text-white/40 uppercase tracking-wider text-center">
-              Protected
-            </span>
+            <span className="text-[10px] px-2 py-1 border border-white/15 text-white/40 uppercase tracking-wider text-center"> {pt("Protected")} </span>
           )}
           {/* Player actions on their own pending contract */}
           {(contract.status === "pending" || (isNegotiating && canNegotiate)) && isMyContract && (
             <>
               <Button size="sm" className="h-7 px-2 text-xs bg-success/20 text-success hover:bg-success/30 border-0" onClick={() => onAccept(contract)}>
-                <CheckCircle className="w-3 h-3 mr-1" /> Accept
-              </Button>
+                <CheckCircle className="w-3 h-3 mr-1" /> {pt("Accept")} </Button>
               {onNegotiate && (
                 <Button size="sm" variant="outline" className="h-7 px-2 text-xs border-purple-500/30 text-purple-400 hover:bg-purple-500/10" onClick={() => onNegotiate(contract)}>
-                  <MessageSquare className="w-3 h-3 mr-1" /> Counter
-                </Button>
+                  <MessageSquare className="w-3 h-3 mr-1" /> {pt("Counter")} </Button>
               )}
               <Button size="sm" variant="outline" className="h-7 px-2 text-xs border-destructive/30 text-destructive hover:bg-destructive/10" onClick={() => onReject(contract)}>
-                <X className="w-3 h-3 mr-1" /> Reject
-              </Button>
+                <X className="w-3 h-3 mr-1" /> {pt("Reject")} </Button>
             </>
           )}
           {clubCanRespond && (
             <>
               <Button size="sm" className="h-7 px-2 text-xs bg-success/20 text-success hover:bg-success/30 border-0" onClick={() => onAccept(contract)}>
-                <CheckCircle className="w-3 h-3 mr-1" /> Accept
-              </Button>
+                <CheckCircle className="w-3 h-3 mr-1" /> {pt("Accept")} </Button>
               {onNegotiate && (
                 <Button size="sm" variant="outline" className="h-7 px-2 text-xs border-purple-500/30 text-purple-400 hover:bg-purple-500/10" onClick={() => onNegotiate(contract)}>
-                  <MessageSquare className="w-3 h-3 mr-1" /> Counter
-                </Button>
+                  <MessageSquare className="w-3 h-3 mr-1" /> {pt("Counter")} </Button>
               )}
             </>
           )}
           {/* Management actions */}
           {contract.status === "active" && canManage && !lifecycleOwned && (
             <Button size="sm" variant="outline" className="h-7 px-2 text-xs border-destructive/30 text-destructive hover:bg-destructive/10" onClick={() => onTerminate(contract)}>
-              <X className="w-3 h-3 mr-1" /> Terminate
-            </Button>
+              <X className="w-3 h-3 mr-1" /> {pt("Terminate")} </Button>
           )}
           {["pending", "pending_window", "negotiating"].includes(contract.status) && canManage && onCancel && !lifecycleOwned && (
             <Button size="sm" variant="outline" className="h-7 px-2 text-xs border-destructive/30 text-destructive hover:bg-destructive/10" onClick={() => onCancel(contract)}>
-              <X className="w-3 h-3 mr-1" /> Cancel Offer
-            </Button>
+              <X className="w-3 h-3 mr-1" /> {pt("Cancel Offer")} </Button>
           )}
           {isRenewable && onRenew && (
             <Button size="sm" variant="outline" className="h-7 px-2 text-xs border-primary/30 text-primary hover:bg-primary/10" onClick={() => onRenew(contract)}>
-              <RefreshCw className="w-3 h-3 mr-1" /> Renew
-            </Button>
+              <RefreshCw className="w-3 h-3 mr-1" /> {pt("Renew")} </Button>
           )}
           {canRenegotiateFounder && onNegotiate && (
             <Button size="sm" variant="outline" className="h-7 px-2 text-xs border-purple-500/30 text-purple-400 hover:bg-purple-500/10" onClick={() => onNegotiate(contract)}>
-              <MessageSquare className="w-3 h-3 mr-1" /> Negotiate
-            </Button>
+              <MessageSquare className="w-3 h-3 mr-1" /> {pt("Negotiate")} </Button>
           )}
         </div>
       </div>
