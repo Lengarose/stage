@@ -1,4 +1,10 @@
 export const settingsCopyNl = {
+  "Settings sections": "Instellingensecties",
+  "Your preferences": "Jouw voorkeuren",
+  "Preferences": "Voorkeuren",
+  "Notifications & sound": "Meldingen en geluid",
+  "Account & security": "Account en beveiliging",
+  "Help & community": "Hulp en community",
   "How STAGE works": "Hoe STAGE werkt",
   "Replay the onboarding tutorial. Same modal on desktop and phone.": "Bekijk de uitleg opnieuw, op je computer of telefoon.",
   "Open tutorial": "Uitleg openen",

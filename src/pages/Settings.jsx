@@ -4,7 +4,7 @@ import { stageClient } from "@/api/stageClient";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Input } from "@/components/ui/input";
-import { Upload, Palette, Trash2, AlertTriangle, Lock, Eye, EyeOff, LogOut, Globe, Volume2, BookOpen } from "lucide-react";
+import { Upload, Palette, Trash2, AlertTriangle, Lock, Eye, EyeOff, LogOut, Globe, Volume2, BookOpen, Bell, SlidersHorizontal, UserRound } from "lucide-react";
 import { useTranslation } from "@/hooks/useTranslation";
 import NotificationSettings from "@/components/NotificationSettings";
 import { useNavigate } from "react-router-dom";
@@ -16,7 +16,6 @@ import GamerSettingsSection from "@/components/settings/GamerSettingsSection";
 import AccountRoleUpgradeSection from "@/components/settings/AccountRoleUpgradeSection";
 import TutorialPopup from "@/components/onboarding/TutorialPopup";
 import { readAccountIntent } from "@/lib/accountIntent";
-import { GamerProfileShell } from "@/components/profile/gamer/GamerProfileUI";
 import {
   NOTIFICATION_SOUND_STORAGE_KEY,
   getSelectedNotificationSoundId,
@@ -47,6 +46,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import { useToast } from "@/components/ui/use-toast";
 import "./settingsDarkRed.css";
+import "./settings.css";
 
 
 
@@ -192,6 +192,7 @@ const DEFAULT_TIMEZONE = "Europe/Brussels";
 
 export default function Settings() {
   const st = useSettingsText();
+  const [activeSection, setActiveSection] = useState("preferences");
   const { language, setLanguage: setContextLanguage, t } = useTranslation();
   const { toast } = useToast();
   const navigate = useNavigate();
@@ -522,24 +523,30 @@ export default function Settings() {
   }
 
   return (
-    <GamerProfileShell scrollMode="page" className="stage-settings">
-      <div className="max-w-3xl mx-auto px-4 py-8 space-y-6">
-        <header className="space-y-1">
-          <p className="text-[10px] font-black uppercase tracking-[0.32em] text-cyan-400">STAGE</p>
-          <h1 className="font-heading text-3xl sm:text-4xl font-black uppercase text-white tracking-tight">{t("settingsPage.title")}</h1>
-          <p className="text-sm text-white/45">{t("settingsPage.subtitle")}</p>
+    <main className="stage-settings settings-page">
+      <div className="settings-container">
+        <header className="settings-header">
+          <p className="settings-eyebrow">STAGE / {st("Your preferences")}</p>
+          <h1>{t("settingsPage.title")}<span className="settings-title-square" aria-hidden="true" /></h1>
+          <p>{t("settingsPage.subtitle")}</p>
         </header>
 
-        <AccountRoleUpgradeSection />
-
-        <GamerSettingsSection
-          title={st("How STAGE works")}
-          description={st("Replay the onboarding tutorial. Same modal on desktop and phone.")}
-          icon={BookOpen}
-        >
-          <Button type="button" onClick={() => setTutorialOpen(true)} className="w-full sm:w-auto">{st("Open tutorial")}</Button>
-        </GamerSettingsSection>
-
+        <div className="settings-workspace">
+          <nav className="settings-nav" aria-label={st("Settings sections")}>
+            {[
+              { id: "preferences", label: st("Preferences"), icon: SlidersHorizontal },
+              { id: "notifications", label: st("Notifications & sound"), icon: Bell },
+              { id: "account", label: st("Account & security"), icon: UserRound },
+              { id: "help", label: st("Help & community"), icon: BookOpen },
+            ].map(({ id, label, icon: Icon }) => (
+              <button key={id} type="button" aria-controls={`settings-${id}`} aria-current={activeSection === id ? "page" : undefined} onClick={() => setActiveSection(id)}>
+                <Icon size={17} aria-hidden="true" />
+                <span>{label}</span>
+              </button>
+            ))}
+          </nav>
+          <div className="settings-content">
+            <div id="settings-preferences" hidden={activeSection !== "preferences"} className="settings-panel">
         <GamerSettingsSection
           title={t("settingsPage.languageTitle")}
           description={t("settingsPage.languageDescription")}
@@ -949,6 +956,23 @@ export default function Settings() {
 
 
 
+
+            </div>
+            <div id="settings-notifications" hidden={activeSection !== "notifications"} className="settings-panel">
+        {/* Notification Settings */}
+        <div className="space-y-3">
+          <NotificationSettings />
+        </div>
+
+        <GamerSettingsSection title={t("settingsPage.notificationSoundTitle")} description={t("settingsPage.notificationSoundDesc")} icon={Volume2}>
+          <SoundIconPicker value={notificationSound} onChange={setNotificationSound} />
+        </GamerSettingsSection>
+
+
+            </div>
+            <div id="settings-account" hidden={activeSection !== "account"} className="settings-panel">
+        <AccountRoleUpgradeSection />
+
         {/* Account Security */}
         <div className="space-y-3">
           <div>
@@ -1063,33 +1087,6 @@ export default function Settings() {
           )}
         </div>
 
-        {/* Community / Discord */}
-        <div className="space-y-3">
-          <div>
-            <h3 className="text-lg leading-relaxed font-bold text-foreground">{t("nav.community")}</h3>
-            <p className="text-sm text-muted-foreground">{t("settingsPage.stgCommunityDesc")}</p>
-          </div>
-          <DiscordJoinCard variant="compact" />
-        </div>
-
-        {/* Notification Settings */}
-        <div className="space-y-3">
-          <NotificationSettings />
-        </div>
-
-        <GamerSettingsSection title={t("settingsPage.notificationSoundTitle")} description={t("settingsPage.notificationSoundDesc")} icon={Volume2}>
-          <SoundIconPicker value={notificationSound} onChange={setNotificationSound} />
-        </GamerSettingsSection>
-
-        {/* Save Button */}
-        <Button
-          onClick={handleSave}
-          disabled={loading}
-          className="w-full"
-        >
-          {loading ? t("settingsPage.saving") : t("settingsPage.saveChanges")}
-        </Button>
-
         <Button
           type="button"
           variant="outline"
@@ -1114,6 +1111,40 @@ export default function Settings() {
           >
             <Trash2 className="w-4 h-4 mr-2" /> {t("settingsPage.stgDeleteAccount")}
           </Button>
+        </div>
+            </div>
+            <div id="settings-help" hidden={activeSection !== "help"} className="settings-panel">
+        <GamerSettingsSection
+          title={st("How STAGE works")}
+          description={st("Replay the onboarding tutorial. Same modal on desktop and phone.")}
+          icon={BookOpen}
+        >
+          <Button type="button" onClick={() => setTutorialOpen(true)} className="w-full sm:w-auto">{st("Open tutorial")}</Button>
+        </GamerSettingsSection>
+
+        {/* Community / Discord */}
+        <div className="space-y-3">
+          <div>
+            <h3 className="text-lg leading-relaxed font-bold text-foreground">{t("nav.community")}</h3>
+            <p className="text-sm text-muted-foreground">{t("settingsPage.stgCommunityDesc")}</p>
+          </div>
+          <DiscordJoinCard variant="compact" />
+        </div>
+
+
+            </div>
+            <footer className="settings-footer" hidden={!["preferences", "notifications"].includes(activeSection)}>
+        {/* Save Button */}
+        <Button
+          onClick={handleSave}
+          disabled={loading}
+          className="settings-save"
+        >
+          {loading ? t("settingsPage.saving") : t("settingsPage.saveChanges")}
+        </Button>
+
+            </footer>
+          </div>
         </div>
       </div>
 
@@ -1161,6 +1192,6 @@ export default function Settings() {
         onClose={() => setTutorialOpen(false)}
         intent={readAccountIntent(user?.id)}
       />
-    </GamerProfileShell>
+    </main>
   );
 }

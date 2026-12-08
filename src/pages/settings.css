@@ -1,0 +1,58 @@
+/* Settings keeps the STAGE type system, with a quiet, image-free workspace. */
+.settings-page {
+  --settings-accent: #77b7ff;
+  --settings-surface: #0c1624;
+  --settings-border: #ffffff20;
+  min-height: 100%;
+  background: #070e19;
+  color: #e8eef8;
+  font-family: 'Chakra Petch', sans-serif;
+}
+.stage-red-settings .settings-page {
+  --settings-accent: #e4bf73;
+  --settings-surface: #240e17;
+  --settings-border: #a27b4340;
+  background: #19090e;
+}
+.settings-container { width: min(1180px, 100%); margin: 0 auto; padding: 48px 28px 64px; }
+.settings-page .settings-container { background-image: none!important; }
+.settings-header { padding-bottom: 30px; border-bottom: 1px solid var(--settings-border); margin-bottom: 30px; }
+.settings-header .settings-eyebrow { color: var(--settings-accent); font-size: 11px; letter-spacing: .22em; text-transform: uppercase; margin: 0 0 12px; }
+.settings-header h1 { font: 400 clamp(36px, 4vw, 54px)/1.15 Anton, sans-serif; text-transform: uppercase; display: flex; align-items: baseline; gap: 10px; margin: 0 0 12px; overflow-wrap: anywhere; }
+.settings-title-square { display: inline-block; flex: 0 0 8px; width: 8px; height: 8px; background: var(--settings-accent); }
+.settings-header > p:last-child { color: #a2adbd; font-size: 14px; }
+.settings-workspace { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 40px; align-items: start; }
+.settings-nav { display: grid; gap: 6px; position: sticky; top: 24px; }
+.settings-nav button { display: flex; align-items: center; gap: 12px; padding: 14px 12px; text-align: left; font-size: 13px; color: #a2adbd; border-left: 2px solid transparent; transition: background .15s, color .15s; }
+.settings-nav button:hover { color: #fff; background: #ffffff05; }
+.settings-nav button[aria-current] { color: var(--settings-accent); background: var(--settings-surface); border-left-color: var(--settings-accent); }
+.settings-content { min-width: 0; }
+.settings-panel:not([hidden]) { display: grid; gap: 28px; }
+.settings-panel > div, .settings-panel > section { min-width: 0; }
+.settings-page section, .settings-page .settings-panel > .space-y-3 { border: 0; border-bottom: 1px solid var(--settings-border); background: transparent!important; box-shadow: none!important; border-radius: 0; backdrop-filter: none; padding-bottom: 24px; }
+.settings-page section > div:first-child { padding: 0 0 16px; background: none!important; border: 0; }
+.settings-page section > div:last-child { padding: 0; }
+.settings-page section > div:first-child .w-9 { width: 28px; height: 28px; border: 0; border-radius: 0; background: none; }
+.settings-page :is(h2,h3) { font-family: Anton, sans-serif; font-size: 18px; font-weight: 400; line-height: 1.4; letter-spacing: .015em; }
+.settings-page :is(p,label) { line-height: 1.6; }
+.settings-page button, .settings-page input, .settings-page [role=combobox], .settings-page .rounded-xl, .settings-page .rounded-2xl { border-radius: 0; }
+.settings-page button:focus-visible { outline: 2px solid var(--settings-accent); outline-offset: 3px; }
+.settings-page button[role=switch], .settings-page button[role=switch] span { border-radius: 9999px; }
+.settings-page .settings-panel > section [class*="grid-cols-3"] { grid-template-columns: repeat(3, minmax(0, 1fr)); max-width: 400px; }
+.settings-footer[hidden] { display: none; }
+.settings-footer { margin-top: 28px; display: flex; justify-content: flex-end; padding-top: 0; }
+.settings-save { min-width: 180px; min-height: 42px; background: var(--settings-accent); color: #09121e; font-size: 12px; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; }
+.settings-save:hover { background: var(--settings-accent); filter: brightness(1.08); }
+@media (max-width: 700px) {
+  .settings-container { padding: 28px 18px 40px; }
+  .settings-header { padding-bottom: 22px; margin-bottom: 20px; }
+  .settings-workspace { grid-template-columns: minmax(0, 1fr); gap: 24px; }
+  .settings-nav { position: static; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; }
+  .settings-nav button { padding: 12px 8px; font-size: 12px; gap: 8px; }
+  .settings-nav button svg { flex-shrink: 0; }
+  .settings-footer { justify-content: stretch; }
+  .settings-save { width: 100%; }
+}
+/* Override the older route decoration without affecting other pages. */
+.stage-red-settings .stage-settings.settings-page > .settings-container { background-image: none!important; }
+.settings-page .rounded-md, .settings-page .rounded-lg { border-radius: 0; }
