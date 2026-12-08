@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, useState } from 'react';
-import { SUPPORTED_LANGUAGES } from '@/lib/languages';
+import { DISPLAY_LANGUAGES } from '@/lib/languages';
 import { flagImageUrl } from '@/lib/flagImages';
 import { useTranslation } from '@/hooks/useTranslation';
 import { focusRing } from './clips';
@@ -32,7 +32,7 @@ export default function LanguageSelect() {
   const [open, setOpen] = useState(false);
   const rootRef = useRef(null);
   const listId = useId();
-  const current = SUPPORTED_LANGUAGES.find((item) => item.value === language) || SUPPORTED_LANGUAGES[0];
+  const current = DISPLAY_LANGUAGES.find((item) => item.value === language) || DISPLAY_LANGUAGES[0];
 
   useEffect(() => {
     if (!open) return undefined;
@@ -79,7 +79,7 @@ export default function LanguageSelect() {
         hidden={!open}
         className="absolute left-0 z-50 mt-2 max-h-[min(20rem,70vh)] w-56 overflow-auto border border-white/15 bg-[#080d22] py-1 shadow-[0_16px_40px_rgba(0,0,0,.45)] sm:left-auto sm:right-0"
       >
-        {SUPPORTED_LANGUAGES.map((item) => {
+        {DISPLAY_LANGUAGES.map((item) => {
           const selected = item.value === current.value;
           return (
             <li key={item.value} role="presentation">

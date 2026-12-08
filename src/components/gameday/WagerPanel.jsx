@@ -1,3 +1,4 @@
+import { useGameDayText } from "@/hooks/useGameDayText";
 import { useState } from "react";
 import { stageClient } from "@/api/stageClient";
 import { cn } from "@/lib/utils";
@@ -26,6 +27,7 @@ const WAGER_STATUS_CONFIG = {
 };
 
 export default function WagerPanel({ game, myPlayer, myClub, isMyMatch, amIHomeTeam, onGameUpdate }) {
+  const gt = useGameDayText();
   const { t } = useTranslation();
   const [loading, setLoading] = useState(null);
   const [notif, setNotif] = useState(null);
@@ -43,8 +45,8 @@ export default function WagerPanel({ game, myPlayer, myClub, isMyMatch, amIHomeT
   const awayWon = awayScore > homeScore;
   const isDraw  = homeScore >= 0 && homeScore === awayScore;
 
-  const homeName = game.mode === 'club' ? (game.home_club_name || 'Home') : (game.home_player_name || 'Home');
-  const awayName = game.mode === 'club' ? (game.away_club_name || 'Away') : (game.away_player_name || 'Away');
+  const homeName = game.mode === 'club' ? (game.home_club_name || gt('Home')) : (game.home_player_name || gt('Home'));
+  const awayName = game.mode === 'club' ? (game.away_club_name || gt('Away')) : (game.away_player_name || gt('Away'));
 
   // Who am I rooting for?
   const myIsHome = isMyMatch && amIHomeTeam;
@@ -90,7 +92,7 @@ export default function WagerPanel({ game, myPlayer, myClub, isMyMatch, amIHomeT
           notif.type === "success" ? "bg-success/20 text-success" :
           notif.type === "error" ? "bg-destructive/20 text-destructive" :
           "bg-secondary text-muted-foreground"
-        )}>{notif.msg}</div>
+        )}>{gt(notif.msg)}</div>
       )}
 
       {/* Header */}
@@ -100,7 +102,7 @@ export default function WagerPanel({ game, myPlayer, myClub, isMyMatch, amIHomeT
           <span className="text-sm font-bold text-foreground">{t('commonPages.wagTitle')}</span>
         </div>
         <span className={cn("text-[10px] font-bold uppercase tracking-wider", statusCfg.color)}>
-          {statusCfg.label}
+          {gt(statusCfg.label)}
         </span>
       </div>
 

@@ -1,3 +1,7 @@
+import settingsPageNl from "./packs/nl.settingsPage.json" with { type: "json" };
+import { competitionOverridesNl } from './competitionOverridesNl.js';
+import { gameDayMatchFlowNl } from "./gameDayCopyNl.js";
+import { scheduleMatchFlowNl, scheduleCommonNl } from "./scheduleCopyNl.js";
 import { isSupportedLanguage, DEFAULT_LANGUAGE, SUPPORTED_LANGUAGES } from "../lib/languages.js";
 import {
   EXTENDED_LANGUAGE_NAMES,
@@ -1456,9 +1460,13 @@ export function getCoreTranslations(language) {
 
   return {
     ...core,
+    settingsPage: { ...core.settingsPage, ...(language === "nl" ? settingsPageNl : {}) },
+    tournamentDetail: { ...core.tournamentDetail, ...(language === 'nl' ? competitionOverridesNl.tournamentDetail : {}) },
+    tournamentArchive: { ...core.tournamentArchive, ...(language === 'nl' ? competitionOverridesNl.tournamentArchive : {}) },
+    matchFlow: { ...core.matchFlow, ...(language === "nl" ? {...scheduleMatchFlowNl,...gameDayMatchFlowNl} : {}) },
     auth: { ...core.auth, ...onboardingTranslations.en.auth, ...onboardingTranslations[language]?.auth },
     tutorial: { ...onboardingTranslations.en.tutorial, ...onboardingTranslations[language]?.tutorial },
-    commonPages: { ...core.commonPages, ...onboardingTranslations.en.commonPages, ...onboardingTranslations[language]?.commonPages, ...dashboardTranslations.en, ...dashboardTranslations[language], ...(language === "nl" ? { profLeaveClubFailed: "De club kon niet worden verlaten.", profOperations: "Clubbeheer", cdPresident: "Manager", clubWinRate: "Winstpercentage", ppCareerAvgRating: "Gem. beoordeling", playerPhotoFrame: "Fotokader", playerFrameRectangle: "Rechthoek", playerFrameParallelogram: "Parallellogram", playerFrameCircle: "Cirkel" } : {}), landHeroStage: "STAGE", landV2FooterBrand: "STAGE League" },
+    commonPages: { ...core.commonPages, ...onboardingTranslations.en.commonPages, ...onboardingTranslations[language]?.commonPages, ...dashboardTranslations.en, ...dashboardTranslations[language], ...(language === "nl" ? { profLeaveClubFailed: "De club kon niet worden verlaten.", profOperations: "Clubbeheer", cdPresident: "Manager", clubWinRate: "Winstpercentage", ppCareerAvgRating: "Gem. beoordeling", playerPhotoFrame: "Fotokader", playerFrameRectangle: "Rechthoek", playerFrameParallelogram: "Parallellogram", playerFrameCircle: "Cirkel" } : {}), ...(language === "nl" ? { ...scheduleCommonNl, trnNTeams: "{count} teams", trnRunnerUp: "Finalist 20%" } : {}), landHeroStage: "STAGE", landV2FooterBrand: "STAGE League" },
     languageNames: Object.fromEntries(SUPPORTED_LANGUAGES.map(({value}) => [value, names[value] || languageNames.en[value]])),
     walkthrough: guides,
     admin: applyAdminLabelPatches(mergeAdminExtras(getAdminTranslations(language), language), language),

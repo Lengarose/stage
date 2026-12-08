@@ -1,3 +1,4 @@
+import { useGameDayText } from "@/hooks/useGameDayText";
 import IdentityAvatar from "@/components/profile/IdentityAvatar";
 import { useState, useEffect } from "react";
 import { stageClient } from "@/api/stageClient";
@@ -15,6 +16,7 @@ function getInitials(name) {
 }
 
 export default function GameDayDressingRoom({ game, myClub, myPlayer, user, onSeatChange, hasCustomBackground = false }) {
+  const gt = useGameDayText();
   const [clubPlayers, setClubPlayers] = useState([]);
   const [availablePlayerIds, setAvailablePlayerIds] = useState(new Set());
   const [seatedPlayerIds, setSeatedPlayerIds] = useState([]);
@@ -107,9 +109,9 @@ export default function GameDayDressingRoom({ game, myClub, myPlayer, user, onSe
     }
   }
 
-  if (loading) return <div className="p-6 text-center text-xs uppercase tracking-widest text-white/45">Loading dressing room...</div>;
+  if (loading) return <div className="p-6 text-center text-xs uppercase tracking-widest text-white/45">{gt("Loading dressing room...")}</div>;
 
-  if (!myClub) return <div className="p-6 text-center text-xs uppercase tracking-widest text-white/45">No club data available.</div>;
+  if (!myClub) return <div className="p-6 text-center text-xs uppercase tracking-widest text-white/45">{gt("No club data available.")}</div>;
 
   const seatedCount = seatedPlayerIds.length;
 
@@ -137,24 +139,19 @@ export default function GameDayDressingRoom({ game, myClub, myPlayer, user, onSe
               <Users className="h-4 w-4" />
             </div>
             <div>
-              <p className="font-heading text-sm font-black uppercase tracking-[0.22em] text-white">Locker Room</p>
-              <p className={cn("mt-1 max-w-xl text-xs", hasCustomBackground ? "text-white/90" : "text-white/65")}>
-                Club players can take a seat before kickoff. Match Squad controls the official selection.
-              </p>
+              <p className="font-heading text-sm font-black uppercase tracking-[0.22em] text-white">{gt("Locker Room")}</p>
+              <p className={cn("mt-1 max-w-xl text-xs", hasCustomBackground ? "text-white/90" : "text-white/65")}>{gt("Club players can take a seat before kickoff. Match Squad controls the official selection.")}</p>
             </div>
           </div>
           <span className="w-fit border border-white/20 bg-black/45 px-3 py-1.5 font-heading text-[10px] font-black uppercase tracking-[0.16em] text-white [clip-path:polygon(8px_0,100%_0,calc(100%_-_8px)_100%,0_100%)]">
-            {seatedCount}/{clubPlayers.length} seated
-          </span>
+            {seatedCount}/{clubPlayers.length}{" "}{gt("seated")}</span>
         </div>
 
       {/* Match started lock */}
       {matchStarted && (
         <div className="flex items-center gap-2 border border-white/15 bg-black/60 px-3 py-2">
           <Lock className="h-3.5 w-3.5 shrink-0 text-white/80" />
-          <p className="text-[11px] text-white">
-            Dressing room is locked — match has started.
-          </p>
+          <p className="text-[11px] text-white">{gt("Dressing room is locked — match has started.")}</p>
         </div>
       )}
 
@@ -162,15 +159,13 @@ export default function GameDayDressingRoom({ game, myClub, myPlayer, user, onSe
       {!matchStarted && (
         <div className="flex items-center gap-2 border border-[#f8fbff]/30 bg-black/60 px-3 py-2">
           <AlertTriangle className="h-3.5 w-3.5 shrink-0 text-[#f8fbff]" />
-          <p className="text-[11px] text-white">
-            The Manager confirms actual participants in Match Squad. Taking a seat does not award statistics or XP.
-          </p>
+          <p className="text-[11px] text-white">{gt("The Manager confirms actual participants in Match Squad. Taking a seat does not award statistics or XP.")}</p>
         </div>
       )}
 
       {error && (
         <div className="border border-destructive/30 bg-destructive/10 px-3 py-2 text-[11px] text-destructive">
-          {error}
+          {gt(error)}
         </div>
       )}
 
@@ -190,11 +185,11 @@ export default function GameDayDressingRoom({ game, myClub, myPlayer, user, onSe
           )}
         >
           {iAmSeated ? (
-            <><CheckCircle2 className="h-4 w-4" /> Leave My Seat</>
+            <><CheckCircle2 className="h-4 w-4" />{" "}{gt("Leave My Seat")}</>
           ) : !iAmAvailable ? (
-            <><Lock className="h-4 w-4" /> Current Club Players Only</>
+            <><Lock className="h-4 w-4" />{" "}{gt("Current Club Players Only")}</>
           ) : (
-            <><Users className="h-4 w-4" /> Take My Seat ({myPlayer.gamertag})</>
+            <><Users className="h-4 w-4" />{" "}{gt("Take My Seat (")}{myPlayer.gamertag})</>
           )}
         </button>
       )}
@@ -202,9 +197,7 @@ export default function GameDayDressingRoom({ game, myClub, myPlayer, user, onSe
       {/* Player grid (read-only display) */}
       <div className="grid grid-cols-2 gap-2 md:grid-cols-3 xl:grid-cols-4">
         {clubPlayers.length === 0 && (
-        <div className="col-span-full border border-dashed border-white/25 bg-black/45 p-5 text-center text-[11px] uppercase tracking-widest text-white">
-            No club players are registered yet.
-          </div>
+        <div className="col-span-full border border-dashed border-white/25 bg-black/45 p-5 text-center text-[11px] uppercase tracking-widest text-white">{gt("No club players are registered yet.")}</div>
         )}
         {clubPlayers.map(player => {
           const isSeated = seatedPlayerIds.includes(player.id);
@@ -225,9 +218,9 @@ export default function GameDayDressingRoom({ game, myClub, myPlayer, user, onSe
                   <div className="min-w-0">
                     <p className="truncate font-heading text-[12px] font-black uppercase tracking-[0.06em] text-white">
                     {player.gamertag}
-                    {isMe && <span className="ml-1 text-[9px] text-[#00e5ff]">(You)</span>}
+                    {isMe && <span className="ml-1 text-[9px] text-[#00e5ff]">{gt("(You)")}</span>}
                     </p>
-                    <p className="mt-1 text-[10px] uppercase tracking-[0.16em] text-white/45">{player.position || "Player"}</p>
+                    <p className="mt-1 text-[10px] uppercase tracking-[0.16em] text-white/45">{player.position || gt("Player")}</p>
                   </div>
                   <div className={cn(
                     "h-3 w-3 shrink-0 rounded-full border",
@@ -248,7 +241,7 @@ export default function GameDayDressingRoom({ game, myClub, myPlayer, user, onSe
                     "font-heading text-[10px] font-black uppercase tracking-[0.18em]",
                     isSeated ? "text-[#dbe4ef]" : "text-white/40"
                   )}>
-                    {isSeated ? "Seat taken" : "Open seat"}
+                    {isSeated ? gt("Seat taken") : gt("Open seat")}
                   </span>
                 </div>
               </div>

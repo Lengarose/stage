@@ -1,3 +1,4 @@
+import { useGameDayText } from "@/hooks/useGameDayText";
 import { useState, useEffect, useMemo, useRef } from "react";
 import { stageClient, resolveMyPlayerAndClub } from "@/api/stageClient";
 import { useSearchParams } from "react-router-dom";
@@ -43,6 +44,7 @@ function matchSourceKey(match) {
 }
 
 export default function GameDay({ tournamentId: scopedTournamentId } = {}) {
+  const gt = useGameDayText();
   const { t } = useTranslation();
   const [searchParams] = useSearchParams();
   const [games, setGames] = useState([]);
@@ -520,18 +522,17 @@ export default function GameDay({ tournamentId: scopedTournamentId } = {}) {
             <div className="relative z-[1] flex min-h-0 min-w-0 flex-1 flex-col">
               <div className="mb-3 flex shrink-0 items-center justify-between gap-3 px-2 pt-2">
                 <div>
-                  <p className="font-heading text-xs font-black uppercase tracking-[0.2em] text-[#f8fbff]">Match queue</p>
+                  <p className="font-heading text-xs font-black uppercase tracking-[0.2em] text-[#f8fbff]">{gt("Match queue")}</p>
                   <p className={cn(
                     "mt-1 text-[10px] uppercase tracking-[0.16em]",
                     hasMatchScreensBg ? "text-white/85" : "text-white/35",
                   )}>
-                    {visibleGames.length}/{games.length} visible
-                  </p>
+                    {visibleGames.length}/{games.length}{" "}{gt("visible")}</p>
                 </div>
                 {myPlayer ? (
                   <button
                     type="button"
-                    aria-label="Change Match Screens background"
+                    aria-label={gt("Change Match Screens background")}
                     onClick={() => setTileBackgroundDialog({ tileKey: "match_screens", title: "Match Screens" })}
                     className="flex h-8 w-8 shrink-0 items-center justify-center border border-white/15 bg-black/35 text-white/65 transition hover:border-[#f8fbff]/60 hover:bg-[#d8dee8]/15 hover:text-white"
                   >
@@ -539,14 +540,12 @@ export default function GameDay({ tournamentId: scopedTournamentId } = {}) {
                   </button>
                 ) : null}
               </div>
-              <div className="mb-3 space-y-2 px-2"><input aria-label="Search matches" placeholder="Search matches" value={search} onChange={e=>setSearch(e.target.value)} className="h-11 w-full border border-white/20 bg-black/25 px-3 text-sm text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400"/><select aria-label="Match competition scope" value={scopeFilter} onChange={e=>setScopeFilter(e.target.value)} className="h-11 w-full border border-white/20 bg-[#0b1019] px-3 text-xs text-white"><option value="general">General - All games</option><option value="gost">GOST</option><option value="regional">Regional</option><option value="regional_cup">Regional Cups</option><option value="tournament">Tournament</option><option value="friendly">Friendly</option></select><div className="grid grid-cols-4 gap-1" aria-label="Match status">{['all','upcoming','live','completed'].map(status=><button type="button" key={status} aria-pressed={statusFilter===status} onClick={()=>setStatusFilter(status)} className={cn('gd-filter min-h-11 min-w-0 px-0 text-[10px] sm:text-xs tracking-normal capitalize focus-visible:ring-2 focus-visible:ring-cyan-400',statusFilter===status?'is-active text-white':'text-white/55')}>{status}</button>)}</div></div>
-              {backendNotice&&<p role="status" className="p-2 text-sm text-amber-200">{backendNotice}</p>}
-              {loadError&&<p role="alert" className="p-2 text-sm text-red-300">{loadError}<button type="button" onClick={()=>setRefreshTick(n=>n+1)} className="ml-2 min-h-11 text-cyan-300">Retry</button></p>}
+              <div className="mb-3 space-y-2 px-2"><input aria-label={gt("Search matches")} placeholder={gt("Search matches")} value={search} onChange={e=>setSearch(e.target.value)} className="h-11 w-full border border-white/20 bg-black/25 px-3 text-sm text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400"/><select aria-label={gt("Match competition scope")} value={scopeFilter} onChange={e=>setScopeFilter(e.target.value)} className="h-11 w-full border border-white/20 bg-[#0b1019] px-3 text-xs text-white"><option value="general">{gt("General - All games")}</option><option value="gost">GOST</option><option value="regional">{gt("Regional")}</option><option value="regional_cup">{gt("Regional Cups")}</option><option value="tournament">{gt("Tournament")}</option><option value="friendly">{gt("Friendly")}</option></select><div className="grid grid-cols-4 gap-1" aria-label={gt("Match status")}>{['all','upcoming','live','completed'].map(status=><button type="button" key={status} aria-pressed={statusFilter===status} onClick={()=>setStatusFilter(status)} className={cn('gd-filter min-h-11 min-w-0 px-0 text-[10px] sm:text-xs tracking-normal capitalize focus-visible:ring-2 focus-visible:ring-cyan-400',statusFilter===status?'is-active text-white':'text-white/55')}>{gt(status)}</button>)}</div></div>
+              {backendNotice&&<p role="status" className="p-2 text-sm text-amber-200">{gt(backendNotice)}</p>}
+              {loadError&&<p role="alert" className="p-2 text-sm text-red-300">{gt(loadError)}<button type="button" onClick={()=>setRefreshTick(n=>n+1)} className="ml-2 min-h-11 text-cyan-300">{gt("Retry")}</button></p>}
               {pendingScheduleFixtures.length > 0 && !scopedTournamentId && ['all','upcoming'].includes(statusFilter) && ['general','gost'].includes(scopeFilter) ? (
                 <div className="mx-2 mb-3 shrink-0 space-y-2">
-                  <p className="px-1 font-heading text-[10px] font-black uppercase tracking-[0.18em] text-[#f8fbff]/70">
-                    Schedule · GOST
-                  </p>
+                  <p className="px-1 font-heading text-[10px] font-black uppercase tracking-[0.18em] text-[#f8fbff]/70">{gt("Schedule · GOST")}</p>
                   {pendingScheduleFixtures.map(({ fixture }) => {
                     const panelClub = identityClubs.find((c) =>
                       String(c?.id) === String(fixture.home_club_id) || String(c?.id) === String(fixture.away_club_id)
@@ -561,12 +560,12 @@ export default function GameDay({ tournamentId: scopedTournamentId } = {}) {
                             {fixture.home_club_name} vs {fixture.away_club_name}
                           </p>
                           <span className="shrink-0 text-[9px] font-bold uppercase tracking-wider text-white/40">
-                            {String(fixture.scheduling_status || "open").replace(/_/g, " ")}
+                            {gt(String(fixture.scheduling_status || "open").replace(/_/g, " "))}
                           </span>
                         </div>
                         <p className="mb-2 truncate px-0.5 text-[10px] uppercase tracking-wider text-white/35">
                           {fixture.competition_name || fixture.competition_slug || "GOST"}
-                          {fixture.matchday ? ` · MD ${fixture.matchday}` : ""}
+                          {fixture.matchday ? ` · ${gt("Matchday {number}", {number:fixture.matchday})}` : ""}
                         </p>
                         <FixtureSchedulerPanel
                           fixture={fixture}
@@ -588,8 +587,8 @@ export default function GameDay({ tournamentId: scopedTournamentId } = {}) {
                     {games.length === 0 && pendingScheduleFixtures.length === 0
                       ? t("matchFlow.noScheduledGames")
                       : games.length === 0
-                        ? "Confirm a GOST schedule above to unlock kickoff."
-                        : 'No matches match these filters.'}
+                        ? gt("Confirm a GOST schedule above to unlock kickoff.")
+                        : gt("No matches match these filters.")}
                   </p>
                 </div>
               ) : (
@@ -610,7 +609,7 @@ export default function GameDay({ tournamentId: scopedTournamentId } = {}) {
                 </div>
               )}
             </div>
-          <a href="/schedule?view=fixtures&filter=results" className="block px-4 py-3 text-sm text-white hover:text-cyan-200">Older matches · Schedule results →</a>
+          <a href="/schedule?view=fixtures&filter=results" className="block px-4 py-3 text-sm text-white hover:text-cyan-200">{gt("Older matches · Schedule results →")}</a>
           </aside>
 
           <div ref={scoreboardRef} className="min-h-0 min-w-0 scroll-mt-4">

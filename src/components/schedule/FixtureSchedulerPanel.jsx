@@ -1,3 +1,4 @@
+import { useScheduleText } from "@/hooks/useScheduleText";
 import { useProfileText } from "@/hooks/useProfileText";
 import { useState, useEffect } from "react";
 import { isPast, differenceInHours, combineDateTimeToMysql } from "@/lib/momentDate";
@@ -34,6 +35,7 @@ const STATUS_CLS = {
 
 export default function FixtureSchedulerPanel({ fixture, fixtureType, myClub, myEmail, myGamertag, onUpdate }) {
   const pt = useProfileText();
+  const st = useScheduleText();
   const { t } = useTranslation();
   const { user } = useAuth();
   const kickoffTimezone = user?.timezone || "Europe/Brussels";
@@ -192,7 +194,7 @@ export default function FixtureSchedulerPanel({ fixture, fixtureType, myClub, my
               <Button size="sm" variant="outline" onClick={handleDecline} disabled={busy}
                 className="gap-1.5 h-7 text-xs border-warning/40 text-warning hover:bg-warning/10">
                 <RefreshCw className="w-3.5 h-3.5" />
-                Decline
+                {t("matchFlow.decline")}
               </Button>
             </div>
           ) : null}
@@ -243,7 +245,7 @@ export default function FixtureSchedulerPanel({ fixture, fixtureType, myClub, my
       {/* Error */}
       {error && (
         <p className="text-xs text-destructive bg-destructive/10 border border-destructive/20 rounded px-2 py-1.5">
-          {error}
+          {st(error)}
         </p>
       )}
 

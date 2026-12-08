@@ -1,4 +1,4 @@
-import { useProfileText } from "@/hooks/useProfileText";
+import { useLeisureText } from "@/hooks/useLeisureText";
 import { cn } from '@/lib/utils';
 import { getAssetImage, formatSTC, LIFESTYLE_TIER_STYLES, parseLifestyleCities } from '@/lib/lifestyleItems';
 import { Dialog, DialogContent } from '@/components/ui/dialog';
@@ -14,7 +14,7 @@ const ACTION_META = {
 };
 
 export default function LifestyleActionModal({ open, onClose, action, item, purchase, playerStc, loading, onConfirm }) {
-  const pt = useProfileText();
+  const pt = useLeisureText();
   const locations = useMemo(() => parseLifestyleCities(item?.available_cities), [item?.available_cities]);
   const [locationKey, setLocationKey] = useState('');
 
@@ -50,7 +50,7 @@ export default function LifestyleActionModal({ open, onClose, action, item, purc
     balanceAfter = playerStc - price;
     details = [
       { label: pt("Rent price"), value: `${formatSTC(price)} STC`, highlight: true },
-      { label: pt("Duration"), value: `${item.rent_duration_days} days` },
+      { label: pt("Duration"), value: pt('{days} days', { days: item.rent_duration_days }) },
     ].filter(Boolean);
   }
 
@@ -62,7 +62,7 @@ export default function LifestyleActionModal({ open, onClose, action, item, purc
       { label: pt("Investment"),   value: `${formatSTC(price)} STC`, highlight: true },
       { label: pt("Return rate"),  value: `${item.invest_return_rate}%`, good: true },
       { label: pt("You receive"),  value: `${formatSTC(price + returnAmt)} STC`, good: true },
-      { label: pt("Matures in"),   value: `${item.invest_duration_days} days` },
+      { label: pt("Matures in"),   value: pt('{days} days', { days: item.invest_duration_days }) },
     ].filter(Boolean);
   }
 
@@ -72,7 +72,7 @@ export default function LifestyleActionModal({ open, onClose, action, item, purc
     balanceAfter = playerStc + Math.abs(price);
     details = [
       { label: pt("Original price"), value: `${formatSTC(paidPrice)} STC` },
-      { label: pt("Sell at"),        value: `${item.sell_value_percent}% of buy price` },
+      { label: pt("Sell at"),        value: pt('{percent}% of buy price', { percent: item.sell_value_percent }) },
       { label: pt("You receive"),    value: `${formatSTC(Math.abs(price))} STC`, good: true },
     ].filter(Boolean);
   }

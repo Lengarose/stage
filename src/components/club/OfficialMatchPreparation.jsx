@@ -1,9 +1,11 @@
+import { useGameDayText } from "@/hooks/useGameDayText";
 import { useProfileText } from "@/hooks/useProfileText";
 import { useEffect, useRef, useState } from 'react';
 import { stageClient } from '@/api/stageClient';
 import { useTranslation } from '@/hooks/useTranslation';
 
 export default function OfficialMatchPreparation({ clubId, fixtureId, players = [], onState, onChanged, hideForbidden = false }) {
+  const gt = useGameDayText();
   const pt = useProfileText();
   const { t } = useTranslation();
   const [data, setData] = useState(null);
@@ -51,12 +53,12 @@ export default function OfficialMatchPreparation({ clubId, fixtureId, players = 
   if (!data?.official && !error) return null;
   return <section className="space-y-3 border border-white/10 p-4 text-sm" aria-live="polite">
     <p className="font-semibold text-white">{t('commonPages.coopMatchPreparation', 'Official match preparation')}</p>
-    {error && <p role="alert" className="text-red-300">{error}</p>}
+    {error && <p role="alert" className="text-red-300">{gt(error)}</p>}
     {data?.official && <>
       <p className="text-slate-300">{t('commonPages.coopReadyOpens', 'Ready check opens')}: {date(data.ready_opens_at)} · {t('commonPages.coopLocksAt', 'Selection locks')}: {date(data.locks_at)}</p>
       <p>{data.started ? t('commonPages.coopPreparationStarted', 'Match started; the selection is frozen.') : data.locked ? t('commonPages.coopPreparationLocked', 'Selection locked. Only declared reserves can replace starters before actual kickoff. An unused reserve may be withdrawn.') : t('commonPages.coopPreparationOpen', 'Publish your starters and reserves before the lock deadline.')}</p>
       {data.selection && <p className="text-slate-300">{t('commonPages.coopStartingXi', 'Starting players')}: {data.selection.starters.map(label).join(', ')}<br />{t('commonPages.coopBench', 'Reserves')}: {data.selection.bench.map(label).join(', ') || '—'}</p>}
-      {data.eligibility_message && <p role="alert" className="text-amber-300">{data.eligibility_message}</p>}
+      {data.eligibility_message && <p role="alert" className="text-amber-300">{gt(data.eligibility_message)}</p>}
       <p>{data.ready_at ? t('commonPages.coopOwnReady', 'Your club is marked ready.') : t('commonPages.coopOwnNotReady', 'Your club is not marked ready.')} {data.opponent_ready ? t('commonPages.coopOpponentReady', 'Opponent marked ready.') : t('commonPages.coopOpponentNotReady', 'Opponent not marked ready.')}</p>
       {data.waiting_elapsed && !data.started && <p className="text-amber-300">{t('commonPages.coopWaitingElapsed', 'The ten-minute waiting period has elapsed. Contact Admin if the opponent is absent; no automatic forfeit is awarded.')}</p>}
       {!data.started && <button type="button" className="border border-white/20 px-3 py-2 disabled:opacity-40" disabled={busy || !data.can_ready || !data.selection || data.eligible === false} onClick={() => act('ready')}>{t('commonPages.coopMarkReady', 'Mark selection ready')}</button>}

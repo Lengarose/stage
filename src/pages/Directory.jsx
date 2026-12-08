@@ -1,3 +1,4 @@
+import { useDiscoveryText } from "@/hooks/useDiscoveryText";
 import "@/components/directory/directoryDarkRed.css";
 import { useEffect, useState } from "react";
 import { useSearchParams } from "react-router-dom";
@@ -18,6 +19,7 @@ const KINDS = ["players", "clubs", "managers"];
 
 /** One public directory. Tournament entrance pages reuse it with a fixed participant category. */
 export default function Directory({ tournamentId, initialKind = "players" } = {}) {
+  const dt = useDiscoveryText();
   const { t } = useTranslation();
   const [params] = useSearchParams();
   const requestedKind = tournamentId ? initialKind : params.get("type");
@@ -78,21 +80,21 @@ export default function Directory({ tournamentId, initialKind = "players" } = {}
   const paginated = filtered.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
   const hasFilters = Boolean(search || platform !== "All Platforms" || detail !== "all");
   const clearFilters = () => { setSearch(""); setPlatform("All Platforms"); setDetail("all"); setPage(1); };
-  const placeholder = kind === "clubs" ? t("commonPages.clubsSearchPlaceholder") : kind === "managers" ? "Search managers or clubs" : t("competitionFlow.searchPlayers");
+  const placeholder = kind === "clubs" ? t("commonPages.clubsSearchPlaceholder") : kind === "managers" ? dt("Search managers or clubs") : t("competitionFlow.searchPlayers");
 
   return <div className={`stage-directory stage-directory--${kind}`}>
-    <DirectoryHeader kind={kind} title={tournamentId ? (isPlayer ? "Players" : "Clubs") : "STAGE Directory"} count={rows.length} loading={loading} scoped={Boolean(tournamentId)} />
+    <DirectoryHeader kind={kind} title={tournamentId ? (isPlayer ? dt("Players") : dt("Clubs")) : dt("STAGE Directory")} count={rows.length} loading={loading} scoped={Boolean(tournamentId)} />
     <DirectoryTools search={search} onSearch={value => { setSearch(value); setPage(1); }} placeholder={placeholder} view={view} onView={setView} sort={sort} onSort={value => { setSort(value); setPage(1); }}>
-      <label className="directory-select"><span className="sr-only">Platform</span><select value={platform} onChange={e => { setPlatform(e.target.value); setPage(1); }}>
+      <label className="directory-select"><span className="sr-only">{dt("Platform")}</span><select value={platform} onChange={e => { setPlatform(e.target.value); setPage(1); }}>
         {PLATFORMS.map(value => <option key={value} value={value}>{value === "All Platforms" ? t("commonPages.allPlatforms") : value}</option>)}
       </select></label>
-      <label className="directory-select"><span className="sr-only">{isPlayer ? "Position" : "Region"}</span><select value={detail} onChange={e => { setDetail(e.target.value); setPage(1); }}>
+      <label className="directory-select"><span className="sr-only">{isPlayer ? dt("Position") : dt("Region")}</span><select value={detail} onChange={e => { setDetail(e.target.value); setPage(1); }}>
         <option value="all">{isPlayer ? t("competitionFlow.allPositions") : t("commonPages.allRegions")}</option>
-        {(isPlayer ? POSITIONS.slice(1) : regions).map(value => <option key={value} value={value}>{value}</option>)}
+        {(isPlayer ? POSITIONS.slice(1) : regions).map(value => <option key={value} value={value}>{dt(value)}</option>)}
       </select></label>
     </DirectoryTools>
-    <div className="directory-results" role="status"><span>{loading ? t("commonPages.loading") : `${filtered.length} ${kind} · ${sort === "asc" ? "A–Z" : "Z–A"}`}</span>{hasFilters && <button type="button" onClick={clearFilters}>Clear filters</button>}</div>
-    {loading ? <div className="directory-loading" role="status">{t("commonPages.loading")}</div> : filtered.length === 0 ? <div className="directory-empty"><Shield size={32} aria-hidden="true" />No {kind} found. Try another name or adjust your filters.</div> : <>
+    <div className="directory-results" role="status"><span>{loading ? t("commonPages.loading") : dt("{count} {kind} · {order}", {count: dt.number(filtered.length), kind: dt(filtered.length === 1 ? kind.slice(0, -1) : kind), order: sort === "asc" ? "A–Z" : "Z–A"})}</span>{hasFilters && <button type="button" onClick={clearFilters}>{dt("Clear filters")}</button>}</div>
+    {loading ? <div className="directory-loading" role="status">{t("commonPages.loading")}</div> : filtered.length === 0 ? <div className="directory-empty"><Shield size={32} aria-hidden="true" />{dt("No {kind} found. Try another name or adjust your filters.", {kind: dt(kind)})}</div> : <>
       <div className={`directory-cards ${view === "list" ? "directory-cards--list" : ""}`}>
         {paginated.map(item => <DirectoryCard key={`${item.id}-${item.club_id || ""}`} kind={kind} item={item} club={clubMap[item.club_id]} profileLabel={kind === "clubs" ? t("commonPages.viewClub") : t("competitionFlow.viewProfile")} />)}
       </div>

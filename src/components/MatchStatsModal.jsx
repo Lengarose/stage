@@ -1,3 +1,4 @@
+import { useCompetitionText } from '@/hooks/useCompetitionText';
 import { useState, useEffect } from "react";
 import { stageClient } from "@/api/stageClient";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -6,6 +7,7 @@ import { cn } from "@/lib/utils";
 import { penaltyOutcome } from '@/lib/penaltyOutcome';
 
 export default function MatchStatsModal({ match, open, onClose }) {
+  const ct = useCompetitionText();
   const [stats, setStats] = useState([]);
   const [loading, setLoading] = useState(false);
 
@@ -24,6 +26,7 @@ export default function MatchStatsModal({ match, open, onClose }) {
   const awayStats = stats.filter(s => s.club_id === match.away_club_id);
 
   function StatRow({ stat }) {
+    const ct = useCompetitionText();
     return (
       <div className="flex items-center justify-between py-1 px-2 hover:bg-secondary/40 rounded-lg transition-colors">
         <span className="text-xs leading-relaxed font-semibold text-foreground truncate flex-1">{stat.player_gamertag || stat.player_email}</span>
@@ -42,7 +45,7 @@ export default function MatchStatsModal({ match, open, onClose }) {
             "flex items-center gap-0.5 text-[10px] leading-relaxed font-bold",
             Number(stat.rating) >= 7 ? "text-success" : Number(stat.rating) >= 6 ? "text-warning" : "text-muted-foreground"
           )}>
-            <Star className="w-2.5 h-2.5" />{Number.isFinite(Number(stat.rating)) ? Number(stat.rating).toFixed(1) : "6.0"}
+            <Star className="w-2.5 h-2.5" />{Number.isFinite(Number(stat.rating)) ? ct.number(stat.rating, {minimumFractionDigits: 1, maximumFractionDigits: 1}) : ct.number(6, {minimumFractionDigits: 1})}
           </span>
         </div>
       </div>
@@ -50,13 +53,14 @@ export default function MatchStatsModal({ match, open, onClose }) {
   }
 
   function TeamSection({ name, teamStats, isWinner }) {
+  const ct = useCompetitionText();
     return (
       <div className="flex-1 min-w-0">
         <div className={cn("text-[10px] leading-relaxed uppercase tracking-wider font-bold mb-1 px-2 truncate", isWinner ? "text-success" : "text-muted-foreground")}>
           {name} {isWinner && "🏆"}
         </div>
         {teamStats.length === 0 ? (
-          <p className="text-xs text-muted-foreground px-2 py-2">No stats recorded.</p>
+          <p className="text-xs text-muted-foreground px-2 py-2">{ct("No stats recorded.")}</p>
         ) : (
           teamStats.map(s => <StatRow key={s.id} stat={s} />)
         )}
@@ -72,7 +76,7 @@ export default function MatchStatsModal({ match, open, onClose }) {
             {match.home_club_name} {match.home_score} – {match.away_score} {match.away_club_name}
           </DialogTitle>
         </DialogHeader>
-        {penaltyOutcome(match)&&<p className="break-words text-xs text-primary">{penaltyOutcome(match)}</p>}
+        {penaltyOutcome(match,null,ct.language)&&<p className="break-words text-xs text-primary">{penaltyOutcome(match,null,ct.language)}</p>}
         {loading ? (
           <div className="flex justify-center py-8">
             <div className="w-6 h-6 border-2 border-primary/20 border-t-primary rounded-full animate-spin" />

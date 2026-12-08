@@ -1,3 +1,4 @@
+import { scheduleDate, scheduleText } from "@/lib/scheduleLocalization";
 import MatchupBackdrop from "./MatchupBackdrop";
 import { useState } from "react";
 import { cn } from "@/lib/utils";
@@ -22,7 +23,7 @@ const competitionColors = {
 };
 
 export default function ScheduleList({ events, selectedId, onSelect, initialMode = "all" }) {
-  const { t } = useTranslation();
+  const { t, language } = useTranslation();
   const [mode, setMode] = useState(initialMode);
   const [competition, setCompetition] = useState("");
   const matches = events.filter(event => event.type === "match");
@@ -70,7 +71,7 @@ export default function ScheduleList({ events, selectedId, onSelect, initialMode
       {[...groups.entries()].map(([key, group]) => (
         <section key={key}>
           <h2 className="mb-3 font-heading text-xl font-bold uppercase tracking-wider text-foreground">
-            {group.date ? format(group.date, "EEEE d MMMM yyyy") : t("matchFlow.agendaDatePending", "Date to be confirmed")}
+            {group.date ? scheduleDate(group.date, language, {weekday:"long", day:"numeric", month:"long", year:"numeric"}) : t("matchFlow.agendaDatePending", "Date to be confirmed")}
           </h2>
           <div className="border-t border-border">
             {group.events.map(event => <MatchRow key={event.id} event={event} selected={selectedId === event.id} onClick={() => onSelect(event)} />)}
@@ -88,7 +89,7 @@ export default function ScheduleList({ events, selectedId, onSelect, initialMode
               className={cn("flex min-h-14 w-full items-center gap-3 rounded-none border border-transparent border-b-border px-3 py-3 text-left text-xs hover:bg-secondary/40 focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary", selectedId === event.id && "bg-primary/10")}>
               <Icon className="h-4 w-4 shrink-0 text-muted-foreground" />
               <span className="min-w-0 flex-1 break-words">{t(event.type === "contract_reminder" ? "matchFlow.contractExpiringSoon" : "matchFlow.contractEnd")}</span>
-              <span className="text-muted-foreground">{date ? format(date, "dd MMM yyyy") : "—"}</span>
+              <span className="text-muted-foreground">{date ? scheduleDate(date, language, {day:"numeric",month:"short",year:"numeric"}) : "—"}</span>
               <ChevronRight className="h-3 w-3 shrink-0" />
             </button>;
           })}
@@ -99,9 +100,9 @@ export default function ScheduleList({ events, selectedId, onSelect, initialMode
 }
 
 function MatchRow({ event, selected, onClick }) {
-  const { t } = useTranslation();
+  const { t, language } = useTranslation();
   const date = dateOf(event.date);
-  const penaltyLabel = penaltyOutcome(event.matchData || event.fixtureData);
+  const penaltyLabel = penaltyOutcome(event.matchData || event.fixtureData, undefined, language);
   const competitionKind = event.competitionSlug || (event.source === "regional" ? "regional" : event.tournament ? "tournament" : "friendly");
   const status = statusKeys[event.status];
   return (
@@ -123,7 +124,7 @@ function MatchRow({ event, selected, onClick }) {
         {penaltyLabel && <span className="block text-[11px] text-muted-foreground">{penaltyLabel}</span>}
       </span>
       <span className="col-start-2 row-start-1 min-w-0 break-words text-right text-[11px] text-muted-foreground sm:col-auto sm:row-auto">
-        {event.result ? <><span className="block font-heading text-2xl tracking-wider text-foreground">{event.result.display}</span>{status ? t(`matchFlow.${status}`) : event.status}</> : status ? t(`matchFlow.${status}`) : event.status || "—"}
+        {event.result ? <><span className="block font-heading text-2xl tracking-wider text-foreground">{event.result.display}</span>{status ? t(`matchFlow.${status}`) : scheduleText(event.status, language)}</> : status ? t(`matchFlow.${status}`) : scheduleText(event.status, language) || "—"}
       </span>
     </button>
   );

@@ -1,11 +1,13 @@
-import { COUNTRIES } from "@/lib/countries";
-import { calculateTournamentPrizeBreakdown } from "@/lib/tournamentRules";
+import { tournamentRuleTemplatesNl } from '../translations/tournamentRuleTemplatesNl.js';
+import { COUNTRIES } from "./countries.js";
+import { calculateTournamentPrizeBreakdown } from "./tournamentRules.js";
 
 export const TOURNAMENT_RULE_TEMPLATE_IDS = ["standard_cup", "competitive", "pro_clubs", "prize"];
 
-const MISSING = { fr: "à confirmer", en: "to be confirmed" };
+const MISSING = { fr: "à confirmer", en: "to be confirmed", nl: "nog te bevestigen" };
 
 const FORMAT_LABELS = {
+  nl: { knockout: "Knock-out", league: "League", group_stage: "Groepsfase", swiss_ucl: "Zwitsers UCL", double_elimination: "Dubbele eliminatie" },
   fr: {
     knockout: "Élimination directe",
     league: "Championnat",
@@ -23,6 +25,7 @@ const FORMAT_LABELS = {
 };
 
 const PARTICIPANT_LABELS = {
+  nl: { club: "Clubs", player: "Spelers" },
   fr: { club: "Clubs", player: "Joueurs" },
   en: { club: "Clubs", player: "Players" },
 };
@@ -152,10 +155,15 @@ Fair play in {{tournament_name}} still applies: no cheating, and no quit meant t
   },
 };
 
+for (const [id, translation] of Object.entries(tournamentRuleTemplatesNl)) {
+  for (const field of ['title', 'summary', 'body']) TEMPLATES[id][field].nl = translation[field];
+}
+
 const RULES_TEMPLATE_MARKER = /^rules_template:([a-z0-9_]+)$/;
 
 export function normalizeRuleLocale(locale) {
-  return String(locale || "").toLowerCase().startsWith("fr") ? "fr" : "en";
+  const language = String(locale || "").toLowerCase().split(/[-_]/)[0];
+  return ["fr", "nl"].includes(language) ? language : "en";
 }
 
 export function isTournamentRuleTemplate(templateId) {
@@ -205,7 +213,7 @@ function formatRuleDate(value, locale) {
   const year = parsed.getFullYear();
   const hours = pad(parsed.getHours());
   const minutes = pad(parsed.getMinutes());
-  return normalizeRuleLocale(locale) === "fr"
+  return ["fr", "nl"].includes(normalizeRuleLocale(locale))
     ? `${day}/${month}/${year} ${hours}:${minutes}`
     : `${year}-${month}-${day} ${hours}:${minutes}`;
 }
@@ -264,6 +272,7 @@ function fillTemplate(body, values, locale) {
 
 function acceptanceLabel(name, locale) {
   const lang = normalizeRuleLocale(locale);
+  if (lang === "nl") return `Ik heb de regels van ${name || "dit toernooi"} gelezen en ga ermee akkoord.`;
   const label = name || (lang === "fr" ? "ce tournoi" : "this tournament");
   return lang === "fr"
     ? `J'ai lu et j'accepte le règlement de ${label}.`
@@ -271,6 +280,8 @@ function acceptanceLabel(name, locale) {
 }
 
 const PRIVATE_TEST_CONFIDENTIALITY = {
+  nl: `Vertrouwelijkheid (besloten testtoernooi)
+Dit toernooi is een test binnen een besloten groep. Vertel er niet over aan mensen buiten de uitgenodigde groep. Het wordt alleen onder de deelnemers gespeeld. Delen buiten deze groep is verboden.`,
   fr: `Confidentialité (tournoi test / cercle privé)
 Ce tournoi est un test en cercle privé. Tu ne dois pas en parler à des personnes extérieures. Il se joue uniquement entre les participants invités. Toute divulgation hors de ce cercle est interdite.`,
   en: `Confidentiality (private test tournament)
@@ -321,14 +332,14 @@ export function resolveTournamentRules(tournament, locale = "en", countries = CO
   const serverText = String(tournament?.rules_rendered || tournament?.rules_text || "").trim();
   const storedId = readStoredRulesTemplateId(tournament);
   if (serverText) {
-    const title = storedId ? TEMPLATES[storedId].title[lang] : (lang === "fr" ? "Règlement" : "Rules");
+    const title = storedId ? TEMPLATES[storedId].title[lang] : (lang === "nl" ? "Regels" : lang === "fr" ? "Règlement" : "Rules");
     return {
       templateId: storedId,
       source: "server",
       title,
       body: withPrivateTestConfidentiality(serverText, tournament, lang),
       rulesFileUrl,
-      fileLabel: lang === "fr" ? "Fichier de règlement" : "Rules file",
+      fileLabel: lang === "nl" ? "Reglementbestand" : lang === "fr" ? "Fichier de règlement" : "Rules file",
       acceptanceLabel: acceptanceLabel(String(tournament?.name || "").trim(), lang),
     };
   }
@@ -337,10 +348,10 @@ export function resolveTournamentRules(tournament, locale = "en", countries = CO
     return {
       templateId: null,
       source: "custom",
-      title: lang === "fr" ? "Règlement" : "Rules",
+      title: lang === "nl" ? "Regels" : lang === "fr" ? "Règlement" : "Rules",
       body: withPrivateTestConfidentiality(custom, tournament, lang),
       rulesFileUrl,
-      fileLabel: lang === "fr" ? "Fichier de règlement" : "Rules file",
+      fileLabel: lang === "nl" ? "Reglementbestand" : lang === "fr" ? "Fichier de règlement" : "Rules file",
       acceptanceLabel: acceptanceLabel(String(tournament?.name || "").trim(), lang),
     };
   }
@@ -349,7 +360,7 @@ export function resolveTournamentRules(tournament, locale = "en", countries = CO
     ...rendered,
     source: storedId ? "template" : "default",
     rulesFileUrl,
-    fileLabel: lang === "fr" ? "Fichier de règlement" : "Rules file",
+    fileLabel: lang === "nl" ? "Reglementbestand" : lang === "fr" ? "Fichier de règlement" : "Rules file",
   };
 }
 

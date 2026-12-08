@@ -1,3 +1,4 @@
+import { useCompetitionText } from '@/hooks/useCompetitionText';
 import '@/components/tournament/tournamentDarkRed.css';
 import "@/components/tournament/tournamentDetailTypography.css";
 import { useState, useEffect, useMemo } from "react";
@@ -64,6 +65,7 @@ function requiresClubTournamentAdminReview(tournament) {
 }
 
 function TournamentDetailContent() {
+  const ct = useCompetitionText();
   const { id } = useParams();
   const navigate = useNavigate();
   const { t, language } = useTranslation();
@@ -145,7 +147,7 @@ function TournamentDetailContent() {
             className="inline-flex items-center gap-1.5 text-primary underline underline-offset-2"
           >
             <ImageIcon className="w-3.5 h-3.5" />
-            {link.label}{link.score ? ` (${link.score})` : ""}
+            {ct(link.label)}{link.score ? ` (${link.score})` : ""}
             <ExternalLink className="w-3 h-3" />
           </a>
         ))}
@@ -290,17 +292,17 @@ function TournamentDetailContent() {
     const effectiveId = takeoverClub ? takeoverClub.id : (myClub?.id || myPlayer?.club_id);
     if (!effectiveId || !tournament) return;
     if (!entryScheduleReady || (!isPlayerTournament && !canActForClub)) {
-      await swalAlert("Accept the published schedule and rules before registration.");
+      await swalAlert(ct("Accept the published schedule and rules before registration."));
       return;
     }
     if (!hasSavedRulesAcceptance) {
-      await swalAlert(t("tournamentDetail.saveRulesFirst") || "Save your rules acceptance before registering.");
+      await swalAlert(ct(t("tournamentDetail.saveRulesFirst") || "Save your rules acceptance before registering."));
       return;
     }
     const requiresAdminReview = requiresClubTournamentAdminReview(tournament);
     const cleanEaClubName = eaClubName.trim();
     if (requiresAdminReview && !cleanEaClubName) {
-      await swalAlert("Enter your EA FC Pro Clubs name so admins can verify your club.");
+      await swalAlert(ct("Enter your EA FC Pro Clubs name so admins can verify your club."));
       return;
     }
     if (isWallClockPast(tournament.start_date)) {
@@ -310,7 +312,7 @@ function TournamentDetailContent() {
     const current = tournament.registered_clubs || [];
     if (current.includes(effectiveId)) return;
     if (current.length >= tournament.max_teams) return;
-    
+
     const entryCost = tournament.entry_credits ?? 50;
     const entryFeeSTC = tournament.entry_fee_stc ?? 0;
     const clubData = takeoverClub || allClubs.find(c => c.id === effectiveId);
@@ -326,9 +328,9 @@ function TournamentDetailContent() {
 
     try {
       const eligibility = await stageClient.http.get(`/tournaments/${tournament.id}/club-eligibility/${effectiveId}`);
-      if (!eligibility.eligible) { await swalAlert(`This tournament requires ${eligibility.rules.minimum_human_players} eligible human players. Your club has ${eligibility.eligible_count}. No entry fee has been charged.`); return; }
-      if (tournament.club_rules_revision !== eligibility.club_rules_revision) { await swalAlert('Tournament rules have changed. Reload and accept the latest rules before entering.'); return; }
-    } catch (error) { await swalAlert(error.message); return; }
+      if (!eligibility.eligible) { await swalAlert(ct("This tournament requires {v0} eligible human players. Your club has {v1}. No entry fee has been charged.", {v0: eligibility.rules.minimum_human_players, v1: eligibility.eligible_count})); return; }
+      if (tournament.club_rules_revision !== eligibility.club_rules_revision) { await swalAlert(ct('Tournament rules have changed. Reload and accept the latest rules before entering.')); return; }
+    } catch (error) { await swalAlert(ct(error.message)); return; }
 
     // Check user-scoped credits (shared pot for player + club tournaments)
     if (!takeoverClub && (user?.credits ?? 0) < entryCost) {
@@ -338,7 +340,7 @@ function TournamentDetailContent() {
 
     // Check STC
     if (entryFeeSTC > 0 && (clubData?.stc ?? 0) < entryFeeSTC) {
-      await swalAlert(t("tournamentDetail.notEnoughClubStc", { need: entryFeeSTC.toLocaleString(), have: (clubData?.stc ?? 0).toLocaleString() }));
+      await swalAlert(t("tournamentDetail.notEnoughClubStc", { need: entryFeeSTC.toLocaleString(ct.language === 'nl' ? 'nl-NL' : 'en-GB'), have: (clubData?.stc ?? 0).toLocaleString(ct.language === 'nl' ? 'nl-NL' : 'en-GB') }));
       return;
     }
 
@@ -354,9 +356,9 @@ function TournamentDetailContent() {
           tournament,
         },
       );
-      
+
       if (!res.data.success) {
-        await swalAlert(res.data.error || t("tournamentDetail.registrationFailed"));
+        await swalAlert(ct(res.data.error || t("tournamentDetail.registrationFailed")));
         return;
       }
 
@@ -380,34 +382,34 @@ function TournamentDetailContent() {
       setClubs(allClubs.filter(c => updated.includes(c.id)));
 
       if (res.data.pending_review) {
-        await swalAlert("Registration submitted. Admin will review the EA FC club name before your club appears in the tournament.");
+        await swalAlert(ct("Registration submitted. Admin will review the EA FC club name before your club appears in the tournament."));
       } else if (updated.length >= tournament.max_teams) {
         await swalAlert(t("tournamentDetail.tournamentFull"));
       } else {
-        await swalAlert("Club registered. This tournament is now visible in your club fixtures.");
+        await swalAlert(ct("Club registered. This tournament is now visible in your club fixtures."));
       }
       setEaClubName("");
       setClubRegistrationOpen(false);
     } catch (err) {
-      await swalAlert(t("tournamentDetail.registrationFailed") + ": " + (err?.message || t("tournamentDetail.unknownError")));
+      await swalAlert(ct(t("tournamentDetail.registrationFailed") + ": " + (err?.message || t("tournamentDetail.unknownError"))));
     } finally {
       setRegisteringClub(false);
     }
   }
 
   async function registerPlayer() {
-    if (loadError) return <div role="alert" className="p-8">{loadError}<button type="button" onClick={()=>{setLoading(true);setLoadRevision(n=>n+1);}} className="ml-4 min-h-11 text-primary">Retry</button></div>;
+    if (loadError) return <div role="alert" className="p-8">{loadError}<button type="button" onClick={()=>{setLoading(true);setLoadRevision(n=>n+1);}} className="ml-4 min-h-11 text-primary">{ct("Retry")}</button></div>;
   if (!tournament) return;
     if (!myPlayer) {
-      await swalAlert(t("tournamentDetail.needPlayerProfile") || "Create your player profile before registering.");
+      await swalAlert(ct(t("tournamentDetail.needPlayerProfile") || "Create your player profile before registering."));
       return;
     }
     if (!entryScheduleReady || (!isPlayerTournament && !canActForClub)) {
-      await swalAlert("Accept the published schedule and rules before registration.");
+      await swalAlert(ct("Accept the published schedule and rules before registration."));
       return;
     }
     if (!hasSavedRulesAcceptance) {
-      await swalAlert(t("tournamentDetail.saveRulesFirst") || "Save your rules acceptance before registering.");
+      await swalAlert(ct(t("tournamentDetail.saveRulesFirst") || "Save your rules acceptance before registering."));
       return;
     }
     const entryCost = tournament.entry_credits ?? 50;
@@ -418,7 +420,7 @@ function TournamentDetailContent() {
       return;
     }
     if (entryFeeSTC > 0 && (myPlayer.stc ?? 0) < entryFeeSTC) {
-      await swalAlert(t("tournamentDetail.notEnoughStc", { amount: entryFeeSTC.toLocaleString() }));
+      await swalAlert(t("tournamentDetail.notEnoughStc", { amount: entryFeeSTC.toLocaleString(ct.language === 'nl' ? 'nl-NL' : 'en-GB') }));
       return;
     }
     if (isWallClockPast(tournament.start_date)) {
@@ -432,7 +434,7 @@ function TournamentDetailContent() {
         tournament,
       });
       if (!res?.data?.success) {
-        await swalAlert(res?.data?.error || t("tournamentDetail.registrationFailed"));
+        await swalAlert(ct(res?.data?.error || t("tournamentDetail.registrationFailed")));
         return;
       }
       const updated = [...(tournament.registered_players || []).map(String), String(myPlayer.id)];
@@ -444,9 +446,9 @@ function TournamentDetailContent() {
         setUser((prev) => (prev ? { ...prev, credits: res.data.new_user_credits } : prev));
       }
       setTournament((prev) => ({ ...prev, registered_players: updated }));
-      await swalAlert(t("tournamentDetail.registered") || "Registered successfully.");
+      await swalAlert(ct(t("tournamentDetail.registered") || "Registered successfully."));
     } catch (err) {
-      await swalAlert(t("tournamentDetail.registrationFailed") + ": " + (err?.message || t("tournamentDetail.unknownError")));
+      await swalAlert(ct(t("tournamentDetail.registrationFailed") + ": " + (err?.message || t("tournamentDetail.unknownError"))));
     }
   }
 
@@ -468,16 +470,16 @@ function TournamentDetailContent() {
             tournament,
           };
       if (isPlayerTournament && !payload.playerId) {
-        await swalAlert(t("tournamentDetail.needPlayerProfile") || "Create your player profile before registering.");
+        await swalAlert(ct(t("tournamentDetail.needPlayerProfile") || "Create your player profile before registering."));
         return;
       }
       if (!isPlayerTournament && !payload.clubId) {
-        await swalAlert(t("tournamentDetail.needClub") || "Join or create a club before registering.");
+        await swalAlert(ct(t("tournamentDetail.needClub") || "Join or create a club before registering."));
         return;
       }
       const res = await acceptTournamentRules(tournament.id, payload);
       if (!res?.data?.success) {
-        await swalAlert(res?.data?.error || t("tournamentDetail.rulesSaveFailed") || "Could not save rules acceptance.");
+        await swalAlert(ct(res?.data?.error || t("tournamentDetail.rulesSaveFailed") || "Could not save rules acceptance."));
         return;
       }
       setTournament((prev) => ({
@@ -486,7 +488,7 @@ function TournamentDetailContent() {
       }));
       setRulesChecked(true);
     } catch (err) {
-      await swalAlert((t("tournamentDetail.rulesSaveFailed") || "Could not save rules acceptance.") + ": " + (err?.message || t("tournamentDetail.unknownError")));
+      await swalAlert(ct((t("tournamentDetail.rulesSaveFailed") || "Could not save rules acceptance.") + ": " + (err?.message || t("tournamentDetail.unknownError"))));
     } finally {
       setSavingRules(false);
     }
@@ -503,10 +505,10 @@ function TournamentDetailContent() {
         await navigator.clipboard.writeText(url);
         await swalAlert(t("tournamentDetail.inviteLinkCopied"));
       } catch {
-        await swalAlert(`${t("tournamentDetail.inviteLinkCopied")}\n${url}`);
+        await swalAlert(ct(`${t("tournamentDetail.inviteLinkCopied")}\n${url}`));
       }
     } catch (err) {
-      await swalAlert(err?.message || t("tournamentDetail.inviteLinkFailed"));
+      await swalAlert(ct(err?.message || t("tournamentDetail.inviteLinkFailed")));
     } finally {
       setInviteBusy(false);
     }
@@ -514,14 +516,14 @@ function TournamentDetailContent() {
 
   async function generateDraw() {
     if (!tournament) return;
-    if (!startState.canDraw || lifecycleBusy) { await swalAlert(startState.reason); return; }
+    if (!startState.canDraw || lifecycleBusy) { await swalAlert(ct(startState.reason)); return; }
     setLifecycleBusy(true);
     try {
       const result = await generateTournamentDraw(id, tournament, registeredClubs);
       if (result.tournament) setTournament(prev => ({ ...prev, ...result.tournament }));
       setMatches(result.matches || []);
     } catch (err) {
-      await swalAlert(err?.message || t("tournamentDetail.generateDrawFailed"));
+      await swalAlert(ct(err?.message || t("tournamentDetail.generateDrawFailed")));
     } finally { setLifecycleBusy(false); }
   }
 
@@ -532,7 +534,7 @@ function TournamentDetailContent() {
   }
 
   async function initializeTournament(tournamentData, registeredClubs) {
-    if (!startState.canStart || lifecycleBusy) { await swalAlert(startState.reason); return; }
+    if (!startState.canStart || lifecycleBusy) { await swalAlert(ct(startState.reason)); return; }
     if (!(await swalConfirm(t("tournamentDetail.startOfficialConfirm")))) return;
     setLifecycleBusy(true);
     try {
@@ -541,7 +543,7 @@ function TournamentDetailContent() {
       setMatches(result.matches);
       await swalAlert(t("tournamentDetail.tournamentStartedNotify", { count: result.notified || 0 }));
     } catch (err) {
-      await swalAlert(err?.message || t("tournamentDetail.generateDrawFailed"));
+      await swalAlert(ct(err?.message || t("tournamentDetail.generateDrawFailed")));
     } finally { setLifecycleBusy(false); }
   }
 
@@ -562,19 +564,19 @@ function TournamentDetailContent() {
     }
     const refreshed = await fetchTournamentMatches(id);
     setMatches(refreshed);
-    await swalAlert(`Scheduled ${shuffled.length} matches starting from ${parsedBaseDate.toLocaleString()}!`);
+    await swalAlert(ct("Scheduled {v0} matches starting from {v1}!", {v0: shuffled.length, v1: parsedBaseDate.toLocaleString(ct.language === 'nl' ? 'nl-NL' : 'en-GB')}));
   }
 
   async function proposeSchedule() {
     if (!scheduleMatch || !scheduleDate) return;
     if (!canScheduleTournamentMatch(scheduleMatch, tournament, user, myPlayer, allClubs)) {
-      await swalAlert("Only the home team can propose the tournament fixture time.");
+      await swalAlert(ct("Only the home team can propose the tournament fixture time."));
       return;
     }
 
     const proposedDate = toMysqlDateTime(scheduleDate);
     if (!proposedDate) {
-      await swalAlert("Choose a valid date and time.");
+      await swalAlert(ct("Choose a valid date and time."));
       return;
     }
 
@@ -585,15 +587,15 @@ function TournamentDetailContent() {
       ? [scheduleMatch.away_player_email || awayPlayer?.email].filter(Boolean)
       : await getClubManagerEmails(scheduleMatch.away_club_id);
     if (!awayEmails.length) {
-      await swalAlert(tournament?.participant_type === "player"
+      await swalAlert(ct(tournament?.participant_type === "player"
         ? "Could not find the away player to notify."
-        : "Could not find an away club manager to notify.");
+        : "Could not find an away club manager to notify."));
       return;
     }
 
     const homeName = scheduleMatch.home_player_name || scheduleMatch.home_club_name || myClub?.name || "Home participant";
     const awayName = scheduleMatch.away_player_name || scheduleMatch.away_club_name || "Away participant";
-    const displayDate = new Date(scheduleDate).toLocaleString();
+    const displayDate = new Date(scheduleDate).toLocaleString(ct.language === 'nl' ? 'nl-NL' : 'en-GB');
 
     try {
       await stageClient.entities.Match.update(scheduleMatch.id, {
@@ -604,7 +606,7 @@ function TournamentDetailContent() {
         proposal_count: Number(scheduleMatch.proposal_count || 0) + 1,
       });
     } catch (error) {
-      await swalAlert(error?.message || "This fixture cannot be scheduled yet.");
+      await swalAlert(ct(error?.message || "This fixture cannot be scheduled yet."));
       return;
     }
 
@@ -643,7 +645,7 @@ function TournamentDetailContent() {
     setScheduleDialogOpen(false);
     setScheduleMatch(null);
     setScheduleDate("");
-    await swalAlert("Schedule proposal sent to the away team.");
+    await swalAlert(ct("Schedule proposal sent to the away team."));
   }
 
   async function resolveDispute(match, homeScore, awayScore) {
@@ -711,7 +713,7 @@ function TournamentDetailContent() {
     if (!(await swalConfirm(t("tournamentDetail.cancelConfirm")))) return;
     const res = await cancelTournamentById(id);
     if (!res?.data?.success) {
-      await swalAlert(res?.data?.error || t("tournamentDetail.cancellationFailed"));
+      await swalAlert(ct(res?.data?.error || t("tournamentDetail.cancellationFailed")));
       return;
     }
     // Reload clubs so the info strip reflects the refunded balances
@@ -721,16 +723,16 @@ function TournamentDetailContent() {
   }
 
   async function deleteTournament() {
-    if (!(await swalConfirm(['completed','archived'].includes(tournament.status)?'Archive this tournament? Results, honours and financial history will be preserved.':t("tournamentDetail.deleteConfirm")))) return;
+    if (!(await swalConfirm(ct(['completed','archived'].includes(tournament.status)?'Archive this tournament? Results, honours and financial history will be preserved.':t("tournamentDetail.deleteConfirm"))))) return;
     try {
       const res = await deleteTournamentById(id);
       if (!res?.data?.success) {
-        await swalAlert(res?.data?.error || t("tournamentDetail.deleteFailed"));
+        await swalAlert(ct(res?.data?.error || t("tournamentDetail.deleteFailed")));
         return;
       }
       window.location.href = "/tournaments";
     } catch (err) {
-      await swalAlert(err?.data?.error || err?.message || t("tournamentDetail.deleteFailed"));
+      await swalAlert(ct(err?.data?.error || err?.message || t("tournamentDetail.deleteFailed")));
     }
   }
 
@@ -772,20 +774,20 @@ function TournamentDetailContent() {
       if (result.tournament) setTournament(result.tournament);
       await swalAlert(t("tournamentDetail.officializeSuccess"));
     } catch (err) {
-      await swalAlert(err?.data?.error || err?.message || t("tournamentDetail.officializeFailed"));
+      await swalAlert(ct(err?.data?.error || err?.message || t("tournamentDetail.officializeFailed")));
     }
   }
 
   async function endLeagueTournament() {
-    if (!(await swalConfirm("End this league tournament from the final table?"))) return;
+    if (!(await swalConfirm(ct("End this league tournament from the final table?")))) return;
     try {
       const result = await advanceTournamentRound(id);
       if (result.matches) setMatches(result.matches);
       if (result.tournament) setTournament(result.tournament);
       setActiveTab("league_standings");
-      await swalAlert(`${result.winner?.name || "The table leader"} is champion. Prizes and trophies have been processed.`);
+      await swalAlert(ct("{v0} is champion. Prizes and trophies have been processed.", {v0: result.winner?.name || "The table leader"}));
     } catch (err) {
-      await swalAlert(err?.data?.error || err?.message || "Could not end tournament.");
+      await swalAlert(ct(err?.data?.error || err?.message || "Could not end tournament."));
     }
   }
 
@@ -934,11 +936,11 @@ function TournamentDetailContent() {
       <div className="relative border-b border-border bg-background">
         <TournamentBanner tournament={tournament}/>
         <div className="relative mx-auto max-w-7xl px-4 lg:px-8">
-          <Link to="/tournaments" className="inline-flex min-h-11 items-center gap-2 py-3 text-sm text-white"><ArrowLeft size={17}/>Back to tournaments</Link>
+          <Link to="/tournaments" className="inline-flex min-h-11 items-center gap-2 py-3 text-sm text-white"><ArrowLeft size={17}/>{ct("Back to tournaments")}</Link>
           <div className="grid min-h-[280px] items-end gap-6 pb-8 pt-10 lg:grid-cols-[minmax(0,1fr)_auto]">
             <div className="flex min-w-0 flex-wrap items-end gap-5 text-white">
               <div className="gost-detail-trophy w-28 shrink-0 sm:w-36"><GostTrophy compact trophy={presentation?.trophy} guidance="Trophy unavailable."/></div>
-              <div className="min-w-0 flex-1 basis-52"><h1 className="break-words font-heading text-3xl uppercase leading-tight sm:text-5xl">{tournament.name}</h1><p className="mt-3 text-sm font-semibold uppercase">{isPlayerTournament?'Player tournament':'Club tournament'}</p><p className="mt-2 text-sm text-white/80">{tournament.type?.replaceAll('_',' ')} · {formatProfilePlatform(tournament.platform,'Platform unavailable',{preserveUnspecified:true})} · {tournament.region || 'Scope unavailable'}</p><p className="mt-2 text-sm text-white/80">{registeredCount} / {tournament.max_teams} {isPlayerTournament?'players':'clubs'} · Starts: {tournament.start_date?new Date(tournament.start_date).toLocaleDateString():'Not scheduled'}</p><p className="mt-2 text-sm capitalize text-white/80">{tournament.status}</p></div>
+              <div className="min-w-0 flex-1 basis-52"><h1 className="break-words font-heading text-3xl uppercase leading-tight sm:text-5xl">{tournament.name}</h1><p className="mt-3 text-sm font-semibold uppercase">{isPlayerTournament?ct('Player tournament'):ct('Club tournament')}</p><p className="mt-2 text-sm text-white/80">{ct(tournament.type?.replaceAll('_',' '))} · {formatProfilePlatform(tournament.platform,'Platform unavailable',{preserveUnspecified:true})} · {tournament.region || ct('Scope unavailable')}</p><p className="mt-2 text-sm text-white/80">{registeredCount} / {tournament.max_teams} {isPlayerTournament?ct("players"):ct("clubs")} {ct("· Starts:")} {tournament.start_date?new Date(tournament.start_date).toLocaleDateString(ct.language === 'nl' ? 'nl-NL' : 'en-GB'):ct('Not scheduled')}</p><p className="mt-2 text-sm capitalize text-white/80">{ct(tournament.status)}</p></div>
             </div>
             <div className="flex shrink-0 flex-col items-stretch gap-3 lg:items-end">
               {showRulesConsentPanel && (
@@ -971,15 +973,15 @@ function TournamentDetailContent() {
                     style={{  }}
                   >
                     {savingRules
-                      ? (t("tournamentDetail.savingRules") || "Saving...")
-                      : (t("tournamentDetail.saveRules") || "Save")}
+                      ? (t("tournamentDetail.savingRules") || ct("Saving..."))
+                      : (t("tournamentDetail.saveRules") || ct("Save"))}
                   </Button>
                 </div>
               )}
               {hasSavedRulesAcceptance && showRegistrationConsent && (
                 <span className="inline-flex items-center gap-1.5 text-xs text-success">
                   <Check className="w-3.5 h-3.5" />
-                  {t("tournamentDetail.rulesSaved") || "Rules accepted"}
+                  {t("tournamentDetail.rulesSaved") || ct("Rules accepted")}
                 </span>
               )}
               {!isPlayerTournament && tournament.status === "registration" && canActForClub && effectiveClubId && !myClubRegistered && !myClubRegistrationPending && !isFull && (() => {
@@ -999,7 +1001,7 @@ function TournamentDetailContent() {
                       disabled={registeringClub || reserveParticipation?.can_register === false || !entryScheduleReady || !hasSavedRulesAcceptance || (!takeoverClub && !canAfford)}
                       className="h-10 min-w-[210px] rounded-none border border-cyan-200/25 bg-black/24 px-7 font-heading text-xs font-black uppercase tracking-[0.12em] text-cyan-50/95 shadow-[0_0_24px_-16px_rgba(0,229,255,0.9)] backdrop-blur-md transition-all hover:border-cyan-200/55 hover:bg-cyan-300/10 hover:text-white hover:shadow-[0_0_24px_-10px_rgba(0,229,255,0.9)] focus-visible:ring-2 focus-visible:ring-cyan-300/50 disabled:border-white/10 disabled:text-white/45 disabled:opacity-55"
                       style={{  }}>
-                      {registeringClub ? "Registering..." : (takeoverClub ? t("tournamentDetail.registerClubNamed", { name: takeoverClub.name }) : t("tournamentDetail.registerMyClub"))}
+                      {registeringClub ? ct("Registering...") : (takeoverClub ? t("tournamentDetail.registerClubNamed", { name: takeoverClub.name }) : t("tournamentDetail.registerMyClub"))}
                     </Button>
                 );
               })()}
@@ -1007,8 +1009,8 @@ function TournamentDetailContent() {
               {!isPlayerTournament && myClubRegistrationPending && tournament.status === "registration" && (
                 <div className="bg-warning/10 px-4 py-3 text-xs text-warning shadow-lg ring-1 ring-warning/30"
                   style={{  }}>
-                  <span className="font-black uppercase tracking-wider">Pending admin approval</span>
-                  <p className="mt-1 text-warning/75">Your EA FC club name is waiting for verification.</p>
+                  <span className="font-black uppercase tracking-wider">{ct("Pending admin approval")}</span>
+                  <p className="mt-1 text-warning/75">{ct("Your EA FC club name is waiting for verification.")}</p>
                 </div>
               )}
 
@@ -1021,14 +1023,14 @@ function TournamentDetailContent() {
                   style={{  }}
                 >
                     <Users className="w-4 h-4 mr-2" /> {t("tournamentDetail.registerAsPlayer")}
-                    <span className="ml-1 opacity-70 text-xs">({entryCreditsNeeded}✧{entryStcNeeded > 0 ? ` + ${entryStcNeeded.toLocaleString()} STC` : ""})</span>
+                    <span className="ml-1 opacity-70 text-xs">({entryCreditsNeeded}✧{entryStcNeeded > 0 ? ` + ${entryStcNeeded.toLocaleString(ct.language === 'nl' ? 'nl-NL' : 'en-GB')} STC` : ""})</span>
                   </Button>
               )}
 
               {!isPlayerTournament && myClubRegistered && tournament.status === "registration" && (
                 <div className="flex items-center gap-2">
                   <span className="text-xs text-success flex items-center gap-1.5">
-                    <Check className="w-3.5 h-3.5" /> {myClubRegistrationStatus === "withdrawn" ? "Withdrawn" : takeoverClub ? t("tournamentDetail.registeredNamed", { name: takeoverClub.name }) : t("tournamentDetail.registered")}
+                    <Check className="w-3.5 h-3.5" /> {myClubRegistrationStatus === "withdrawn" ? ct("Withdrawn") : takeoverClub ? t("tournamentDetail.registeredNamed", { name: takeoverClub.name }) : t("tournamentDetail.registered")}
                   </span>
 
                 </div>
@@ -1085,7 +1087,7 @@ function TournamentDetailContent() {
                   <Shield className="w-3 h-3 text-amber-300" />
                   <span className="font-heading uppercase tracking-[0.16em] text-white/40">{t("tournamentDetail.credits")}</span>
                   <strong className={cn("text-amber-200", (user?.credits ?? 0) < entryCreditsNeeded && "text-red-300")}>
-                    {(user?.credits ?? 0).toLocaleString()}
+                    {(user?.credits ?? 0).toLocaleString(ct.language === 'nl' ? 'nl-NL' : 'en-GB')}
                   </strong>
                   <span className="text-white/35">/ {entryCreditsNeeded}</span>
                 </span>
@@ -1095,9 +1097,9 @@ function TournamentDetailContent() {
                     <Coins className="w-3 h-3 text-amber-300" />
                     <span className="font-heading uppercase tracking-[0.16em] text-white/40">STC</span>
                     <strong className={cn("text-amber-200", (myPlayer?.stc ?? 0) < entryStcNeeded && "text-red-300")}>
-                      {(myPlayer?.stc ?? 0).toLocaleString()}
+                      {(myPlayer?.stc ?? 0).toLocaleString(ct.language === 'nl' ? 'nl-NL' : 'en-GB')}
                     </strong>
-                    <span className="text-white/35">/ {entryStcNeeded.toLocaleString()}</span>
+                    <span className="text-white/35">/ {entryStcNeeded.toLocaleString(ct.language === 'nl' ? 'nl-NL' : 'en-GB')}</span>
                   </span>
                 )}
               </>
@@ -1111,14 +1113,14 @@ function TournamentDetailContent() {
                     style={{  }}>
                     <Shield className="w-3 h-3 text-amber-300" />
                     <span className="font-heading uppercase tracking-[0.16em] text-white/40">{t("tournamentDetail.credits")}</span>
-                    <strong className="text-amber-200">{(user?.credits ?? 0).toLocaleString()}</strong>
+                    <strong className="text-amber-200">{(user?.credits ?? 0).toLocaleString(ct.language === 'nl' ? 'nl-NL' : 'en-GB')}</strong>
                   </span>
                   {(tournament.entry_fee_stc ?? 0) > 0 && (
                     <span className="inline-flex min-h-10 items-center gap-2 bg-black/20 px-4 text-xs text-white/65 ring-1 ring-cyan-300/10"
                       style={{  }}>
                       <Coins className="w-3 h-3 text-amber-300" />
                       <span className="font-heading uppercase tracking-[0.16em] text-white/40">STC</span>
-                      <strong className="text-amber-200">{(myClubData.stc ?? 0).toLocaleString()}</strong>
+                      <strong className="text-amber-200">{(myClubData.stc ?? 0).toLocaleString(ct.language === 'nl' ? 'nl-NL' : 'en-GB')}</strong>
                     </span>
                   )}
                 </>
@@ -1134,7 +1136,7 @@ function TournamentDetailContent() {
                   style={{  }}
                   disabled={!entryScheduleReady || !hasSavedRulesAcceptance || !canAffordPlayerEntry}
                 >
-                  <Users className="w-4 h-4 mr-2" /> {t("tournamentDetail.registerAsPlayer")} <span className="ml-1 opacity-70 text-xs">({entryCreditsNeeded} credits{entryStcNeeded > 0 ? ` + ${entryStcNeeded.toLocaleString()} STC` : ""})</span>
+                  <Users className="w-4 h-4 mr-2" /> {t("tournamentDetail.registerAsPlayer")} <span className="ml-1 opacity-70 text-xs">({entryCreditsNeeded} {ct("credits")}{entryStcNeeded > 0 ? ` + ${entryStcNeeded.toLocaleString(ct.language === 'nl' ? 'nl-NL' : 'en-GB')} STC` : ""})</span>
                 </Button>
               </div>
             )}
@@ -1151,8 +1153,7 @@ function TournamentDetailContent() {
               <Button type="button" onClick={endLeagueTournament} size="sm"
                 className="h-9 rounded-none border border-amber-300/30 bg-amber-300/10 text-xs text-amber-200 hover:bg-amber-300/15"
                 style={{  }}>
-                <Trophy className="w-3 h-3 mr-1.5" /> End Tournament
-              </Button>
+                <Trophy className="w-3 h-3 mr-1.5" /> {ct("End Tournament")} </Button>
             )}
 
             {canManageTournament && tournament.status === "registration" && <p className="w-full text-sm text-muted-foreground" role="status">{startState.reason}</p>}
@@ -1195,7 +1196,7 @@ function TournamentDetailContent() {
             {isAdmin && ["cancelled", "registration", "completed"].includes(tournament.status) && (
               <Button type="button" onClick={deleteTournament} size="sm" variant="outline" className="h-9 rounded-none border-red-300/35 bg-transparent text-xs text-red-200 hover:bg-red-400/10"
                 style={{  }}>
-                {['completed','archived'].includes(tournament.status) ? 'Archive' : t("tournamentDetail.delete")}
+                {['completed','archived'].includes(tournament.status) ? ct('Archive') : t("tournamentDetail.delete")}
               </Button>
             )}
           </div>
@@ -1238,7 +1239,7 @@ function TournamentDetailContent() {
           <TournamentLeaderboard tournamentId={id} naturalScroll />
         )}
 
-        {activeTab === 'teams' && (presentationError ? <div role="alert">{presentationError}<button type="button" className="ml-3 min-h-11 text-primary" onClick={()=>setLoadRevision(n=>n+1)}>Retry</button></div> : <ParticipantDirectory participants={presentation?.participants || []} player={isPlayerTournament} myId={isPlayerTournament?myPlayer?.id:myClub?.id}/>)}
+        {activeTab === 'teams' && (presentationError ? <div role="alert">{presentationError}<button type="button" className="ml-3 min-h-11 text-primary" onClick={()=>setLoadRevision(n=>n+1)}>{ct("Retry")}</button></div> : <ParticipantDirectory participants={presentation?.participants || []} player={isPlayerTournament} myId={isPlayerTournament?myPlayer?.id:myClub?.id}/>)}
 
         {/* ── ADMIN TAB ─── */}
         {isAdmin && activeTab === "admin" && (
@@ -1264,7 +1265,7 @@ function TournamentDetailContent() {
                     {match.home_submitted_score && <p>🏠 {match.home_club_name}: <strong className="text-foreground font-mono">{match.home_submitted_score}</strong></p>}
                     {match.away_submitted_score && <p>✈️ {match.away_club_name}: <strong className="text-foreground font-mono">{match.away_submitted_score}</strong></p>}
                     {match.forfeit_claimed_by && (
-                      <p>🚩 Claimed by: <strong className="text-foreground">{match.forfeit_claimed_by === match.home_club_id ? match.home_club_name : match.away_club_name}</strong></p>
+                      <p>{ct("🚩 Claimed by:")} <strong className="text-foreground">{match.forfeit_claimed_by === match.home_club_id ? match.home_club_name : match.away_club_name}</strong></p>
                     )}
                     {renderProofLinks(match)}
                     {match.admin_notes && <p className="italic">{adminNoteText(match.admin_notes)}</p>}
@@ -1292,11 +1293,10 @@ function TournamentDetailContent() {
         <DialogContent className="bg-card border-border rounded-none max-w-lg max-h-[80vh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle className="text-xl flex items-center gap-2">
-              <BookOpen className="w-5 h-5 text-primary" /> {tournament.name} — Rules
-            </DialogTitle>
+              <BookOpen className="w-5 h-5 text-primary" /> {tournament.name} {ct("— Rules")} </DialogTitle>
           </DialogHeader>
           <div className="space-y-4 mt-2">
-            {!isPlayerTournament&&tournament.club_rules&&<div className="border border-white/20 p-4 text-sm"><h3 className="font-heading uppercase">Match Squad requirements</h3><p className="mt-2">Minimum {tournament.club_rules.minimum_human_players} human players · goalkeeper {tournament.club_rules.goalkeeper_required?'required':'optional'} · ANY {tournament.club_rules.any_allowed?'allowed':'not permitted'}</p><p className="mt-2 text-xs text-white/60">Your club roster must meet the minimum before entry. The Manager confirms the eligible Match Squad in GameDay before kickoff.</p></div>}
+            {!isPlayerTournament&&tournament.club_rules&&<div className="border border-white/20 p-4 text-sm"><h3 className="font-heading uppercase">{ct("Match Squad requirements")}</h3><p className="mt-2">{ct("Minimum")} {tournament.club_rules.minimum_human_players} {ct("human players · goalkeeper")} {tournament.club_rules.goalkeeper_required?ct('required'):ct("optional")} {ct("· ANY")} {tournament.club_rules.any_allowed?ct('allowed'):ct('not permitted')}</p><p className="mt-2 text-xs text-white/60">{ct("Your club roster must meet the minimum before entry. The Manager confirms the eligible Match Squad in GameDay before kickoff.")}</p></div>}
 
             {rules?.body && (
               <div className="bg-secondary/50 rounded-xl p-4">
@@ -1326,11 +1326,9 @@ function TournamentDetailContent() {
                 <Shield className="h-6 w-6 text-cyan-200" />
               </div>
               <div className="min-w-0">
-                <p className="font-heading text-[10px] font-black uppercase tracking-[0.22em] text-cyan-200/55">Tournament entry</p>
+                <p className="font-heading text-[10px] font-black uppercase tracking-[0.22em] text-cyan-200/55">{ct("Tournament entry")}</p>
                 <DialogHeader>
-                  <DialogTitle className="mt-1 font-heading text-2xl font-black uppercase leading-none tracking-wide text-white">
-                    Register Your Club
-                  </DialogTitle>
+                  <DialogTitle className="mt-1 font-heading text-2xl font-black uppercase leading-none tracking-wide text-white">{ct("Register Your Club")} </DialogTitle>
                 </DialogHeader>
               </div>
             </div>
@@ -1338,37 +1336,31 @@ function TournamentDetailContent() {
           <div className="space-y-5 px-6 pb-6 pt-5">
             <div className="bg-cyan-300/[0.06] p-4 ring-1 ring-cyan-300/15"
               style={{  }}>
-              <p className="text-xs font-black uppercase tracking-[0.18em] text-cyan-200">Admin verification</p>
-              <p className="mt-2 text-sm leading-relaxed text-white/62">
-                Enter the exact EA FC Pro Clubs name your team uses in-game. Admin will use it to verify that your club exists before approving this entry.
-              </p>
+              <p className="text-xs font-black uppercase tracking-[0.18em] text-cyan-200">{ct("Admin verification")}</p>
+              <p className="mt-2 text-sm leading-relaxed text-white/62">{ct("Enter the exact EA FC Pro Clubs name your team uses in-game. Admin will use it to verify that your club exists before approving this entry.")} </p>
             </div>
             <div>
-              <label className="mb-2 block text-xs font-black uppercase tracking-[0.16em] text-white/45">
-                EA FC Pro Clubs name
-              </label>
+              <label className="mb-2 block text-xs font-black uppercase tracking-[0.16em] text-white/45">{ct("EA FC Pro Clubs name")} </label>
               <Input
                 value={eaClubName}
                 onChange={(event) => setEaClubName(event.target.value)}
-                placeholder="e.g. The Hooded F.C."
+                placeholder={ct("e.g. The Hooded F.C.")}
                 className="h-12 rounded-none border-cyan-300/15 bg-white/[0.06] text-white placeholder:text-white/30 focus-visible:ring-cyan-300/30"
               />
             </div>
             <div className="grid grid-cols-2 gap-3">
               <div className="bg-black/25 p-3 ring-1 ring-cyan-300/12"
                 style={{  }}>
-                <p className="text-[10px] font-black uppercase tracking-[0.16em] text-white/45">Credits</p>
+                <p className="text-[10px] font-black uppercase tracking-[0.16em] text-white/45">{ct("Credits")}</p>
                 <p className="font-heading text-2xl font-black text-amber-200">{tournament.entry_credits ?? 50}</p>
               </div>
               <div className="bg-black/25 p-3 ring-1 ring-cyan-300/12"
                 style={{  }}>
-                <p className="text-[10px] font-black uppercase tracking-[0.16em] text-white/45">Club STC</p>
-                <p className="font-heading text-2xl font-black text-amber-200">{(tournament.entry_fee_stc ?? 0).toLocaleString()}</p>
+                <p className="text-[10px] font-black uppercase tracking-[0.16em] text-white/45">{ct("Club STC")}</p>
+                <p className="font-heading text-2xl font-black text-amber-200">{(tournament.entry_fee_stc ?? 0).toLocaleString(ct.language === 'nl' ? 'nl-NL' : 'en-GB')}</p>
               </div>
             </div>
-            <p className="text-xs leading-relaxed text-white/45">
-              Your registration will be reviewed by admin. If it is approved, your club can continue into tournament preparation and fixtures.
-            </p>
+            <p className="text-xs leading-relaxed text-white/45">{ct("Your registration will be reviewed by admin. If it is approved, your club can continue into tournament preparation and fixtures.")} </p>
             <Button
               type="button"
               onClick={registerClub}
@@ -1376,7 +1368,7 @@ function TournamentDetailContent() {
               className="h-12 w-full rounded-none bg-cyan-400 font-heading text-sm font-black uppercase tracking-[0.16em] text-black hover:bg-cyan-300 disabled:opacity-45"
               style={{  }}
             >
-              {registeringClub ? "Registering..." : "Submit Registration"}
+              {registeringClub ? ct("Registering...") : ct("Submit Registration")}
             </Button>
           </div>
         </DialogContent>
@@ -1404,20 +1396,16 @@ function TournamentDetailContent() {
           </DialogHeader>
           {scheduleMatch && (
             <div className="space-y-4 mt-2">
-            {!isPlayerTournament&&tournament.club_rules&&<div className="border border-white/20 p-4 text-sm"><h3 className="font-heading uppercase">Match Squad requirements</h3><p className="mt-2">Minimum {tournament.club_rules.minimum_human_players} human players · goalkeeper {tournament.club_rules.goalkeeper_required?'required':'optional'} · ANY {tournament.club_rules.any_allowed?'allowed':'not permitted'}</p><p className="mt-2 text-xs text-white/60">Your club roster must meet the minimum before entry. The Manager confirms the eligible Match Squad in GameDay before kickoff.</p></div>}
+            {!isPlayerTournament&&tournament.club_rules&&<div className="border border-white/20 p-4 text-sm"><h3 className="font-heading uppercase">{ct("Match Squad requirements")}</h3><p className="mt-2">{ct("Minimum")} {tournament.club_rules.minimum_human_players} {ct("human players · goalkeeper")} {tournament.club_rules.goalkeeper_required?ct('required'):ct("optional")} {ct("· ANY")} {tournament.club_rules.any_allowed?ct('allowed'):ct('not permitted')}</p><p className="mt-2 text-xs text-white/60">{ct("Your club roster must meet the minimum before entry. The Manager confirms the eligible Match Squad in GameDay before kickoff.")}</p></div>}
 
               <div className="rounded-xl border border-border/70 bg-secondary/30 p-3">
                 <p className="text-sm font-bold text-foreground">
                   {scheduleMatch.home_player_name || scheduleMatch.home_club_name} vs {scheduleMatch.away_player_name || scheduleMatch.away_club_name}
                 </p>
-                <p className="mt-1 text-xs text-muted-foreground">
-                  Home team proposes the date and time. Away team accepts or declines from their inbox.
-                </p>
+                <p className="mt-1 text-xs text-muted-foreground">{ct("Home team proposes the date and time. Away team accepts or declines from their inbox.")} </p>
               </div>
               <div>
-                <label className="text-xs text-muted-foreground uppercase tracking-wider block mb-1">
-                  Proposed date and time
-                </label>
+                <label className="text-xs text-muted-foreground uppercase tracking-wider block mb-1">{ct("Proposed date and time")} </label>
                 <Input
                   type="datetime-local"
                   value={scheduleDate}
@@ -1430,9 +1418,7 @@ function TournamentDetailContent() {
                 onClick={proposeSchedule}
                 disabled={!scheduleDate}
                 className="w-full bg-primary text-primary-foreground"
-              >
-                Send to Away Team
-              </Button>
+              >{ct("Send to Away Team")} </Button>
             </div>
           )}
         </DialogContent>
@@ -1445,14 +1431,12 @@ function TournamentDetailContent() {
           </DialogHeader>
           {forfeitMatch && (
             <div className="space-y-4 mt-2">
-            {!isPlayerTournament&&tournament.club_rules&&<div className="border border-white/20 p-4 text-sm"><h3 className="font-heading uppercase">Match Squad requirements</h3><p className="mt-2">Minimum {tournament.club_rules.minimum_human_players} human players · goalkeeper {tournament.club_rules.goalkeeper_required?'required':'optional'} · ANY {tournament.club_rules.any_allowed?'allowed':'not permitted'}</p><p className="mt-2 text-xs text-white/60">Your club roster must meet the minimum before entry. The Manager confirms the eligible Match Squad in GameDay before kickoff.</p></div>}
+            {!isPlayerTournament&&tournament.club_rules&&<div className="border border-white/20 p-4 text-sm"><h3 className="font-heading uppercase">{ct("Match Squad requirements")}</h3><p className="mt-2">{ct("Minimum")} {tournament.club_rules.minimum_human_players} {ct("human players · goalkeeper")} {tournament.club_rules.goalkeeper_required?ct('required'):ct("optional")} {ct("· ANY")} {tournament.club_rules.any_allowed?ct('allowed'):ct('not permitted')}</p><p className="mt-2 text-xs text-white/60">{ct("Your club roster must meet the minimum before entry. The Manager confirms the eligible Match Squad in GameDay before kickoff.")}</p></div>}
 
               <p className="text-sm text-muted-foreground">{forfeitMatch.home_club_name} vs {forfeitMatch.away_club_name}</p>
-              <div className="bg-warning/5 border border-warning/20 rounded-lg p-3 text-xs text-warning">
-                ⚠️ Only claim a forfeit if your opponent is a genuine no-show.
-              </div>
+              <div className="bg-warning/5 border border-warning/20 rounded-lg p-3 text-xs text-warning">{ct("⚠️ Only claim a forfeit if your opponent is a genuine no-show.")} </div>
               <div>
-                <label className="text-xs text-muted-foreground uppercase tracking-wider block mb-1">Proof URL (optional)</label>
+                <label className="text-xs text-muted-foreground uppercase tracking-wider block mb-1">{ct("Proof URL (optional)")}</label>
                 <Input value={forfeitProof} onChange={e => setForfeitProof(e.target.value)}
                   className="bg-secondary border-border text-xs" placeholder="https://..." />
               </div>
@@ -1472,7 +1456,7 @@ function TournamentDetailContent() {
           </DialogHeader>
           {activeDispute && (
             <div className="space-y-4 mt-2">
-            {!isPlayerTournament&&tournament.club_rules&&<div className="border border-white/20 p-4 text-sm"><h3 className="font-heading uppercase">Match Squad requirements</h3><p className="mt-2">Minimum {tournament.club_rules.minimum_human_players} human players · goalkeeper {tournament.club_rules.goalkeeper_required?'required':'optional'} · ANY {tournament.club_rules.any_allowed?'allowed':'not permitted'}</p><p className="mt-2 text-xs text-white/60">Your club roster must meet the minimum before entry. The Manager confirms the eligible Match Squad in GameDay before kickoff.</p></div>}
+            {!isPlayerTournament&&tournament.club_rules&&<div className="border border-white/20 p-4 text-sm"><h3 className="font-heading uppercase">{ct("Match Squad requirements")}</h3><p className="mt-2">{ct("Minimum")} {tournament.club_rules.minimum_human_players} {ct("human players · goalkeeper")} {tournament.club_rules.goalkeeper_required?ct('required'):ct("optional")} {ct("· ANY")} {tournament.club_rules.any_allowed?ct('allowed'):ct('not permitted')}</p><p className="mt-2 text-xs text-white/60">{ct("Your club roster must meet the minimum before entry. The Manager confirms the eligible Match Squad in GameDay before kickoff.")}</p></div>}
 
               <p className="text-sm text-muted-foreground">{activeDispute.home_club_name} vs {activeDispute.away_club_name}</p>
               <div className="space-y-1 text-xs text-muted-foreground bg-destructive/5 border border-destructive/20 rounded-lg p-3">
@@ -1480,7 +1464,7 @@ function TournamentDetailContent() {
                 {activeDispute.away_submitted_score && <p>✈️ {activeDispute.away_club_name}: <strong>{activeDispute.away_submitted_score}</strong></p>}
                 {renderProofLinks(activeDispute)}
               </div>
-              <p className="text-xs text-muted-foreground uppercase tracking-wider">Enter the correct final score:</p>
+              <p className="text-xs text-muted-foreground uppercase tracking-wider">{ct("Enter the correct final score:")}</p>
               <div className="flex items-center gap-4">
                 <div className="flex-1 text-center">
                   <p className="font-bold text-foreground text-sm mb-1">{activeDispute.home_club_name}</p>
@@ -1503,9 +1487,7 @@ function TournamentDetailContent() {
               </div>
               <Button type="button" onClick={() => resolveDispute(activeDispute, disputeForm.home_score, disputeForm.away_score)}
                 disabled={disputeForm.home_score === "" || disputeForm.away_score === ""}
-                className="w-full bg-destructive text-destructive-foreground">
-                Confirm Admin Decision
-              </Button>
+                className="w-full bg-destructive text-destructive-foreground">{ct("Confirm Admin Decision")} </Button>
             </div>
           )}
         </DialogContent>
@@ -1518,7 +1500,7 @@ function TournamentDetailContent() {
           </DialogHeader>
           {streamMatch && (
             <div className="space-y-4 mt-2">
-            {!isPlayerTournament&&tournament.club_rules&&<div className="border border-white/20 p-4 text-sm"><h3 className="font-heading uppercase">Match Squad requirements</h3><p className="mt-2">Minimum {tournament.club_rules.minimum_human_players} human players · goalkeeper {tournament.club_rules.goalkeeper_required?'required':'optional'} · ANY {tournament.club_rules.any_allowed?'allowed':'not permitted'}</p><p className="mt-2 text-xs text-white/60">Your club roster must meet the minimum before entry. The Manager confirms the eligible Match Squad in GameDay before kickoff.</p></div>}
+            {!isPlayerTournament&&tournament.club_rules&&<div className="border border-white/20 p-4 text-sm"><h3 className="font-heading uppercase">{ct("Match Squad requirements")}</h3><p className="mt-2">{ct("Minimum")} {tournament.club_rules.minimum_human_players} {ct("human players · goalkeeper")} {tournament.club_rules.goalkeeper_required?ct('required'):ct("optional")} {ct("· ANY")} {tournament.club_rules.any_allowed?ct('allowed'):ct('not permitted')}</p><p className="mt-2 text-xs text-white/60">{ct("Your club roster must meet the minimum before entry. The Manager confirms the eligible Match Squad in GameDay before kickoff.")}</p></div>}
 
               <p className="text-sm text-muted-foreground">{streamMatch.home_club_name} vs {streamMatch.away_club_name}</p>
               <div>
@@ -1527,16 +1509,14 @@ function TournamentDetailContent() {
                   placeholder="https://twitch.tv/... or https://youtube.com/..."
                   className="bg-secondary border-border text-xs" />
               </div>
-              <p className="text-xs text-muted-foreground">Supported: Twitch, YouTube, Kick</p>
+              <p className="text-xs text-muted-foreground">{ct("Supported: Twitch, YouTube, Kick")}</p>
               <Button type="button" onClick={async () => {
                 if (streamUrl.trim()) {
                   await stageClient.entities.Match.update(streamMatch.id, { stream_url: streamUrl });
                   setMatches(prev => prev.map(m => m.id === streamMatch.id ? { ...m, stream_url: streamUrl } : m));
                 }
                 setStreamDialogOpen(false); setStreamMatch(null); setStreamUrl("");
-              }} disabled={!streamUrl.trim()} className="w-full bg-primary text-primary-foreground">
-                Save Stream Link
-              </Button>
+              }} disabled={!streamUrl.trim()} className="w-full bg-primary text-primary-foreground">{ct("Save Stream Link")} </Button>
             </div>
           )}
         </DialogContent>

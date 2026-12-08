@@ -1,18 +1,15 @@
+import { parseISO } from "@/lib/momentDate";
+import { getContractTypeLabel } from "@/lib/contractTypeLabels";
+import { useProfileText } from "@/hooks/useProfileText";
+import { scheduleDate, scheduleText } from "@/lib/scheduleLocalization";
 import MatchupBackdrop from "./MatchupBackdrop";
 import { cn } from "@/lib/utils";
-import { format, parseISO, isValid } from "@/lib/momentDate";
 import { Trophy, AlertTriangle, FileText } from "lucide-react";
 import SchedulePortrait from "./SchedulePortrait";
 import { Link } from "react-router-dom";
 import { useTranslation } from "@/hooks/useTranslation";
 import {penaltyOutcome, isOfficialDisplayResult} from '@/lib/penaltyOutcome';
 
-function fmtDate(d) {
-  if (!d) return "—";
-  const parsed = typeof d === "string" ? parseISO(d) : new Date(d);
-  if (!isValid(parsed)) return "—";
-  return format(parsed, "EEEE d MMMM yyyy · HH:mm");
-}
 
 const OUTCOME_STYLE = {
   W: "bg-success/15 text-success border-success/30",
@@ -21,7 +18,7 @@ const OUTCOME_STYLE = {
 };
 
 export default function MatchDetail({ event, myPlayer, myClub }) {
-  const { t } = useTranslation();
+  const { t, language } = useTranslation();
   if (!event) {
     return (
       <div className="bg-card border border-border rounded-none p-8 flex flex-col items-center justify-center gap-3 text-center min-h-[620px]">
@@ -79,9 +76,9 @@ export default function MatchDetail({ event, myPlayer, myClub }) {
       </div>
 
       {/* Info rows */}
-      {penaltyOutcome(m)&&<p className="p-3 text-xs text-primary">{penaltyOutcome(m)}</p>}
+      {penaltyOutcome(m, undefined, language)&&<p className="p-3 text-xs text-primary">{penaltyOutcome(m, undefined, language)}</p>}
       <div className="border-t border-border divide-y divide-border">
-        <InfoRow label={t("matchFlow.dateTime")} value={fmtDate(event.date)} />
+        <InfoRow label={t("matchFlow.dateTime")} value={scheduleDate(parseISO(event.date), language)} />
         <InfoRow label={t("matchFlow.venue")} value={event.venue} />
         <InfoRow label={t("matchFlow.round")} value={m.round ? t("matchFlow.roundValue", { round: m.round }) : "—"} />
         {m.video_url && (
@@ -98,14 +95,14 @@ export default function MatchDetail({ event, myPlayer, myClub }) {
         )}
       </div>
 
-      {event.competitionHref && <div className="border-t border-border px-4 py-3"><Link className="inline-flex min-h-11 items-center text-sm font-semibold text-orange-600 dark:text-orange-300" to={event.competitionHref}>Open Regional Cup →</Link></div>}
+      {event.competitionHref && <div className="border-t border-border px-4 py-3"><Link className="inline-flex min-h-11 items-center text-sm font-semibold text-orange-600 dark:text-orange-300" to={event.competitionHref}>{scheduleText("Open Regional Cup", language)} →</Link></div>}
       {event.matchData?.id && <div className="border-t border-border p-4"><Link to={`/game-day?match=${encodeURIComponent(event.matchData.id)}`} className="flex min-h-11 items-center justify-between rounded-none border border-primary/30 bg-primary/10 px-3 text-xs font-semibold text-foreground hover:bg-primary/20">{t("matchFlow.agendaOpenGameDay", "Open GameDay")}<span aria-hidden="true">→</span></Link></div>}
       {/* Player rating & stats */}
       {stats && (
         <div className="border-t border-border px-4 py-3 space-y-2">
           <p className="text-[10px] uppercase tracking-widest text-muted-foreground font-semibold mb-2">{t("matchFlow.yourPerformance")}</p>
           <div className="grid grid-cols-3 gap-2">
-            <StatMini label={t("matchFlow.rating")} value={Number.isFinite(Number(stats.rating)) ? Number(stats.rating).toFixed(1) : "—"} highlight />
+            <StatMini label={t("matchFlow.rating")} value={Number.isFinite(Number(stats.rating)) ? new Intl.NumberFormat(language, {minimumFractionDigits:1, maximumFractionDigits:1}).format(Number(stats.rating)) : "—"} highlight />
             <StatMini label={t("matchFlow.goals")} value={stats.goals ?? 0} />
             <StatMini label={t("matchFlow.assists")} value={stats.assists ?? 0} />
           </div>
@@ -139,7 +136,7 @@ export default function MatchDetail({ event, myPlayer, myClub }) {
 }
 
 function StatusBadge({ status }) {
-  const { t } = useTranslation();
+  const { t, language } = useTranslation();
   const map = {
     scheduled: ["scheduled", "text-primary"],
     in_progress: ["live", "text-success"],
@@ -149,7 +146,7 @@ function StatusBadge({ status }) {
     forfeit: ["forfeit", "text-destructive"],
   };
   const [key, cls] = map[status] || [status, "text-muted-foreground"];
-  return <span className={cn("text-[10px] font-semibold uppercase tracking-wider", cls)}>{map[status] ? t(`matchFlow.${key}`) : key}</span>;
+  return <span className={cn("text-[10px] font-semibold uppercase tracking-wider", cls)}>{map[status] ? t(`matchFlow.${key}`) : scheduleText(key, language)}</span>;
 }
 
 function InfoRow({ label, value }) {
@@ -171,10 +168,10 @@ function StatMini({ label, value, highlight }) {
 }
 
 function TournamentStartDetail({ event }) {
-  const { t } = useTranslation();
+  const { t, language } = useTranslation();
   const tournament = event.tournamentData;
   if (!tournament) return null;
-  const startLabel = tournament.start_date ? fmtDate(tournament.start_date) : "—";
+  const startLabel = tournament.start_date ? scheduleDate(parseISO(tournament.start_date), language) : "—";
   const now = new Date();
   const startDate = tournament.start_date ? new Date(tournament.start_date) : null;
   const diffDays = startDate ? Math.ceil((startDate - now) / (1000 * 60 * 60 * 24)) : null;
@@ -211,7 +208,8 @@ function TournamentStartDetail({ event }) {
 }
 
 function ContractReminderDetail({ event }) {
-  const { t } = useTranslation();
+  const pt = useProfileText();
+  const { t, language } = useTranslation();
   const c = event.contractData;
   return (
     <div className="bg-card border border-warning/30 rounded-none overflow-hidden">
@@ -221,10 +219,10 @@ function ContractReminderDetail({ event }) {
       </div>
       <div className="p-5 space-y-4">
         <div className="divide-y divide-border">
-          <InfoRow label={t("matchFlow.type")} value={c?.contract_type} />
+          <InfoRow label={t("matchFlow.type")} value={c?.contract_type ? pt(scheduleText(getContractTypeLabel(c.contract_type), language)) : "—"} />
           <InfoRow label={t("matchFlow.gamesLeft")} value={event.gamesLeft !== null ? t("matchFlow.gamesUnit", { count: event.gamesLeft }) : "—"} />
           <InfoRow label={t("matchFlow.daysLeft")} value={event.daysLeft !== null ? t("matchFlow.daysUnit", { count: event.daysLeft }) : "—"} />
-          <InfoRow label={t("matchFlow.endDate")} value={c?.end_date || "—"} />
+          <InfoRow label={t("matchFlow.endDate")} value={scheduleDate(parseISO(c?.end_date), language, {dateStyle:"long"})} />
         </div>
         <p className="text-xs text-muted-foreground">{t("matchFlow.contractExpiringMessage")}</p>
       </div>
@@ -233,7 +231,8 @@ function ContractReminderDetail({ event }) {
 }
 
 function ContractEndDetail({ event }) {
-  const { t } = useTranslation();
+  const pt = useProfileText();
+  const { t, language } = useTranslation();
   const c = event.contractData;
   return (
     <div className="bg-card border border-border rounded-none overflow-hidden">
@@ -243,10 +242,10 @@ function ContractEndDetail({ event }) {
       </div>
       <div className="p-5">
         <div className="divide-y divide-border">
-          <InfoRow label={t("matchFlow.contractType")} value={c?.contract_type} />
+          <InfoRow label={t("matchFlow.contractType")} value={c?.contract_type ? pt(scheduleText(getContractTypeLabel(c.contract_type), language)) : "—"} />
           <InfoRow label={t("matchFlow.maxGames")} value={c?.max_games} />
           <InfoRow label={t("matchFlow.gamesPlayed")} value={c?.games_played ?? 0} />
-          <InfoRow label={t("matchFlow.endDate")} value={c?.end_date || "—"} />
+          <InfoRow label={t("matchFlow.endDate")} value={scheduleDate(parseISO(c?.end_date), language, {dateStyle:"long"})} />
         </div>
       </div>
     </div>

@@ -1,3 +1,4 @@
+import { useSettingsText } from "@/hooks/useSettingsText";
 import {
   Bell, Megaphone, Music2, Radio, Sparkles, Target, Trophy, Volume2, Zap,
 } from "lucide-react";
@@ -29,6 +30,7 @@ const ICON_MAP = {
 };
 
 export default function SoundIconPicker({ value, onChange }) {
+  const st = useSettingsText();
   const { t } = useTranslation();
   const sportSounds = NOTIFICATION_SOUNDS.filter((s) => s.category === "sport" || s.category === "digital");
   const classicSounds = NOTIFICATION_SOUNDS.filter((s) => s.category === "classic");
@@ -61,7 +63,7 @@ export default function SoundIconPicker({ value, onChange }) {
                   "text-[8px] font-bold uppercase tracking-wide leading-tight line-clamp-2",
                   selected ? "text-amber-200" : "text-white/45"
                 )}>
-                  {sound.label}
+                  {st(sound.label)}
                 </span>
               </button>
             );

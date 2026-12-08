@@ -1,3 +1,4 @@
+import { useScheduleText } from "@/hooks/useScheduleText";
 import "@/components/gameday/gameDay.css";
 import IdentityAvatar from "@/components/profile/IdentityAvatar";
 import { useEffect, useState } from "react";
@@ -15,6 +16,7 @@ import { createInboxEventId } from "@/lib/inboxEventId";
 
 export default function ArrangeGameDialog({ open, onClose, myPlayer, myClub, onSent, user: actorUser, accent = "#4d8dff" }) {
   const { t } = useTranslation();
+  const st = useScheduleText();
   const { user: authUser } = useAuth();
   const user = actorUser || authUser;
   const kickoffTimezone = user?.timezone || "Europe/Brussels";
@@ -311,9 +313,9 @@ export default function ArrangeGameDialog({ open, onClose, myPlayer, myClub, onS
           </DialogTitle>
         </DialogHeader>
 
-        <p className="gd-modal-intro">Choose an opponent, propose a kickoff and review your invitation. The match appears in GameDay and Schedule once accepted.</p>
-        <ol className="gd-modal-steps" aria-label="Arrange Game progress">{['Opponent','Kickoff & stake','Review'].map((label,i)=><li key={label} aria-current={(step==='search'?0:step==='details'?1:2)===i?'step':undefined}><span>0{i+1}</span>{label}</li>)}</ol>
-        {sendError && step==='search' && <p role="alert" className="text-sm text-red-300">{sendError}</p>}
+        <p className="gd-modal-intro">{st("Choose an opponent, propose a kickoff and review your invitation. The match appears in GameDay and Schedule once accepted.")}</p>
+        <ol className="gd-modal-steps" aria-label={st("Arrange Game progress")}>{['Opponent','Kickoff & stake','Review'].map((label,i)=><li key={label} aria-current={(step==='search'?0:step==='details'?1:2)===i?'step':undefined}><span>0{i+1}</span>{st(label)}</li>)}</ol>
+        {sendError && step==='search' && <p role="alert" className="text-sm text-red-300">{st(sendError)}</p>}
         {sent ? (
           <div className="py-8 text-center space-y-2">
             <div className="w-12 h-12 rounded-full bg-success/20 flex items-center justify-center mx-auto mb-3">
@@ -424,14 +426,14 @@ export default function ArrangeGameDialog({ open, onClose, myPlayer, myClub, onS
 
             <div className="space-y-3">
               <p className="text-[10px] uppercase tracking-wider text-muted-foreground">
-                Kickoff in {kickoffTimezone}
+                {st("Kickoff in")} {kickoffTimezone}
               </p>
               <div>
                 <label className="text-[10px] uppercase tracking-wider text-muted-foreground mb-1.5 block">{t("commonPages.agdDate")}</label>
                 <div className="relative">
                   <CalendarDays className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
                   <Input
-                    aria-label="Kickoff date"
+                    aria-label={st("Kickoff date")}
                     type="date"
                     value={date}
                     onChange={e => setDate(e.target.value)}
@@ -445,7 +447,7 @@ export default function ArrangeGameDialog({ open, onClose, myPlayer, myClub, onS
                 <div className="relative">
                   <Clock className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
                   <Input
-                    aria-label="Kickoff time"
+                    aria-label={st("Kickoff time")}
                     type="time"
                     value={time}
                     onChange={e => setTime(e.target.value)}
@@ -467,7 +469,7 @@ export default function ArrangeGameDialog({ open, onClose, myPlayer, myClub, onS
                   value={wagerStc}
                   onChange={e => setWagerStc(e.target.value)}
                   placeholder={`Min ${(MIN_BET/1_000).toFixed(0)}K — Max ${(MAX_BET/1_000_000).toFixed(1)}M STC`}
-                  aria-label="Optional STC wager per side"
+                  aria-label={st("Optional STC wager per side")}
                   min={MIN_BET}
                   max={MAX_BET}
                   step={1000}
@@ -532,7 +534,7 @@ export default function ArrangeGameDialog({ open, onClose, myPlayer, myClub, onS
 
             {sendError && (
               <div className="bg-destructive/10 border border-destructive/30 rounded-none px-3 py-2 text-xs text-destructive font-medium">
-                {sendError}
+                {st(sendError)}
               </div>
             )}
 

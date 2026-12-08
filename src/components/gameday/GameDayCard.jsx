@@ -1,5 +1,6 @@
+import { useGameDayText } from "@/hooks/useGameDayText";
 import { cn } from "@/lib/utils";
-import { format, parseISO, isValid } from "@/lib/momentDate";
+import { parseISO, isValid } from "@/lib/momentDate";
 import {gameDayStatus} from "@/lib/gameDayWorkspace";
 import { Radio, MessageSquare } from "lucide-react";
 import { useTranslation } from "@/hooks/useTranslation";
@@ -15,6 +16,7 @@ function parseDate(d) {
 }
 
 export default function GameDayCard({ game, selected, onClick, myClub, _myPlayer, tournament, glass = false, unreadCount = 0 }) {
+  const gt = useGameDayText();
   const { t } = useTranslation();
   const date = parseDate(game.scheduled_date);
   const status = gameDayStatus(game);
@@ -66,16 +68,16 @@ export default function GameDayCard({ game, selected, onClick, myClub, _myPlayer
           "mt-0.5 truncate text-[10px] uppercase tracking-[0.16em]",
           glass ? "text-white/90" : "text-white/45",
         )}>
-          {date ? `${format(date, "EEE HH:mm")} · ` : ""}
-          {status}
+          {date ? `${gt.date(date, {weekday:"short",hour:"2-digit",minute:"2-digit"})} · ` : ""}
+          {gt(status)}
         </p>
-        <p className="mt-0.5 truncate text-[10px] text-white/55" title={competition}>{competition}{game.matchday?` · Matchday ${game.matchday}`:game.round?` · Round ${game.round}`:''}{game.leg?` · Leg ${game.leg}`:''}</p>
+        <p className="mt-0.5 truncate text-[10px] text-white/55" title={competition}>{competition}{game.matchday?` · ${gt("Matchday {number}", {number:game.matchday})}`:game.round?` · ${gt("Round {number}", {number:game.round})}`:''}{game.leg?` · ${gt("Leg {number}", {number:game.leg})}`:''}</p>
       </div>
       <div className="flex shrink-0 flex-col items-end gap-1">
         {live || game.home_stream_url || game.away_stream_url ? (
           <Radio className="h-3 w-3 text-[#8eeeff] motion-safe:animate-pulse" />
         ) : null}
-        {unreadCount > 0 && <span aria-label={`${unreadCount} unread chat messages`} className="inline-flex items-center gap-1 bg-cyan-300 px-2 py-1 text-xs font-bold text-black"><MessageSquare size={12}/>{unreadCount}</span>}
+        {unreadCount > 0 && <span aria-label={gt("{count} unread chat messages", {count:unreadCount})} className="inline-flex items-center gap-1 bg-cyan-300 px-2 py-1 text-xs font-bold text-black"><MessageSquare size={12}/>{unreadCount}</span>}
         {isMyClubInvolved ? (
           <span className="text-[8px] font-black uppercase tracking-widest text-[#f8fbff]">{t("matchFlow.yourClub")}</span>
         ) : null}

@@ -1,4 +1,4 @@
-import { useProfileText } from "@/hooks/useProfileText";
+import { useLeisureText } from "@/hooks/useLeisureText";
 import { cn } from '@/lib/utils';
 import { LIFESTYLE_TIER_STYLES, getAssetImage, formatSTC, categoryEmoji } from '@/lib/lifestyleItems';
 import { ShoppingCart, CalendarClock, TrendingUp, Tag, Lock, Check, RefreshCw } from 'lucide-react';
@@ -8,7 +8,7 @@ function isEnabled(value) {
 }
 
 export default function LifestyleAssetCard({ item, playerStc = 0, purchases = [], onAction }) {
-  const pt = useProfileText();
+  const pt = useLeisureText();
   const tier = LIFESTYLE_TIER_STYLES[item.tier] || LIFESTYLE_TIER_STYLES.standard;
   const imgUrl = getAssetImage(item);
   const canBuyItem = isEnabled(item.can_buy);

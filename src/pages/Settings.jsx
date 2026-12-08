@@ -1,3 +1,4 @@
+import { useSettingsText } from "@/hooks/useSettingsText";
 import { useState, useEffect } from "react";
 import { stageClient } from "@/api/stageClient";
 import { Button } from "@/components/ui/button";
@@ -190,6 +191,7 @@ const PRESET_THEMES = [
 const DEFAULT_TIMEZONE = "Europe/Brussels";
 
 export default function Settings() {
+  const st = useSettingsText();
   const { language, setLanguage: setContextLanguage, t } = useTranslation();
   const { toast } = useToast();
   const navigate = useNavigate();
@@ -204,7 +206,7 @@ export default function Settings() {
   const [user, setUser] = useState(null);
   const [theme, setTheme] = useState(() => {
     const stored = localStorage.getItem("stage-theme");
-    return ["theme-dark", "theme-red", "theme-purple", "theme-video", "theme-custom"].includes(stored) ? stored : "theme-dark";
+    return ["theme-dark", "theme-red", "theme-video"].includes(stored) ? stored : "theme-dark";
   });
   const [customPrimaryColor, setCustomPrimaryColor] = useState("#00d4ff");
   const [customGradientColor, setCustomGradientColor] = useState("#0099ff");
@@ -235,7 +237,7 @@ export default function Settings() {
       const u = await stageClient.auth.me();
       setUser(u);
       const storedTheme = localStorage.getItem("stage-theme");
-      const currentTheme = ["theme-dark", "theme-red", "theme-purple", "theme-video", "theme-custom"].includes(storedTheme)
+      const currentTheme = ["theme-dark", "theme-red", "theme-video"].includes(storedTheme)
         ? storedTheme
         : "theme-dark";
       setTheme(currentTheme);
@@ -276,7 +278,7 @@ export default function Settings() {
       await stageClient.auth.logout("/");
     } catch (err) {
       const msg = err?.message || err?.data?.error || "Could not delete your account. Please try again.";
-      toast({ title: "Delete failed", description: String(msg), variant: "destructive" });
+      toast({ title: st("Delete failed"), description: st(String(msg)), variant: "destructive" });
     } finally {
       setDeleting(false);
     }
@@ -531,13 +533,11 @@ export default function Settings() {
         <AccountRoleUpgradeSection />
 
         <GamerSettingsSection
-          title="How STAGE works"
-          description="Replay the onboarding tutorial. Same modal on desktop and phone."
+          title={st("How STAGE works")}
+          description={st("Replay the onboarding tutorial. Same modal on desktop and phone.")}
           icon={BookOpen}
         >
-          <Button type="button" onClick={() => setTutorialOpen(true)} className="w-full sm:w-auto">
-            Open tutorial
-          </Button>
+          <Button type="button" onClick={() => setTutorialOpen(true)} className="w-full sm:w-auto">{st("Open tutorial")}</Button>
         </GamerSettingsSection>
 
         <GamerSettingsSection
@@ -550,15 +550,11 @@ export default function Settings() {
             <p className="text-[10px] text-white/35 mt-3">{t("settingsPage.languageComingSoon")}</p>
           ) : null}
           <div className="mt-5 space-y-2">
-            <label className="text-[10px] font-black uppercase tracking-[0.22em] text-white/45">
-              Timezone
-            </label>
+            <label className="text-[10px] font-black uppercase tracking-[0.22em] text-white/45">{st("Timezone")}</label>
             <div className="h-11 flex items-center rounded-md border border-white/10 bg-black/25 px-3 text-sm text-white">
               {timezone || DEFAULT_TIMEZONE}
             </div>
-            <p className="text-[11px] text-white/40">
-              Set automatically from your login location. Match kickoffs use this zone.
-            </p>
+            <p className="text-[11px] text-white/40">{st("Set automatically from your login location. Match kickoffs use this zone.")}</p>
           </div>
         </GamerSettingsSection>
 
@@ -579,7 +575,7 @@ export default function Settings() {
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
               {PRESET_THEMES.map((preset) => (
                 <button
-                  key={preset.name}
+                  key={st(preset.name)}
                   onClick={() => {
                     setCustomPrimaryColor(preset.primary);
                     setCustomGradientColor(preset.gradient);
@@ -594,7 +590,7 @@ export default function Settings() {
                     <div className="w-3 h-3 rounded" style={{ backgroundColor: preset.primary }} />
                     <div className="w-3 h-3 rounded" style={{ backgroundColor: preset.gradient }} />
                   </div>
-                  <span className="text-xs font-medium text-foreground">{preset.name}</span>
+                  <span className="text-xs font-medium text-foreground">{st(preset.name)}</span>
                 </button>
               ))}
             </div>
@@ -741,11 +737,11 @@ export default function Settings() {
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="theme-dark">Dark Blue</SelectItem>
-              <SelectItem value="theme-red">Dark Red</SelectItem>
-              <SelectItem value="theme-purple">Dark Purple</SelectItem>
+              <SelectItem value="theme-dark">{st("Dark Blue")}</SelectItem>
+              <SelectItem value="theme-red">{st("Dark Red")}</SelectItem>
+              {/* Dark Purple is temporarily hidden; its implementation is retained. */}
               <SelectItem value="theme-video">{t("settingsPage.stgThemeLiveDark")}</SelectItem>
-              <SelectItem value="theme-custom">{t("settingsPage.stgThemeCustom")}</SelectItem>
+              {/* Custom theme is temporarily hidden; its editor is retained. */}
             </SelectContent>
           </Select>
 
@@ -913,8 +909,7 @@ export default function Settings() {
                       {t("settingsPage.stgLiveDarkBlur")}
                     </label>
                     <span className="text-[11px] tabular-nums text-muted-foreground">
-                      {Math.round(liveDarkFx.blur)}px
-                    </span>
+                      {Math.round(liveDarkFx.blur)}{st("px")}</span>
                   </div>
                   <input
                     id="live-dark-blur"
@@ -985,6 +980,7 @@ export default function Settings() {
                   />
                   <button
                     type="button"
+                    aria-label={st(showCurrentPass ? "Hide password" : "Show password")}
                     onClick={() => setShowCurrentPass(!showCurrentPass)}
                     className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
                   >
@@ -1005,6 +1001,7 @@ export default function Settings() {
                   />
                   <button
                     type="button"
+                    aria-label={st(showNewPass ? "Hide password" : "Show password")}
                     onClick={() => setShowNewPass(!showNewPass)}
                     className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
                   >
@@ -1025,6 +1022,7 @@ export default function Settings() {
                   />
                   <button
                     type="button"
+                    aria-label={st(showConfirmPass ? "Hide password" : "Show password")}
                     onClick={() => setShowConfirmPass(!showConfirmPass)}
                     className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
                   >
@@ -1035,7 +1033,7 @@ export default function Settings() {
 
               {passwordMessage && (
                 <p className={`text-xs font-semibold ${passwordMessage.startsWith("✅") ? "text-success" : "text-destructive"}`}>
-                  {passwordMessage}
+                  {passwordMessage.startsWith("❌ ") ? "❌ " + st(passwordMessage.slice(2)) : st(passwordMessage)}
                 </p>
               )}
 

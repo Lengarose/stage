@@ -21,7 +21,7 @@ export function calendarDay(value, timezone = 'Europe/Brussels') {
   return `${get('year')}-${get('month')}-${get('day')}`;
 }
 export const calendarTime = (value,timezone) => new Intl.DateTimeFormat(undefined,{timeZone:timezone,hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(new Date(value));
-export const calendarDate = (day,options) => new Intl.DateTimeFormat(undefined,{...options,timeZone:'UTC'}).format(new Date(`${day}T12:00:00Z`));
+export const calendarDate = (day,options,language) => new Intl.DateTimeFormat(language === 'en' ? 'en-GB' : language,{...options,timeZone:'UTC'}).format(new Date(`${day}T12:00:00Z`));
 export function shiftCalendarMonth(month, amount) {
   const [year,index] = month.split('-').map(Number);
   return new Date(Date.UTC(year,index-1+amount,1)).toISOString().slice(0,7);

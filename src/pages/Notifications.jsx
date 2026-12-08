@@ -1,3 +1,5 @@
+import { useUpdatesText } from "@/hooks/useUpdatesText";
+import { localizeNotification } from "@/lib/updatesLocalization";
 import { useState, useEffect } from "react";
 import { stageClient } from "@/api/stageClient";
 import { useNavigate } from "react-router-dom";
@@ -29,6 +31,7 @@ function emitNotificationsRead(ids) {
 }
 
 export default function Notifications() {
+  const ut = useUpdatesText();
   const [notifications, setNotifications] = useState([]);
   const [loading, setLoading] = useState(true);
   const [filter, setFilter] = useState("all");
@@ -140,17 +143,17 @@ export default function Notifications() {
   return (
     <div className="stage-notifications landing-v2">
       <header className="notifications-heading">
-        <div><p className="notifications-eyebrow">STAGE / ACTIVITY CENTRE</p>
+        <div><p className="notifications-eyebrow">{ut("STAGE / ACTIVITY CENTRE")}</p>
           <h1>{t("commonPages.notifTitle")}<span className="notifications-square" aria-hidden="true" /></h1>
-          <p>Your matches. Your club. Every important update.</p>
+          <p>{ut("Your matches. Your club. Every important update.")}</p>
         </div>
-        <div className="notifications-summary"><span>{unreadCount}</span><p>Unread<br />notifications</p></div>
+        <div className="notifications-summary"><span>{unreadCount}</span><p>{ut("Unread")}<br />{ut("notifications")}</p></div>
       </header>
-      <section className="notifications-panel" aria-label="Your notifications">
+      <section className="notifications-panel" aria-label={ut("Your notifications")}>
         <div className="notifications-toolbar">
-          <div className="notifications-tabs" aria-label="Notification filters">
-            <button type="button" aria-pressed={filter === "all"} onClick={() => setFilter("all")}>All activity <span>{notifications.length}</span></button>
-            <button type="button" aria-pressed={filter === "unread"} onClick={() => setFilter("unread")}>Unread <span>{unreadCount}</span></button>
+          <div className="notifications-tabs" aria-label={ut("Notification filters")}>
+            <button type="button" aria-pressed={filter === "all"} onClick={() => setFilter("all")}>{ut("All activity")} <span>{notifications.length}</span></button>
+            <button type="button" aria-pressed={filter === "unread"} onClick={() => setFilter("unread")}>{ut("Unread")} <span>{unreadCount}</span></button>
           </div>
           <div className="notifications-actions">
             <button type="button" disabled={!unreadCount || busy} onClick={markAllAsRead}><CheckCheck size={16} />{t("commonPages.notifMarkAllRead")}</button>
@@ -163,25 +166,26 @@ export default function Notifications() {
             </AlertDialog>
           </div>
         </div>
-        {error && <div role="alert" className="notifications-error">{error}<button type="button" onClick={() => { setLoading(true); stageClient.auth.me().then(u => fetchNotifications(u.email)).catch(err => { setError(err.message); setLoading(false); }); }}>Retry</button></div>}
-        {loading ? <div className="notifications-empty" role="status"><RefreshCw className="animate-spin" /><p>Loading notifications…</p></div> : visible.length === 0 ? <div className="notifications-empty"><Bell size={30} /><h2>{filter === "unread" ? "You're all caught up." : "Your activity starts here."}</h2><p>{filter === "unread" ? "No unread notifications. Switch to All activity to browse earlier updates." : t("commonPages.notifEmpty")}</p></div> :
-          <ul className="notifications-list">{visible.map(notif => {
+        {error && <div role="alert" className="notifications-error">{ut(error)}<button type="button" onClick={() => { setLoading(true); stageClient.auth.me().then(u => fetchNotifications(u.email)).catch(err => { setError(err.message); setLoading(false); }); }}>{ut("Retry")}</button></div>}
+        {loading ? <div className="notifications-empty" role="status"><RefreshCw className="animate-spin" /><p>{ut("Loading notifications…")}</p></div> : visible.length === 0 ? <div className="notifications-empty"><Bell size={30} /><h2>{filter === "unread" ? ut("You're all caught up.") : ut("Your activity starts here.")}</h2><p>{filter === "unread" ? ut("No unread notifications. Switch to All activity to browse earlier updates.") : t("commonPages.notifEmpty")}</p></div> :
+          <ul className="notifications-list">{visible.map(stored => {
+            const notif = localizeNotification(stored, ut.language);
             const Icon = notificationIcon(notif.type);
             return <li key={notif.id} className={`notification-row ${notif.read ? "is-read" : "is-unread"}`}>
               <div className="notification-type" aria-hidden="true"><Icon size={20} /></div>
               <button type="button" className="notification-content" onClick={() => openNotification(notif)}>
                 <span className="notification-title">{notif.title}</span>
                 {notif.body && <span className="notification-body">{notif.body}</span>}
-                <span className="notification-time">{formatDistanceToNow(new Date(notif.created_date), { addSuffix: true })}{!notif.read && <span className="notification-unread">Unread</span>}</span>
+                <span className="notification-time">{ut.language === "nl" ? ut.relative(notif.created_date) : formatDistanceToNow(new Date(notif.created_date), { addSuffix: true })}{!notif.read && <span className="notification-unread">{ut("Unread")}</span>}</span>
               </button>
               <div className="notification-row-actions">
                 {!notif.read && <button type="button" onClick={() => markAsRead(notif)} aria-label={t("commonPages.notifMarkAsRead")} title={t("commonPages.notifMarkAsRead")}><Check size={16} /></button>}
                 <button type="button" onClick={() => deleteNotif(notif.id)} aria-label={t("commonPages.delete")} title={t("commonPages.delete")}><Trash2 size={16} /></button>
-                {notif.link && <button type="button" onClick={() => openNotification(notif)} aria-label={`Open ${notif.title}`}><ArrowUpRight size={17} /></button>}
+                {notif.link && <button type="button" onClick={() => openNotification(notif)} aria-label={ut("Open {v0}", {v0: notif.title})}><ArrowUpRight size={17} /></button>}
               </div>
             </li>;
           })}</ul>}
-        <footer className="notifications-footer">Showing your latest {notifications.length} notifications <span>Updates refresh automatically</span></footer>
+        <footer className="notifications-footer">{ut(notifications.length === 1 ? "Showing your latest {count} notification" : "Showing your latest {count} notifications", {count: notifications.length})} <span>{ut("Updates refresh automatically")}</span></footer>
       </section>
     </div>
   );

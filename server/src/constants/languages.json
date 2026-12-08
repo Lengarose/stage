@@ -18,14 +18,16 @@
     "label": "Spanish",
     "nativeLabel": "Español",
     "flag": "🇪🇸",
-    "enabled": true
+    "enabled": true,
+    "visible": false
   },
   {
     "value": "pt",
     "label": "Portuguese",
     "nativeLabel": "Português",
     "flag": "🇵🇹",
-    "enabled": true
+    "enabled": true,
+    "visible": false
   },
   {
     "value": "nl",

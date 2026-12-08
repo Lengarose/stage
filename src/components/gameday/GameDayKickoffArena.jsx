@@ -1,6 +1,6 @@
+import { useGameDayText } from "@/hooks/useGameDayText";
 import { useEffect, useState } from "react";
 import { Coins, Lock, MoreHorizontal } from "lucide-react";
-import { format } from "@/lib/momentDate";
 import { cn } from "@/lib/utils";
 import { formatSTC } from "@/lib/playerValue";
 import {
@@ -33,6 +33,7 @@ export default function GameDayKickoffArena({
   onChangeBackground,
   children,
 }) {
+  const gt = useGameDayText();
   const [now, setNow] = useState(() => new Date());
   const isLive = status === "in_progress" && !scorePending && !["Admin review", "Disputed result", "Result overdue"].includes(statusLabel);
   const isFinished = status === "completed" || status === "forfeit";
@@ -73,7 +74,7 @@ export default function GameDayKickoffArena({
             </p>
             {date ? (
               <p className={cn("mt-1 text-[11px] uppercase tracking-[0.18em]", hasCustomBackground ? gameDayMutedOnBg : "text-white/55")}>
-                {format(date, "EEEE d MMMM · HH:mm")}
+                {gt.date(date, {weekday:"long",day:"numeric",month:"long",hour:"2-digit",minute:"2-digit"})}
               </p>
             ) : null}
           </div>
@@ -86,12 +87,12 @@ export default function GameDayKickoffArena({
                 !isLive && !isFinished && "bg-white/12 text-[#eef3fb] ring-1 ring-white/35",
               )}
             >
-              {statusLabel}
+              {gt(statusLabel)}
             </span>
             {onChangeBackground ? (
               <button
                 type="button"
-                aria-label="Change Match Details background"
+                aria-label={gt("Change Match Details background")}
                 onClick={onChangeBackground}
                 className="flex h-8 w-8 shrink-0 items-center justify-center border border-white/15 bg-black/35 text-white/65 transition hover:border-[#f8fbff]/60 hover:bg-[#d8dee8]/15 hover:text-white"
               >
@@ -106,7 +107,7 @@ export default function GameDayKickoffArena({
             name={homeName}
             logo={homeLogo}
             you={homeYou}
-            youLabel={homeLabel}
+            youLabel={gt(homeLabel)}
             align="right"
             onCustomBg={hasCustomBackground}
           />
@@ -126,14 +127,14 @@ export default function GameDayKickoffArena({
                 <span className="font-heading text-sm font-black tracking-widest text-white/85 sm:text-base">VS</span>
               </div>
             )}
-            {scorePending && <p className="text-center text-xs text-cyan-200">Proposed score</p>}
+            {scorePending && <p className="text-center text-xs text-cyan-200">{gt("Proposed score")}</p>}
           </div>
 
           <Side
             name={awayName}
             logo={awayLogo}
             you={awayYou}
-            youLabel={awayLabel}
+            youLabel={gt(awayLabel)}
             align="left"
             onCustomBg={hasCustomBackground}
           />
@@ -141,9 +142,9 @@ export default function GameDayKickoffArena({
 
         {countdown && !countdown.started ? (
           <div className="mt-4 flex justify-center gap-5 sm:gap-8">
-            <ClockCell value={formatBroadcastUnit(countdown.hours)} label="Hours" />
-            <ClockCell value={padClock(countdown.minutes)} label="Mins" />
-            <ClockCell value={padClock(countdown.seconds)} label="Secs" />
+            <ClockCell value={formatBroadcastUnit(countdown.hours)} label={gt("Hours")} />
+            <ClockCell value={padClock(countdown.minutes)} label={gt("Mins")} />
+            <ClockCell value={padClock(countdown.seconds)} label={gt("Secs")} />
           </div>
         ) : null}
 
@@ -151,7 +152,7 @@ export default function GameDayKickoffArena({
           <div className="mx-auto mt-5 flex max-w-lg items-center justify-center gap-3 rounded-sm border border-white/25 bg-black/55 px-4 py-2.5 text-white backdrop-blur-sm shadow-[0_0_28px_-20px_rgba(0,0,0,0.9)]">
             <Coins className="h-4 w-4 shrink-0" />
             <p className="font-heading text-xs font-black uppercase tracking-[0.18em] sm:text-sm">
-              {formatSTC(wagerStc)} · pot {formatSTC(Number(wagerStc) * 2)}
+              {formatSTC(wagerStc)}{" "}{gt("· pot")}{" "}{formatSTC(Number(wagerStc) * 2)}
             </p>
             {wagerLocked ? <Lock className="h-3.5 w-3.5 shrink-0 text-[#dbe4ef]/80" /> : null}
           </div>

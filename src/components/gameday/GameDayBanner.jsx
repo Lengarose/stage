@@ -1,8 +1,10 @@
+import { useGameDayText } from "@/hooks/useGameDayText";
 import { useEffect, useState } from "react";
 import { Pause, Play } from "lucide-react";
 import { GAME_DAY_BANNER_DESCRIPTION, getGameDayBannerInterval, getGameDayBannerSlides } from "@/lib/gameDayBanner";
 
 export default function GameDayBanner({ config, children }) {
+  const gt = useGameDayText();
   const slides = getGameDayBannerSlides(config);
   const [activeIndex, setActiveIndex] = useState(0);
   const [paused, setPaused] = useState(false);
@@ -61,18 +63,18 @@ export default function GameDayBanner({ config, children }) {
 
 
       <div className="gd-intro-copy">
-        <p className="gd-eyebrow">STAGE / YOUR MATCHDAY HQ</p>
+        <p className="gd-eyebrow">{gt("STAGE / YOUR MATCHDAY HQ")}</p>
         <h1 id="gameday-title">GameDay<span>.</span></h1>
-        <p>{GAME_DAY_BANNER_DESCRIPTION}</p>
+        <p>{gt(GAME_DAY_BANNER_DESCRIPTION)}</p>
       </div>
       <div className="gd-intro-tools">
         {slides.length > 1 ? (
-          <div className="flex items-center" role="group" aria-label="Banner slideshow controls">
+          <div className="flex items-center" role="group" aria-label={gt("Banner slideshow controls")}>
             {slides.map((slide, index) => (
               <button
                 key={`${index}:${slide.url}`}
                 type="button"
-                aria-label={`Show banner ${index + 1} of ${slides.length}`}
+                aria-label={gt("Show banner {number} of {total}", {number:index+1,total:slides.length})}
                 aria-pressed={index === currentIndex}
                 onClick={() => setActiveIndex(index)}
                 className="flex h-11 w-8 items-center justify-center rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300"
@@ -81,7 +83,7 @@ export default function GameDayBanner({ config, children }) {
               </button>
             ))}
             {!reducedMotion && (
-              <button type="button" aria-label={paused ? "Play banner slideshow" : "Pause banner slideshow"} onClick={() => setPaused(value => !value)} className="flex h-11 w-11 items-center justify-center rounded text-white/80 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300">
+              <button type="button" aria-label={paused ? gt("Play banner slideshow") : gt("Pause banner slideshow")} onClick={() => setPaused(value => !value)} className="flex h-11 w-11 items-center justify-center rounded text-white/80 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300">
                 {paused ? <Play className="h-3.5 w-3.5" /> : <Pause className="h-3.5 w-3.5" />}
               </button>
             )}

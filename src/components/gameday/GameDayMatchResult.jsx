@@ -1,3 +1,5 @@
+import { localizedSideClaim } from "@/lib/gameDayLocalization";
+import { useGameDayText } from "@/hooks/useGameDayText";
 import { useState, useEffect, useRef, useId } from "react";
 import { stageClient } from "@/api/stageClient";
 import { Target, Zap, Star, CheckCircle2, Plus, Trash2, Upload, Lock } from "lucide-react";
@@ -7,7 +9,6 @@ import { cn } from "@/lib/utils";
 import {
   evidenceRequired,
   fixtureScoreFromSubmission,
-  formatSideClaim,
   isClubGameDayMatch,
   parseMatchSubmission,
   resultSnapshot,
@@ -25,6 +26,7 @@ import {
  * Player ratings are still entered individually.
  */
 export default function GameDayMatchResult({ game, myClub, myPlayer, isHomeTeam, allowEitherInitial = false, onSubmitted, onBeforeSubmit, onBusyChange, onConflict }) {
+  const gt = useGameDayText();
   const isClubMatch   = isClubGameDayMatch(game);
   const [homeScore,   setHomeScore]   = useState(0);
   const [awayScore,   setAwayScore]   = useState(0);
@@ -428,63 +430,55 @@ export default function GameDayMatchResult({ game, myClub, myPlayer, isHomeTeam,
       <div className="flex items-center gap-3 px-3 py-3 rounded-lg bg-success/10 border border-success/30">
         <CheckCircle2 className="w-4 h-4 text-success shrink-0" />
         <div>
-          <p className="text-xs font-semibold text-success">Result submitted!</p>
-          <p className="text-[11px] text-muted-foreground mt-0.5">
-            Waiting for the other {isClubMatch ? "team" : "player"} to confirm the result.
-          </p>
+          <p className="text-xs font-semibold text-success">{gt("Result submitted!")}</p>
+          <p className="text-[11px] text-muted-foreground mt-0.5">{gt(isClubMatch?"Waiting for the other team to confirm the result.":"Waiting for the other player to confirm the result.")}</p>
         </div>
       </div>
     );
   }
 
   if (awayLockedWaiting) {
-    const homeLabel = game.home_club_name || game.home_player_name || "the home side";
+    const homeLabel = game.home_club_name || game.home_player_name || gt("the home side");
     return (
       <div className="flex items-center gap-3 px-3 py-3 rounded-lg bg-secondary/40 border border-border">
         <Lock className="w-4 h-4 text-muted-foreground shrink-0" />
         <div>
-          <p className="text-xs font-semibold text-foreground">Waiting for {homeLabel} to submit</p>
-          <p className="text-[11px] text-muted-foreground mt-0.5">
-            The {isClubMatch ? "home team" : "home player"} reports the result first.
-            You'll be able to confirm the result once they've submitted.
-          </p>
+          <p className="text-xs font-semibold text-foreground">{gt("Waiting for {name} to submit",{name:homeLabel})}</p>
+          <p className="text-[11px] text-muted-foreground mt-0.5">{gt(isClubMatch?"The home team reports the result first. You can confirm once they have submitted.":"The home player reports the result first. You can confirm once they have submitted.")}</p>
         </div>
       </div>
     );
   }
 
   if (loadingPlayers) {
-    return <div className="text-xs text-muted-foreground p-2">Loading squad…</div>;
+    return <div className="text-xs text-muted-foreground p-2">{gt("Loading squad…")}</div>;
   }
 
   return (
     <div className="space-y-4 p-1">
       <p className="text-xs font-semibold text-foreground uppercase tracking-wider">
         {reviewMode
-          ? "Review proposed correction"
+          ? gt("Review proposed correction")
           : confirmMode
-            ? "Confirm Result"
+            ? gt("Confirm Result")
             : amendMode
-              ? `Update Result (${isHomeTeam ? "Home" : "Away"})`
+              ? gt("Update Result ({side})", {side:gt(isHomeTeam?"Home":"Away")})
               : correcting
-                ? "Proposed correction"
-                : `Full Time — Submit Result (${isHomeTeam ? "Home" : "Away"})`}
+                ? gt("Proposed correction")
+                : gt("Full Time — Submit Result ({side})", {side:gt(isHomeTeam?"Home":"Away")})}
       </p>
 
       {amendMode ? (
-        <div className="rounded-lg border border-cyan-300/30 bg-cyan-300/10 px-3 py-2 text-xs text-cyan-100">
-          You already submitted a result. Update the score or stats below — the opponent will confirm the new claim.
-        </div>
+        <div className="rounded-lg border border-cyan-300/30 bg-cyan-300/10 px-3 py-2 text-xs text-cyan-100">{gt("You already submitted a result. Update the score or stats below — the opponent will confirm the new claim.")}</div>
       ) : null}
 
       {confirmMode && submittedScore && (
         <div className="rounded-lg border border-[#8eeeff]/30 bg-[#8eeeff]/10 px-3 py-2 text-xs text-[#8eeeff]">
-          {(submitSide === 'home' ? game.home_club_name || game.home_player_name || 'Home' : game.away_club_name || game.away_player_name || 'Away')} submitted {formatSideClaim(submittedScore, submitSide)}. Is this result correct?
-        </div>
+          {(submitSide === 'home' ? game.home_club_name || game.home_player_name || gt("Home") : game.away_club_name || game.away_player_name || gt("Away"))}{" "}{gt("submitted")}{" "}{localizedSideClaim(submittedScore, submitSide, gt.language)}{gt(". Is this result correct?")}</div>
       )}
       {reviewMode && correctionSubmission && (
         <div className="rounded-lg border border-warning/30 bg-warning/10 px-3 py-2 text-xs text-warning">
-          {(correctionSide === 'away' ? game.away_club_name || game.away_player_name || 'Away' : game.home_club_name || game.home_player_name || 'Home')} has proposed a correction: {formatSideClaim(correctionSubmission, correctionSide)}.
+          {(correctionSide === 'away' ? game.away_club_name || game.away_player_name || gt("Away") : game.home_club_name || game.home_player_name || gt("Home"))}{" "}{gt("has proposed a correction:")}{" "}{localizedSideClaim(correctionSubmission, correctionSide, gt.language)}.
         </div>
       )}
 
@@ -493,13 +487,13 @@ export default function GameDayMatchResult({ game, myClub, myPlayer, isHomeTeam,
         <div className="flex items-center gap-3">
           <div className="flex-1 text-center">
             <p className="text-[10px] text-muted-foreground mb-0.5 truncate">
-              {game.home_club_name || game.home_player_name || "Home"}
+              {game.home_club_name || game.home_player_name || gt("Home")}
             </p>
-            <p className="text-[9px] font-bold uppercase tracking-wider text-cyan-300/80 mb-1">Home goals</p>
+            <p className="text-[9px] font-bold uppercase tracking-wider text-cyan-300/80 mb-1">{gt("Home goals")}</p>
             <Input type="number" min={0} max={99} value={homeScore}
               onChange={e => {setHomeScore(e.target.value);if(isHomeTeam&&Number(e.target.value)===0)setGoalEvents([]);}}
               readOnly={confirmMode && !correcting}
-              aria-label="Home goals"
+              aria-label={gt("Home goals")}
               className={cn(
                 "text-center text-lg font-bold bg-secondary border-border h-12",
                 confirmMode && !correcting && "opacity-90 cursor-default",
@@ -508,13 +502,13 @@ export default function GameDayMatchResult({ game, myClub, myPlayer, isHomeTeam,
           <span className="text-lg font-bold text-muted-foreground pb-4">–</span>
           <div className="flex-1 text-center">
             <p className="text-[10px] text-muted-foreground mb-0.5 truncate">
-              {game.away_club_name || game.away_player_name || "Away"}
+              {game.away_club_name || game.away_player_name || gt("Away")}
             </p>
-            <p className="text-[9px] font-bold uppercase tracking-wider text-cyan-300/80 mb-1">Away goals</p>
+            <p className="text-[9px] font-bold uppercase tracking-wider text-cyan-300/80 mb-1">{gt("Away goals")}</p>
             <Input type="number" min={0} max={99} value={awayScore}
               onChange={e => {setAwayScore(e.target.value);if(!isHomeTeam&&Number(e.target.value)===0)setGoalEvents([]);}}
               readOnly={confirmMode && !correcting}
-              aria-label="Away goals"
+              aria-label={gt("Away goals")}
               className={cn(
                 "text-center text-lg font-bold bg-secondary border-border h-12",
                 confirmMode && !correcting && "opacity-90 cursor-default",
@@ -522,49 +516,36 @@ export default function GameDayMatchResult({ game, myClub, myPlayer, isHomeTeam,
           </div>
         </div>
         {confirmMode ? (
-          <p className="text-[10px] text-muted-foreground text-center">
-            Score is locked while confirming. Use <span className="text-foreground font-semibold">Result Is Incorrect</span> to change it.
-            Enter <span className="text-foreground font-semibold">{isHomeTeam ? "Home" : "Away"} Goals</span> scorer events below for your club.
-          </p>
+          <p className="text-[10px] text-muted-foreground text-center">{gt("Score is locked while confirming. Use")}{" "}<span className="text-foreground font-semibold">{gt("Result Is Incorrect")}</span>{" "}{gt("to change it. Enter")}{" "}<span className="text-foreground font-semibold">{isHomeTeam ? gt("Home") : gt("Away")}{" "}{gt("Goals")}</span>{" "}{gt("scorer events below for your club.")}</p>
         ) : correcting ? (
-          <p className="text-[10px] text-muted-foreground text-center">
-            Edit <span className="text-foreground font-semibold">Home goals</span> and <span className="text-foreground font-semibold">Away goals</span>, then submit your correction.
-          </p>
+          <p className="text-[10px] text-muted-foreground text-center">{gt("Edit")}{" "}<span className="text-foreground font-semibold">{gt("Home goals")}</span>{" "}{gt("and")}{" "}<span className="text-foreground font-semibold">{gt("Away goals")}</span>{gt(", then submit your correction.")}</p>
         ) : (
-          <p className="text-[10px] text-muted-foreground text-center">
-            Enter the full-time score: left = <span className="text-foreground font-semibold">Home goals</span>, right = <span className="text-foreground font-semibold">Away goals</span>.
+          <p className="text-[10px] text-muted-foreground text-center">{gt("Enter the full-time score: left =")}{" "}<span className="text-foreground font-semibold">{gt("Home goals")}</span>{gt(", right =")}{" "}<span className="text-foreground font-semibold">{gt("Away goals")}</span>.
           </p>
         )}
       </div>
 
-      {penaltyError && <p role="alert" className="text-xs text-destructive">{penaltyError}</p>}
-      {penaltyContext?.blocked && <p role="alert" className="text-xs text-destructive">{penaltyContext.reason}</p>}
-      {penaltyContext?.aggregate && <p className="text-xs text-muted-foreground">{penaltyContext.legs===2?'Aggregate':'Match'}: {penaltyContext.aggregate.home} - {penaltyContext.aggregate.away}</p>}
-      {(confirmMode || reviewMode) && penaltyChoice!=='none' && <p className="text-sm text-primary">Proposed: {game[`${penaltyChoice}_club_name`]||game[`${penaltyChoice}_player_name`]} won on penalties.</p>}
+      {penaltyError && <p role="alert" className="text-xs text-destructive">{gt(penaltyError)}</p>}
+      {penaltyContext?.blocked && <p role="alert" className="text-xs text-destructive">{gt(penaltyContext.reason)}</p>}
+      {penaltyContext?.aggregate && <p className="text-xs text-muted-foreground">{penaltyContext.legs===2?gt("Aggregate"):gt("Match")}: {penaltyContext.aggregate.home} - {penaltyContext.aggregate.away}</p>}
+      {(confirmMode || reviewMode) && penaltyChoice!=='none' && <p className="text-sm text-primary">{gt("Proposed:")}{" "}{game[`${penaltyChoice}_club_name`]||game[`${penaltyChoice}_player_name`]}{" "}{gt("won on penalties.")}</p>}
       {allowPens && !confirmMode && !reviewMode && (
         <div className="space-y-2">
-          <button type="button" onClick={()=>setPenaltyOpen(value=>!value)} aria-expanded={penaltyOpen} className="min-h-11 text-sm font-semibold text-primary">Won on penalties</button>
+          <button type="button" onClick={()=>setPenaltyOpen(value=>!value)} aria-expanded={penaltyOpen} className="min-h-11 text-sm font-semibold text-primary">{gt("Won on penalties")}</button>
           {penaltyOpen && ["home","away"].map(value => (
             <label key={value} className="flex items-center gap-2 text-xs">
               <input type="radio" name="penalty-outcome" checked={penaltyChoice === value} onChange={() => setPenaltyChoice(value)} />
-              {game[`${value}_club_name`]||game[`${value}_player_name`]||value} won on penalties
-            </label>
+              {game[`${value}_club_name`]||game[`${value}_player_name`]||value}{" "}{gt("won on penalties")}</label>
           ))}
         </div>
       )}
 
       {isClubMatch && (
         <div className="space-y-2">
-          <p className="text-[10px] uppercase tracking-widest text-muted-foreground font-semibold">
-            Players Who Played
-          </p>
-          <p className="text-[10px] text-muted-foreground">
-            Tick who actually played for your club ({isHomeTeam ? "Home" : "Away"}). Pre-match lineups are only a suggestion.
-          </p>
+          <p className="text-[10px] uppercase tracking-widest text-muted-foreground font-semibold">{gt("Players Who Played")}</p>
+          <p className="text-[10px] text-muted-foreground">{gt("Tick who actually played for your club (")}{isHomeTeam ? gt("Home") : gt("Away")}{gt("). Pre-match lineups are only a suggestion.")}</p>
           {seatedPlayers.length === 0 ? (
-            <p className="rounded-lg border border-warning/30 bg-warning/10 px-3 py-2 text-[11px] text-warning">
-              No squad players found for your club. Open Club → Squad and make sure players are signed, then refresh GameDay.
-            </p>
+            <p className="rounded-lg border border-warning/30 bg-warning/10 px-3 py-2 text-[11px] text-warning">{gt("No squad players found for your club. Open Club → Squad and make sure players are signed, then refresh GameDay.")}</p>
           ) : (
             seatedPlayers.map((p) => (
               <label key={p.id} className="flex items-center gap-2 text-xs">
@@ -593,23 +574,21 @@ export default function GameDayMatchResult({ game, myClub, myPlayer, isHomeTeam,
         <div className="space-y-2">
           <div className="flex items-center justify-between">
             <p className="text-[10px] uppercase tracking-widest text-muted-foreground font-semibold">
-              {isHomeTeam ? "Home" : "Away"} Goals — scorer events ({goalCount}/{myScore})
+              {isHomeTeam ? gt("Home") : gt("Away")}{" "}{gt("Goals — scorer events (")}{goalCount}/{myScore})
             </p>
             {goalsMismatch && (
               <span className="text-[9px] text-warning font-semibold">
-                {goalCount < myScore ? `${myScore - goalCount} goal${myScore - goalCount !== 1 ? "s" : ""} missing` : `${goalCount - myScore} extra`}
+                {goalCount < myScore ? gt(myScore-goalCount===1?"{count} goal missing":"{count} goals missing",{count:myScore-goalCount}) : gt("{count} extra",{count:goalCount-myScore})}
               </span>
             )}
           </div>
-          <p className="text-[10px] text-muted-foreground">
-            Add one event per goal your club scored ({myScore}). This is where you assign scorers and assists — not the score boxes above.
-          </p>
+          <p className="text-[10px] text-muted-foreground">{gt("Add one event per goal your club scored (")}{myScore}{gt("). This is where you assign scorers and assists — not the score boxes above.")}</p>
 
           {goalEvents.map((ev, idx) => (
             <div key={idx} className="result-goal-card bg-secondary/40 border border-border p-3 space-y-2">
               <div className="flex items-center justify-between">
-                <p className="text-[10px] font-bold text-foreground uppercase tracking-wider">Goal {idx + 1}</p>
-                <button type="button" aria-label={`Remove goal ${idx + 1}`} onClick={() => removeGoalEvent(idx)} className="p-1 text-muted-foreground hover:text-destructive transition-colors">
+                <p className="text-[10px] font-bold text-foreground uppercase tracking-wider">{gt("Goal")}{" "}{idx + 1}</p>
+                <button type="button" aria-label={gt("Remove goal {number}",{number:idx+1})} onClick={() => removeGoalEvent(idx)} className="p-1 text-muted-foreground hover:text-destructive transition-colors">
                   <Trash2 className="w-3.5 h-3.5" />
                 </button>
               </div>
@@ -617,7 +596,7 @@ export default function GameDayMatchResult({ game, myClub, myPlayer, isHomeTeam,
               <div className="grid grid-cols-3 gap-2">
                 {/* Minute */}
                 <div>
-                  <label className="text-[9px] uppercase tracking-wider text-muted-foreground mb-1 block">Minute</label>
+                  <label className="text-[9px] uppercase tracking-wider text-muted-foreground mb-1 block">{gt("Minute")}</label>
                   <Input type="number" min={1} max={120} placeholder="45"
                     value={ev.minute}
                     onChange={e => updateGoalEvent(idx, "minute", e.target.value)}
@@ -627,12 +606,11 @@ export default function GameDayMatchResult({ game, myClub, myPlayer, isHomeTeam,
                 {/* Scorer */}
                 <div className="col-span-2">
                   <label className="text-[9px] uppercase tracking-wider text-muted-foreground mb-1 flex items-center gap-1">
-                    <Target className="w-3 h-3" /> Scorer
-                  </label>
-                  <select aria-label={`Scorer for goal ${idx + 1}`} className="result-player-select" value={ev.scorer_kind==="ai"?"__ai":ev.scorer_kind==="own_goal"?"__own_goal":ev.scorer_player_id} onChange={e => updateGoalEvent(idx, "scorer_player_id", e.target.value)}>
-                    <option value="" disabled>Select player</option>
-                    <option value="__ai">AI player</option>
-                    <option value="__own_goal">Own goal — credited to this team</option>
+                    <Target className="w-3 h-3" />{" "}{gt("Scorer")}</label>
+                  <select aria-label={gt("Scorer for goal {number}",{number:idx+1})} className="result-player-select" value={ev.scorer_kind==="ai"?"__ai":ev.scorer_kind==="own_goal"?"__own_goal":ev.scorer_player_id} onChange={e => updateGoalEvent(idx, "scorer_player_id", e.target.value)}>
+                    <option value="" disabled>{gt("Select player")}</option>
+                    <option value="__ai">{gt("AI player")}</option>
+                    <option value="__own_goal">{gt("Own goal — credited to this team")}</option>
                     {seatedPlayers.filter(p=>playedIds.has(String(p.id))).map(p => <option key={p.id} value={p.id}>{p.gamertag}</option>)}
                   </select>
                 </div>
@@ -642,20 +620,20 @@ export default function GameDayMatchResult({ game, myClub, myPlayer, isHomeTeam,
                 {/* Assist */}
                 <div className="col-span-2">
                   <label className="text-[9px] uppercase tracking-wider text-muted-foreground mb-1 flex items-center gap-1">
-                    <Zap className="w-3 h-3" /> Assist <span className="normal-case font-normal">(opt.)</span>
+                    <Zap className="w-3 h-3" />{" "}{gt("Assist")}{" "}<span className="normal-case font-normal">{gt("(opt.)")}</span>
                   </label>
-                  <select aria-label={`Assist for goal ${idx + 1}`} className="result-player-select" disabled={ev.scorer_kind==="own_goal"} value={ev.assist_kind==="ai"?"__ai":ev.assist_player_id || "none"} onChange={e => updateGoalEvent(idx, "assist_player_id", e.target.value === "none" ? "" : e.target.value)}>
-                    <option value="none">No assist</option>
-                    <option value="__ai">AI player</option>
+                  <select aria-label={gt("Assist for goal {number}",{number:idx+1})} className="result-player-select" disabled={ev.scorer_kind==="own_goal"} value={ev.assist_kind==="ai"?"__ai":ev.assist_player_id || "none"} onChange={e => updateGoalEvent(idx, "assist_player_id", e.target.value === "none" ? "" : e.target.value)}>
+                    <option value="none">{gt("No assist")}</option>
+                    <option value="__ai">{gt("AI player")}</option>
                     {seatedPlayers.filter(p=>playedIds.has(String(p.id))&&p.id!==ev.scorer_player_id).map(p=><option key={p.id} value={p.id}>{p.gamertag}</option>)}
                   </select>
                 </div>
 
                 {/* Penalty toggle */}
                 <div className="flex flex-col">
-                  <label className="text-[9px] uppercase tracking-wider text-muted-foreground mb-1 block">Pen?</label>
+                  <label className="text-[9px] uppercase tracking-wider text-muted-foreground mb-1 block">{gt("Pen?")}</label>
                   <button
-                    type="button" aria-label={`Goal ${idx + 1} is a penalty`} aria-pressed={ev.is_penalty}
+                    type="button" aria-label={gt("Goal {number} is a penalty",{number:idx+1})} aria-pressed={ev.is_penalty}
                     onClick={() => updateGoalEvent(idx, "is_penalty", !ev.is_penalty)}
                     className={cn(
                       "h-7 rounded border text-[10px] font-bold transition-colors",
@@ -672,8 +650,7 @@ export default function GameDayMatchResult({ game, myClub, myPlayer, isHomeTeam,
           <Button type="button" size="sm" variant="outline" onClick={addGoalEvent}
             disabled={goalCount >= myScore}
             className="w-full h-7 text-xs border-dashed border-border text-muted-foreground hover:text-foreground gap-1.5">
-            <Plus className="w-3.5 h-3.5" />
-            Add Goal Event{goalCount >= myScore && " (score reached)"}
+            <Plus className="w-3.5 h-3.5" />{gt("Add Goal Event")}{goalCount >= myScore && gt(" (score reached)")}
           </Button>
         </div>
       )}
@@ -681,8 +658,7 @@ export default function GameDayMatchResult({ game, myClub, myPlayer, isHomeTeam,
       {/* ── Player Ratings — club mode ── */}
       {isClubMatch && seatedPlayers.filter((p) => playedIds.has(String(p.id))).length > 0 && (
         <div className="space-y-2">
-          <p className="text-[10px] uppercase tracking-widest text-muted-foreground font-semibold">
-            Player Ratings ({playedIds.size})
+          <p className="text-[10px] uppercase tracking-widest text-muted-foreground font-semibold">{gt("Player Ratings (")}{playedIds.size})
           </p>
           {seatedPlayers.filter((p) => playedIds.has(String(p.id))).map(p => {
             const derived  = derivePlayerStats();
@@ -702,21 +678,19 @@ export default function GameDayMatchResult({ game, myClub, myPlayer, isHomeTeam,
                 </div>
                 <div>
                   <label className="text-[9px] uppercase tracking-wider text-muted-foreground flex items-center gap-1 mb-1">
-                    <Star className="w-3 h-3" /> Rating (1–10)
-                  </label>
-                  <Input aria-label={`Rating for ${p.gamertag}`} type="number" min={1} max={10} step={0.5}
+                    <Star className="w-3 h-3" />{" "}{gt("Rating (1–10)")}</label>
+                  <Input aria-label={gt("Rating for {name}",{name:p.gamertag})} type="number" min={1} max={10} step={0.5}
                     value={ratings[p.id] ?? ""}
-                    placeholder="Not rated"
+                    placeholder={gt("Not rated")}
                     onChange={e => setRatings(prev => ({ ...prev, [p.id]: e.target.value }))}
                     className="h-7 text-center text-xs bg-background border-border p-1" />
-                  <label className="mt-2 block text-xs">Position played
-                    <select aria-label={`Position played by ${p.gamertag}`} value={matchPositions[p.id] || ""} onChange={e => setMatchPositions(prev => ({ ...prev, [p.id]: e.target.value }))} className="mt-1 w-full border border-border bg-background p-2">
-                      <option value="">Not recorded</option>
+                  <label className="mt-2 block text-xs">{gt("Position played")}<select aria-label={gt("Position played by {name}",{name:p.gamertag})} value={matchPositions[p.id] || ""} onChange={e => setMatchPositions(prev => ({ ...prev, [p.id]: e.target.value }))} className="mt-1 w-full border border-border bg-background p-2">
+                      <option value="">{gt("Not recorded")}</option>
                       {["GK", "CB", "LB", "RB", "LWB", "RWB", "CDM", "CM", "CAM", "LM", "RM", "LW", "RW", "CF", "ST"].map(pos => <option key={pos}>{pos}</option>)}
                     </select>
                   </label>
-                  {matchPositions[p.id] === "GK" && <label className="mt-2 flex items-center gap-2 text-xs"><input type="checkbox" checked={Boolean(fullMatchKeepers[p.id])} onChange={e => setFullMatchKeepers(prev => ({ ...prev, [p.id]: e.target.checked }))} />Goalkeeper for the full match</label>}
-                  <label className="mt-2 flex items-center gap-2 text-xs"><input type="checkbox" checked={motmId === String(p.id)} onChange={e => setMotmId(e.target.checked ? String(p.id) : "")} />Player of the Match award</label>
+                  {matchPositions[p.id] === "GK" && <label className="mt-2 flex items-center gap-2 text-xs"><input type="checkbox" checked={Boolean(fullMatchKeepers[p.id])} onChange={e => setFullMatchKeepers(prev => ({ ...prev, [p.id]: e.target.checked }))} />{gt("Goalkeeper for the full match")}</label>}
+                  <label className="mt-2 flex items-center gap-2 text-xs"><input type="checkbox" checked={motmId === String(p.id)} onChange={e => setMotmId(e.target.checked ? String(p.id) : "")} />{gt("Player of the Match award")}</label>
                 </div>
               </div>
             );
@@ -726,8 +700,7 @@ export default function GameDayMatchResult({ game, myClub, myPlayer, isHomeTeam,
 
       {/* ── Proof screenshot ── */}
       <div>
-        <p className="text-[10px] uppercase tracking-widest text-muted-foreground font-semibold mb-1.5">
-          Proof Screenshot {needsEvidence ? <span className="normal-case font-normal">(required)</span> : <span className="normal-case font-normal">(optional for Arrange Game)</span>}
+        <p className="text-[10px] uppercase tracking-widest text-muted-foreground font-semibold mb-1.5">{gt("Proof Screenshot")}{" "}{needsEvidence ? <span className="normal-case font-normal">{gt("(required)")}</span> : <span className="normal-case font-normal">{gt("(optional for Arrange Game)")}</span>}
         </p>
         <input id={proofInputId} ref={proofInputRef} type="file" accept="image/*" className="sr-only" disabled={uploadingProof} onChange={handleProofChange} />
         <label
@@ -741,28 +714,22 @@ export default function GameDayMatchResult({ game, myClub, myPlayer, isHomeTeam,
           )}
         >
           <Upload className="w-3.5 h-3.5" />
-          {uploadingProof ? "Uploading…" : proofUrl ? "Screenshot uploaded ✓" : "Attach screenshot"}
+          {uploadingProof ? gt("Uploading…") : proofUrl ? gt("Screenshot uploaded ✓") : gt("Attach screenshot")}
         </label>
         {!proofUrl && needsEvidence && (
-          <p className="mt-1.5 text-[10px] text-warning">Upload screenshot proof before submitting.</p>
+          <p className="mt-1.5 text-[10px] text-warning">{gt("Upload screenshot proof before submitting.")}</p>
         )}
       </div>
 
       {reviewMode && (
         <div className="grid gap-2 sm:grid-cols-2">
-          <Button type="button" onClick={() => submit("accept_correction")} disabled={submitting} className="w-full bg-success text-white">
-            Accept Correction
-          </Button>
-          <Button type="button" variant="outline" onClick={() => submit("dispute_result")} disabled={submitting || !proofUrl} className="w-full">
-            Dispute Result
-          </Button>
+          <Button type="button" onClick={() => submit("accept_correction")} disabled={submitting} className="w-full bg-success text-white">{gt("Accept Correction")}</Button>
+          <Button type="button" variant="outline" onClick={() => submit("dispute_result")} disabled={submitting || !proofUrl} className="w-full">{gt("Dispute Result")}</Button>
         </div>
       )}
       {confirmMode && (
         <div className="grid gap-2 sm:grid-cols-2">
-          <Button type="button" onClick={() => submit("confirm_result")} disabled={submitting || goalsIncomplete || noPlayersSelected} className="w-full bg-success text-white gap-2">
-            Confirm Result
-          </Button>
+          <Button type="button" onClick={() => submit("confirm_result")} disabled={submitting || goalsIncomplete || noPlayersSelected} className="w-full bg-success text-white gap-2">{gt("Confirm Result")}</Button>
           <Button
             type="button"
             variant="outline"
@@ -773,33 +740,31 @@ export default function GameDayMatchResult({ game, myClub, myPlayer, isHomeTeam,
             }}
             disabled={submitting}
             className="w-full"
-          >
-            Result Is Incorrect
-          </Button>
+          >{gt("Result Is Incorrect")}</Button>
         </div>
       )}
       {!reviewMode && !confirmMode && (
       <Button type="button" onClick={() => submit(correcting ? "propose_correction" : amendMode ? "amend_result" : "submit_result")} disabled={submitting || uploadingProof || (needsEvidence && !proofUrl) || goalsIncomplete || noPlayersSelected} className="w-full bg-success text-white gap-2 disabled:opacity-50">
         {submitting
           ? <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
-          : <><CheckCircle2 className="w-4 h-4" /> {amendMode ? "Update Result" : "Submit Result"}</>
+          : <><CheckCircle2 className="w-4 h-4" /> {amendMode ? gt("Update Result") : gt("Submit Result")}</>
         }
       </Button>
       )}
       {submitError && (
-        <p className="text-[11px] text-destructive text-center">{submitError}</p>
+        <p className="text-[11px] text-destructive text-center">{gt(submitError)}</p>
       )}
       {!reviewMode && !confirmMode && (
       <p className="text-[10px] text-muted-foreground text-center">
         {correcting
-          ? "Enter the score you believe is correct. No screenshot is required at this step."
+          ? gt("Enter the score you believe is correct. No screenshot is required at this step.")
           : amendMode
-            ? "Saving updates the claim the opponent must confirm. Previous confirmation wait restarts."
+            ? gt("Saving updates the claim the opponent must confirm. Previous confirmation wait restarts.")
             : allowEitherInitial
-              ? "After full time, either club may submit if no proposal exists. Include screenshot proof; the opponent reviews your proposal."
+              ? gt("After full time, either club may submit if no proposal exists. Include screenshot proof; the opponent reviews your proposal.")
               : isHomeTeam
-              ? `As the home ${isClubMatch ? "team" : "player"}, you submit the result first.`
-              : "Confirm the submitted score, or mark it incorrect and propose a correction."}
+              ? gt(isClubMatch?"As the home team, you submit the result first.":"As the home player, you submit the result first.")
+              : gt("Confirm the submitted score, or mark it incorrect and propose a correction.")}
       </p>
       )}
     </div>

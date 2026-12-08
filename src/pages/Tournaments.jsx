@@ -1,3 +1,4 @@
+import { useCompetitionText } from '@/hooks/useCompetitionText';
 import '@/components/tournament/tournamentDarkRed.css';
 import '@/components/tournament/tournamentHub.css';
 import TournamentHubHero from '@/components/tournament/TournamentHubHero';
@@ -51,6 +52,7 @@ function cleanCountryName(name) {
 }
 
 export default function Tournaments() {
+  const ct = useCompetitionText();
   const { t, language } = useTranslation();
   const [createdTournament, setCreatedTournament] = useState(null);
   const [tournaments, setTournaments] = useState([]);
@@ -151,7 +153,7 @@ export default function Tournaments() {
       setForm(f => ({ ...f, banner_url: file_url }));
       setBannerPreview(file_url);
     } catch(error) {
-      await swalAlert(error.message || 'The banner could not be uploaded. Please try again.');
+      await swalAlert(ct(error.message || 'The banner could not be uploaded. Please try again.'));
     } finally {
       setUploadingBanner(false);
     }
@@ -200,7 +202,7 @@ export default function Tournaments() {
       load();
     } catch (err) {
       console.error("createTournament error:", err);
-      await swalAlert("Failed to create tournament: " + (err?.message || "Unknown error"));
+      await swalAlert(ct("Failed to create tournament: " + (err?.message || "Unknown error")));
     } finally {
       setCreating(false);
     }
@@ -236,12 +238,12 @@ export default function Tournaments() {
     <div className="tournament-hub" style={{'--th-accent':TOURNAMENT_HUB_ACCENTS[presentation.accent]}}>
       <TournamentHubHero presentation={presentation} openCount={openCount} liveCount={liveCount} canCreate={canCreate} onCreate={()=>setDialogOpen(true)} onRules={()=>setRulesOpen(true)}/>
       <main id="tournament-directory" className="th-directory">
-        <nav aria-label="Tournament views" className="th-tabs">{[{id:'all',label:'Discover'},{id:'open',label:'Open entries'},{id:'live',label:'Live'},{id:'mine',label:'My tournaments'},{id:'completed',label:'Completed'},{id:'archive',label:'Archive'}].map(tab=><button type="button" key={tab.id} aria-pressed={hubView===tab.id} onClick={()=>setHubView(tab.id)}>{tab.label}</button>)}</nav>
+        <nav aria-label={ct("Tournament views")} className="th-tabs">{[{id:'all',label:'Discover'},{id:'open',label:'Open entries'},{id:'live',label:'Live'},{id:'mine',label:'My tournaments'},{id:'completed',label:'Completed'},{id:'archive',label:'Archive'}].map(tab=><button type="button" key={tab.id} aria-pressed={hubView===tab.id} onClick={()=>setHubView(tab.id)}>{ct(tab.label)}</button>)}</nav>
         {presentationNotice&&<p className="th-notice">{presentationNotice}</p>}
-        {loadError?<div role="alert" className="th-empty"><p>{loadError}</p><button type="button" onClick={load} className="th-primary mt-4">Retry loading</button></div>:hubView==='archive'?<TournamentArchive/>:<>
-          <div className="th-filters"><input aria-label="Search tournaments" placeholder="Search tournaments, hosts or regions" value={search} onChange={e=>setSearch(e.target.value)}/><select aria-label="Tournament participants" value={participantFilter} onChange={e=>setParticipantFilter(e.target.value)}><option value="all">Clubs & players</option><option value="club">Club tournaments</option><option value="player">Player tournaments</option></select><select aria-label="Tournament organizer" value={organizerFilter} onChange={e=>setOrganizerFilter(e.target.value)}><option value="all">All organizers</option><option value="stage">By STAGE</option><option value="community">Community</option></select><select aria-label="Tournament format" value={formatFilter} onChange={e=>setFormatFilter(e.target.value)}><option value="all">All formats</option>{Object.entries(TYPE_LABEL).map(([value,label])=><option key={value} value={value}>{label}</option>)}</select></div>
-          <div className="th-directory-heading"><h2>{hubView==='mine'?'Your competition desk':hubView==='live'?'On the pitch now':hubView==='completed'?'The final whistle':'Find your next challenge'}</h2><p>{visible.length} {visible.length===1?'tournament':'tournaments'} · Review the schedule and rules before entry</p></div>
-          {visible.length?<TournamentGrid tournaments={visible} trophyItems={trophyItems}/>:<div className="th-empty"><Trophy className="mx-auto mb-4 opacity-40" size={32}/><p>{hubView==='mine'?'Your entered and organized tournaments will appear here.':'No tournaments match these filters.'}</p><button type="button" className="th-text mt-3" onClick={()=>{setSearch('');setParticipantFilter('all');setOrganizerFilter('all');setFormatFilter('all');setHubView('all');}}>Explore all tournaments →</button></div>}
+        {loadError?<div role="alert" className="th-empty"><p>{loadError}</p><button type="button" onClick={load} className="th-primary mt-4">{ct("Retry loading")}</button></div>:hubView==='archive'?<TournamentArchive/>:<>
+          <div className="th-filters"><input aria-label={ct("Search tournaments")} placeholder={ct("Search tournaments, hosts or regions")} value={search} onChange={e=>setSearch(e.target.value)}/><select aria-label={ct("Tournament participants")} value={participantFilter} onChange={e=>setParticipantFilter(e.target.value)}><option value="all">{ct("Clubs & players")}</option><option value="club">{ct("Club tournaments")}</option><option value="player">{ct("Player tournaments")}</option></select><select aria-label={ct("Tournament organizer")} value={organizerFilter} onChange={e=>setOrganizerFilter(e.target.value)}><option value="all">{ct("All organizers")}</option><option value="stage">{ct("By STAGE")}</option><option value="community">{ct("Community")}</option></select><select aria-label={ct("Tournament format")} value={formatFilter} onChange={e=>setFormatFilter(e.target.value)}><option value="all">{ct("All formats")}</option>{Object.entries(TYPE_LABEL).map(([value,label])=><option key={value} value={value}>{ct(label)}</option>)}</select></div>
+          <div className="th-directory-heading"><h2>{hubView==='mine'?ct('Your competition desk'):hubView==='live'?ct('On the pitch now'):hubView==='completed'?ct('The final whistle'):ct('Find your next challenge')}</h2><p>{visible.length} {visible.length===1?ct('tournament'):ct('tournaments')} {ct("· Review the schedule and rules before entry")}</p></div>
+          {visible.length?<TournamentGrid tournaments={visible} trophyItems={trophyItems}/>:<div className="th-empty"><Trophy className="mx-auto mb-4 opacity-40" size={32}/><p>{hubView==='mine'?ct('Your entered and organized tournaments will appear here.'):ct('No tournaments match these filters.')}</p><button type="button" className="th-text mt-3" onClick={()=>{setSearch('');setParticipantFilter('all');setOrganizerFilter('all');setFormatFilter('all');setHubView('all');}}>{ct("Explore all tournaments →")}</button></div>}
         </>}
       </main>
 
@@ -257,13 +259,13 @@ export default function Tournaments() {
                 <Trophy className="w-5 h-5 text-cyan-200" />
               </div>
               <div>
-                <p className="font-heading text-[10px] font-black uppercase tracking-[0.22em] text-cyan-200/55">Tournament builder</p>
+                <p className="font-heading text-[10px] font-black uppercase tracking-[0.22em] text-cyan-200/55">{ct("Tournament builder")}</p>
                 <DialogTitle className="mt-1 font-heading text-xl font-black uppercase leading-none tracking-wide text-white">
                   {t("competitionFlow.createTournament")}
                 </DialogTitle>
               </div>
             </div>
-            <button type="button" aria-label="Close tournament builder" onClick={() => { resetForm(); setDialogOpen(false); }}
+            <button type="button" aria-label={ct("Close tournament builder")} onClick={() => { resetForm(); setDialogOpen(false); }}
               className="relative grid h-10 w-10 place-items-center text-cyan-100/60 transition-colors hover:text-white">
               <X className="w-5 h-5" />
             </button>
@@ -274,7 +276,7 @@ export default function Tournaments() {
             {[
               { n: 1, label: t("competitionFlow.setup") },
               { n: 2, label: "Entry Fee" },
-              { n: 3, label: "Display" },
+              { n: 3, label: ct("Display") },
             ].map(({ n, label }) => (
               <button key={n} type="button" onClick={() => setModalStep(n)}
                 className={cn(
@@ -287,7 +289,7 @@ export default function Tournaments() {
                   "inline-flex h-5 w-5 items-center justify-center rounded-full text-[9px] font-black",
                   modalStep === n ? "bg-cyan-300 text-black" : "bg-white/10 text-white/45"
                 )}>{n}</span>
-                {label}
+                {ct(label)}
                 {modalStep === n && (
                   <span className="absolute bottom-0 left-0 h-[2px] w-full bg-cyan-300 shadow-[0_0_12px_rgba(34,211,238,0.7)]" />
                 )}
@@ -316,7 +318,7 @@ export default function Tournaments() {
                             : "bg-white/[0.045] text-white/70 ring-1 ring-white/12 hover:bg-cyan-300/[0.06] hover:ring-cyan-300/25"
                         )}
                         style={tournamentDialogClip}>
-                        <p className={cn("font-heading text-lg font-black uppercase tracking-wide", form.participant_type === opt.v ? "text-cyan-100" : "text-white/85")}>{opt.label}</p>
+                        <p className={cn("font-heading text-lg font-black uppercase tracking-wide", form.participant_type === opt.v ? "text-cyan-100" : "text-white/85")}>{ct(opt.label)}</p>
                         <p className="mt-1 text-xs text-white/45">{opt.sub}</p>
                       </button>
                     ))}
@@ -344,7 +346,7 @@ export default function Tournaments() {
                         <SelectItem value="knockout">{t("commonPages.cdKnockout")}</SelectItem>
                         <SelectItem value="league">{t("commonPages.homeLeagues")}</SelectItem>
                         <SelectItem value="group_stage">{t("commonPages.cdGroupStage")}</SelectItem>
-                        <SelectItem value="swiss_ucl">Swiss UCL</SelectItem>
+                        <SelectItem value="swiss_ucl">{ct("Swiss UCL")}</SelectItem>
                       </SelectContent>
                     </Select>
                   </div>
@@ -356,7 +358,7 @@ export default function Tournaments() {
                         {maxTeamOptions.map(n => <SelectItem key={n} value={String(n)}>{t("commonPages.trnNTeams", { count: n })}</SelectItem>)}
                       </SelectContent>
                     </Select>
-                    <p className="text-[10px] text-muted-foreground mt-1">{formatRule.hint}</p>
+                    <p className="text-[10px] text-muted-foreground mt-1">{ct(formatRule.hint)}</p>
                   </div>
                 </div>
 
@@ -387,7 +389,7 @@ export default function Tournaments() {
                     <SelectTrigger className={tournamentDialogSelectClass}><SelectValue /></SelectTrigger>
                     <SelectContent>
                       {TOURNAMENT_REGION_OPTIONS.map(v => (
-                        <SelectItem key={v} value={v}>{v}</SelectItem>
+                        <SelectItem key={v} value={v}>{ct(v)}</SelectItem>
                       ))}
                     </SelectContent>
                   </Select>
@@ -405,7 +407,7 @@ export default function Tournaments() {
                         ))}
                       </SelectContent>
                     </Select>
-                    <p className="mt-1 text-[10px] text-white/42">Leave empty to allow every club in this region.</p>
+                    <p className="mt-1 text-[10px] text-white/42">{ct("Leave empty to allow every club in this region.")}</p>
                   </div>
                 )}
               </>
@@ -426,16 +428,16 @@ export default function Tournaments() {
                     </div>
                     <div className="space-y-2 bg-cyan-300/[0.075] p-4 text-sm ring-1 ring-cyan-300/18" style={tournamentDialogClip}>
                       <div className="flex justify-between"><span className="text-xs text-white/45">{t("commonPages.trnCreateCost")}</span><span className="text-xs font-bold text-white/85">{t("commonPages.storeCreditsAmount", { amount: TOURNAMENT_CREDIT_COST })}</span></div>
-                      <div className="flex justify-between"><span className="text-xs text-white/45">{t("commonPages.trnEntryCost")}</span><span className="text-xs font-bold text-white/85">{TOURNAMENT_CREDIT_COST} {t("commonPages.storeCreditsWord")} + {prizeBreakdown.entryFee.toLocaleString()} STC</span></div>
+                      <div className="flex justify-between"><span className="text-xs text-white/45">{t("commonPages.trnEntryCost")}</span><span className="text-xs font-bold text-white/85">{TOURNAMENT_CREDIT_COST} {t("commonPages.storeCreditsWord")} + {prizeBreakdown.entryFee.toLocaleString(ct.language === 'nl' ? 'nl-NL' : 'en-GB')} STC</span></div>
                       <div className="flex justify-between"><span className="text-xs text-white/45">{t("commonPages.trnMaxTeams")}</span><span className="text-xs font-bold text-white/85">{form.max_teams}</span></div>
                       <div className="h-px bg-cyan-300/15" />
-                      <div className="flex justify-between"><span className="text-xs font-bold text-cyan-100/70">{t("commonPages.trnWinner")}</span><span className="font-black text-cyan-100">{prizeBreakdown.winner.toLocaleString()} STC</span></div>
-                      <div className="flex justify-between"><span className="text-xs font-bold text-white/45">{t("commonPages.trnRunnerUp")}</span><span className="font-bold text-white/85">{prizeBreakdown.runnerUp.toLocaleString()} STC</span></div>
-                      <div className="flex justify-between"><span className="text-xs font-bold text-white/45">{t("commonPages.trnThirdPlace")}</span><span className="font-bold text-white/85">{prizeBreakdown.thirdPlace.toLocaleString()} STC</span></div>
+                      <div className="flex justify-between"><span className="text-xs font-bold text-cyan-100/70">{t("commonPages.trnWinner")}</span><span className="font-black text-cyan-100">{prizeBreakdown.winner.toLocaleString(ct.language === 'nl' ? 'nl-NL' : 'en-GB')} STC</span></div>
+                      <div className="flex justify-between"><span className="text-xs font-bold text-white/45">{t("commonPages.trnRunnerUp")}</span><span className="font-bold text-white/85">{prizeBreakdown.runnerUp.toLocaleString(ct.language === 'nl' ? 'nl-NL' : 'en-GB')} STC</span></div>
+                      <div className="flex justify-between"><span className="text-xs font-bold text-white/45">{t("commonPages.trnThirdPlace")}</span><span className="font-bold text-white/85">{prizeBreakdown.thirdPlace.toLocaleString(ct.language === 'nl' ? 'nl-NL' : 'en-GB')} STC</span></div>
                       <div className="h-px bg-cyan-300/15" />
                       <div className="flex justify-between items-center">
                         <div className="flex items-center gap-1"><Crown className="w-3 h-3 text-cyan-200" /><span className="text-xs font-bold text-cyan-100/80">{t("commonPages.trnPrizePool")}</span></div>
-                        <span className="font-black text-cyan-100">{prizeBreakdown.pool.toLocaleString()} STC</span>
+                        <span className="font-black text-cyan-100">{prizeBreakdown.pool.toLocaleString(ct.language === 'nl' ? 'nl-NL' : 'en-GB')} STC</span>
                       </div>
                     </div>
                   </div>
@@ -444,7 +446,7 @@ export default function Tournaments() {
                 <div>
                   <TournamentScheduleGuide format={form.type} />
                   {form.participant_type === "club" && <TournamentSquadRulesFields value={form.club_rules} onChange={club_rules => setForm(f => ({ ...f, club_rules }))} />}
-                  <label className="mb-4 block text-sm text-white">Written rules (optional)<textarea className="mt-2 min-h-28 w-full border border-white/20 bg-black/20 p-3" value={form.written_rules} onChange={e=>setForm(f=>({...f,written_rules:e.target.value}))} placeholder="Write the tournament rules, or use the template below."/></label>
+                  <label className="mb-4 block text-sm text-white">{ct("Written rules (optional)")}<textarea className="mt-2 min-h-28 w-full border border-white/20 bg-black/20 p-3" value={form.written_rules} onChange={e=>setForm(f=>({...f,written_rules:e.target.value}))} placeholder={ct("Write the tournament rules, or use the template below.")}/></label>
                   <label className="label-xs">{t("commonPages.trnCustomRules")}</label>
                   <Select value={form.rules_template_id || "standard_cup"} onValueChange={value => setForm(current => ({ ...current, rules_template_id: value }))}>
                     <SelectTrigger className={tournamentDialogSelectClass}><SelectValue /></SelectTrigger>
@@ -483,7 +485,7 @@ export default function Tournaments() {
                         <label htmlFor={uploadingRules ? undefined : rulesFileId}
                           className="flex h-10 w-full cursor-pointer touch-manipulation items-center justify-center gap-2 border border-dashed border-cyan-300/20 bg-black/20 text-xs text-white/45 transition-colors hover:border-cyan-300/40 hover:text-white/80"
                           style={tournamentDialogClip}>
-                          {uploadingRules ? <><div className="w-3 h-3 border-2 border-primary border-t-transparent rounded-full animate-spin" /> Uploading...</> : <><Upload className="w-3.5 h-3.5" /> Attach rules file (PDF/image)</>}
+                          {uploadingRules ? <><div className="w-3 h-3 border-2 border-primary border-t-transparent rounded-full animate-spin" /> {ct("Uploading...")}</> : <><Upload className="w-3.5 h-3.5" /> {ct("Attach rules file (PDF/image)")}</>}
                         </label>
                         <input id={rulesFileId} ref={rulesFileRef} type="file" accept="image/*,.pdf" className="sr-only" disabled={uploadingRules}
                           onChange={async e => {
@@ -531,14 +533,14 @@ export default function Tournaments() {
                           ) : (
                             <>
                               <Trophy className="w-5 h-5 text-muted-foreground/30 shrink-0" />
-                              <span className="flex-1 text-left text-white/45">Select a trophy…</span>
+                              <span className="flex-1 text-left text-white/45">{ct("Select a trophy…")}</span>
                               <ChevronDown className={cn("w-4 h-4 text-muted-foreground shrink-0 transition-transform", trophyPickerOpen && "rotate-180")} />
                             </>
                           )}
                         </button>
                         {trophyPickerOpen && (
                           available.length === 0 ? (
-                            <p className="border border-dashed border-cyan-300/20 py-4 text-center text-xs text-white/45" style={tournamentDialogClip}>No trophies available — admin adds them via Admin → Trophies</p>
+                            <p className="border border-dashed border-cyan-300/20 py-4 text-center text-xs text-white/45" style={tournamentDialogClip}>{ct("No trophies available — admin adds them via Admin → Trophies")}</p>
                           ) : (
                             <div className="overflow-hidden border border-cyan-300/15 bg-black/20">
                               <div className="grid max-h-52 grid-cols-4 gap-0 divide-x divide-y divide-cyan-300/10 overflow-y-auto">
@@ -585,12 +587,11 @@ export default function Tournaments() {
                       <label htmlFor={bannerInputId}
                         className="flex h-14 w-full cursor-pointer touch-manipulation items-center justify-center gap-2 border border-dashed border-cyan-300/20 bg-black/20 text-xs text-white/45 transition-colors hover:border-cyan-300/40 hover:text-white/80"
                         style={tournamentDialogClip}>
-                        <Upload className="w-3.5 h-3.5" /> Upload banner image
-                      </label>
+                        <Upload className="w-3.5 h-3.5" /> {ct("Upload banner image")} </label>
                       <input id={bannerInputId} ref={bannerInputRef} type="file" accept="image/*" className="sr-only"
                         onChange={e => e.target.files[0] && handleBannerFile(e.target.files[0])} />
                       <div className="flex flex-wrap gap-1.5 pt-1">
-                        <p className="w-full text-[10px] text-muted-foreground">Or pick a colour:</p>
+                        <p className="w-full text-[10px] text-muted-foreground">{ct("Or pick a colour:")}</p>
                         {BANNER_COLORS.map(c => (
                           <button key={c} type="button"
                             onClick={() => setForm(f => ({ ...f, banner_color: c, banner_url: "" }))}
@@ -639,9 +640,9 @@ export default function Tournaments() {
 
       <Dialog open={Boolean(createdTournament)} onOpenChange={open => { if (!open) setCreatedTournament(null); }}>
         <DialogContent className="th-dialog max-h-[85dvh] max-w-3xl overflow-y-auto rounded-none">
-          <DialogHeader><DialogTitle>Finish tournament setup: playing schedule</DialogTitle></DialogHeader>
-          <p className="text-sm text-muted-foreground">Your tournament has been created. Publish its playing times before participants can enter; they will accept these conditions before payment.</p>
-          {createdTournament && <><TournamentScheduleConditions tournament={createdTournament} canManage clubId={null} playerId={myPlayer?.id} /><Link to={`/tournaments/${createdTournament.id}`} className="inline-flex min-h-11 items-center font-bold">Open tournament and continue setup →</Link></>}
+          <DialogHeader><DialogTitle>{ct("Finish tournament setup: playing schedule")}</DialogTitle></DialogHeader>
+          <p className="text-sm text-muted-foreground">{ct("Your tournament has been created. Publish its playing times before participants can enter; they will accept these conditions before payment.")}</p>
+          {createdTournament && <><TournamentScheduleConditions tournament={createdTournament} canManage clubId={null} playerId={myPlayer?.id} /><Link to={`/tournaments/${createdTournament.id}`} className="inline-flex min-h-11 items-center font-bold">{ct("Open tournament and continue setup →")}</Link></>}
         </DialogContent>
       </Dialog>
 
@@ -658,7 +659,7 @@ export default function Tournaments() {
                 <SelectItem value="knockout">{t("commonPages.cdKnockout")}</SelectItem>
                 <SelectItem value="league">{t("commonPages.homeLeagues")}</SelectItem>
                 <SelectItem value="group_stage">{t("commonPages.cdGroupStage")}</SelectItem>
-                <SelectItem value="swiss_ucl">Swiss UCL</SelectItem>
+                <SelectItem value="swiss_ucl">{ct("Swiss UCL")}</SelectItem>
               </SelectContent>
             </Select>
             <TournamentRules type={rulesType} />
@@ -683,6 +684,7 @@ function TournamentGrid({tournaments,trophyItems}) {
  return <div className="th-grid">{tournaments.map(tournament=><TournamentCard key={tournament.id} tournament={tournament} trophyItems={trophyItems}/>)}</div>;
 }
 function TournamentCard({tournament,trophyItems}) {
+  const ct = useCompetitionText();
  const count=tournamentParticipants(tournament).length;
  const status=tournamentHubStatus(tournament);
  const trophy=tournament.trophy_url||trophyItems.find(item=>item.id===tournament.trophy_item_id)?.image_url;
@@ -693,8 +695,8 @@ function TournamentCard({tournament,trophyItems}) {
  const date=tournament.start_date?new Date(tournament.start_date):null;
  return <Link to={`/tournaments/${tournament.id}`} className="th-card">
   <div className="th-card-art" style={tournament.banner_url?{backgroundImage:`url(${tournament.banner_url})`,backgroundPosition:tournament.banner_position||'50% 50%'}:{background:`radial-gradient(ellipse at 80% 20%,${tournament.banner_color||'#285caa'},#0b1425)`}}>
-    <div className="th-card-tags"><span>{official?'BY STAGE':TYPE_LABEL[tournament.type]||tournament.type}</span><span className={status==='Live'?'is-live':''}>{status}</span></div><span className="th-card-kind">{tournament.participant_type==='player'?'Player tournament':'Club tournament'}</span>{trophy&&<img className="th-card-trophy" src={trophy} alt="Competition trophy"/>}
-  </div><div className="th-card-body"><div><p className="th-card-by">{official?'STAGE competition':tournament.creator_gamertag?`Hosted by ${tournament.creator_gamertag}`:'Community competition'}</p><h3>{tournament.name}</h3></div><div className="th-card-meta"><span><Users size={13}/>{count} / {tournament.max_teams||'—'} {tournament.participant_type==='player'?'players':'clubs'}</span><span><Calendar size={13}/>{date&&!Number.isNaN(date.getTime())?date.toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'}):'Start date to be announced'}</span><span>{tournament.platform||'All platforms'} · {tournament.region||'Global'}</span>{official&&<span>{TYPE_LABEL[tournament.type]||tournament.type}</span>}</div><div className="th-card-finance"><div><span>Entry</span><strong>{entry?`${entry.toLocaleString()} STC`:'No STC fee'}</strong>{credits>0&&<small>+ {credits} credits</small>}</div><div><span>Prize pool</span><strong>{pool.toLocaleString()} STC</strong></div></div><div className="th-card-footer"><span>View tournament</span><span aria-hidden="true">↗</span></div></div>
+    <div className="th-card-tags"><span>{official?ct('BY STAGE'):ct(TYPE_LABEL[tournament.type]||tournament.type)}</span><span className={status==='Live'?'is-live':''}>{ct(status)}</span></div><span className="th-card-kind">{tournament.participant_type==='player'?ct('Player tournament'):ct('Club tournament')}</span>{trophy&&<img className="th-card-trophy" src={trophy} alt={ct("Competition trophy")}/>}
+  </div><div className="th-card-body"><div><p className="th-card-by">{official?ct('STAGE competition'):tournament.creator_gamertag?ct("Hosted by {v0}", {v0: tournament.creator_gamertag}):ct('Community competition')}</p><h3>{tournament.name}</h3></div><div className="th-card-meta"><span><Users size={13}/>{count} / {tournament.max_teams||'—'} {tournament.participant_type==='player'?ct("players"):ct("clubs")}</span><span><Calendar size={13}/>{date&&!Number.isNaN(date.getTime())?date.toLocaleDateString(ct.language === 'nl' ? 'nl-NL' : 'en-GB',{day:'numeric',month:'short',year:'numeric'}):ct('Start date to be announced')}</span><span>{tournament.platform||ct('All platforms')} · {ct(tournament.region)||ct('Global')}</span>{official&&<span>{ct(TYPE_LABEL[tournament.type]||tournament.type)}</span>}</div><div className="th-card-finance"><div><span>{ct("Entry")}</span><strong>{entry?`${entry.toLocaleString(ct.language === 'nl' ? 'nl-NL' : 'en-GB')} STC`:ct('No STC fee')}</strong>{credits>0&&<small>+ {credits} {ct("credits")}</small>}</div><div><span>{ct("Prize pool")}</span><strong>{pool.toLocaleString(ct.language === 'nl' ? 'nl-NL' : 'en-GB')} STC</strong></div></div><div className="th-card-footer"><span>{ct("View tournament")}</span><span aria-hidden="true">↗</span></div></div>
  </Link>;
 }
 
@@ -707,15 +709,16 @@ const RULES = {
 };
 
 function TournamentRules({ type }) {
+  const ct = useCompetitionText();
   const d = RULES[type] || RULES.knockout;
   return (
     <div className="bg-secondary/50 rounded p-4">
-      <h3 className="font-bold text-foreground mb-2">{d.title}</h3>
+      <h3 className="font-bold text-foreground mb-2">{ct(d.title)}</h3>
       <ul className="space-y-1.5">
         {d.rules.map((r, i) => (
           <li key={i} className="flex gap-2 text-sm text-muted-foreground">
             <span className="text-primary font-bold shrink-0">{i + 1}.</span>
-            <span>{r}</span>
+            <span>{ct(r)}</span>
           </li>
         ))}
       </ul>

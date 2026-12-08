@@ -1,3 +1,4 @@
+import { useGameDayText } from "@/hooks/useGameDayText";
 import {gameDayStatus, gameDayNextStep, gameDayCompetitionHref} from "@/lib/gameDayWorkspace";
 import {resolveTournamentRules} from "@/lib/tournamentRuleTemplates";
 import MatchSquad from "./MatchSquad";
@@ -63,6 +64,7 @@ export default function GameDayDetail({
   onOpenTileBackgroundDialog,
   onOpenReport,
 }) {
+  const gt = useGameDayText();
   const { t } = useTranslation();
   const [game, setGame] = useState(initialGame);
   const [rulesOpen, setRulesOpen] = useState(false);
@@ -321,7 +323,7 @@ export default function GameDayDetail({
   const hasMatchDetailsBg = hasCustomGameDayTileBackground(matchDetailsBackgroundConfig);
   return (
     <div ref={workspaceRef} className="min-w-0 w-full space-y-5">
-      {isMyMatch && <section aria-label="Your next step" className="border border-white/20 bg-black/50 p-4"><p className="font-heading text-lg uppercase text-white">{statusLabel}</p><p role="status" className="mt-1 text-sm text-white/70">{nextStep.text}</p>{nextStep.target && <button type="button" className="mt-3 min-h-11 border border-white/30 px-4 text-sm text-white hover:bg-white/10" onClick={()=>nextStep.target === "report" ? openResultForm(true) : nextStep.target === "result" ? openResultForm() : goToStep(nextStep.target)}>{nextStep.label} →</button>}</section>}
+      {isMyMatch && <section aria-label={gt("Your next step")} className="border border-white/20 bg-black/50 p-4"><p className="font-heading text-lg uppercase text-white">{gt(statusLabel)}</p><p role="status" className="mt-1 text-sm text-white/70">{gt(nextStep.text)}</p>{nextStep.target && <button type="button" className="mt-3 min-h-11 border border-white/30 px-4 text-sm text-white hover:bg-white/10" onClick={()=>nextStep.target === "report" ? openResultForm(true) : nextStep.target === "result" ? openResultForm() : goToStep(nextStep.target)}>{gt(nextStep.label)} →</button>}</section>}
       <GameDayKickoffArena
         homeName={home}
         awayName={away}
@@ -344,14 +346,14 @@ export default function GameDayDetail({
         onChangeBackground={() => onOpenTileBackgroundDialog?.({ tileKey: "match_details", title: "Match Details" })}
       >
       </GameDayKickoffArena>
-      {penaltyOutcome(game)&&<p className="px-4 text-sm text-cyan-200">{penaltyOutcome(game)}</p>}
-      {competitionHref&&<a href={competitionHref} className="inline-flex min-h-11 items-center px-4 text-sm text-cyan-300">View competition</a>}
-      {isCompleted&&!isMyMatch&&<button data-step="report" type="button" onClick={()=>openResultForm(true)} className="min-h-11 border border-white/15 px-4 text-sm text-cyan-300">View Match Report</button>}
+      {penaltyOutcome(game, undefined, gt.language)&&<p className="px-4 text-sm text-cyan-200">{penaltyOutcome(game, undefined, gt.language)}</p>}
+      {competitionHref&&<a href={competitionHref} className="inline-flex min-h-11 items-center px-4 text-sm text-cyan-300">{gt("View competition")}</a>}
+      {isCompleted&&!isMyMatch&&<button data-step="report" type="button" onClick={()=>openResultForm(true)} className="min-h-11 border border-white/15 px-4 text-sm text-cyan-300">{gt("View Match Report")}</button>}
       {isClubMatch && isMyMatch && !isCompleted && ['scheduled', 'confirmed', 'in_progress'].includes(game.status) && <div data-step="squad" className="px-4">
         <MatchSquad clubId={myClub.id} matchId={game.id} />
         <OfficialMatchPreparation key={`${myClub.id}:${game.id}:${game.confirmed_date || game.scheduled_date}`} clubId={myClub.id} fixtureId={game.id} onState={setPreparationState} onChanged={async () => {}} hideForbidden />
       </div>}
-      <section data-step="kickoff" className="px-4" aria-label="Kickoff actions">
+      <section data-step="kickoff" className="px-4" aria-label={gt("Kickoff actions")}>
         {showKickoffDock ? (
           <div className="space-y-2">
             {isSoloMatch && (
@@ -378,7 +380,7 @@ export default function GameDayDetail({
                   }
                 </Button>
                 {kickoffError && (
-                  <p className="text-center text-[11px] text-destructive">{kickoffError}</p>
+                  <p className="text-center text-[11px] text-destructive">{gt(kickoffError)}</p>
                 )}
               </div>
             )}
@@ -394,12 +396,12 @@ export default function GameDayDetail({
         ) : null}
       </section>
 
-      <button type="button" onClick={()=>setRulesOpen(true)} className="min-h-11 px-4 text-sm text-white hover:text-cyan-200">Match rules & result conditions →</button>
-      <Dialog open={rulesOpen} onOpenChange={setRulesOpen}><DialogContent className="max-h-[85dvh] overflow-y-auto rounded-none"><DialogHeader><DialogTitle>Match rules & result conditions</DialogTitle></DialogHeader>
+      <button type="button" onClick={()=>setRulesOpen(true)} className="min-h-11 px-4 text-sm text-white hover:text-cyan-200">{gt("Match rules & result conditions →")}</button>
+      <Dialog open={rulesOpen} onOpenChange={setRulesOpen}><DialogContent className="max-h-[85dvh] overflow-y-auto rounded-none"><DialogHeader><DialogTitle>{gt("Match rules & result conditions")}</DialogTitle></DialogHeader>
       <OfficialResultPolicyNotice game={game} policy={preparationState?.result_policy}/>
-      {rules && <><p className="whitespace-pre-wrap text-sm">{rules.body}</p>{rules.rulesFileUrl && <a href={rules.rulesFileUrl} target="_blank" rel="noreferrer" className="text-cyan-300">Open rules file</a>}</>}
-      {!rules && <p className="text-sm">{competitionHref ? "Check the competition’s published edition rules for squad, scheduling and match requirements." : "For arranged matches, review the agreed playing time and any wager terms before kickoff. Report the score after full time and use the result review to respond to your opponent."}</p>}
-      {competitionHref && <a href={competitionHref} className="text-cyan-300">Open competition rules and details →</a>}
+      {rules && <><p className="whitespace-pre-wrap text-sm">{rules.body}</p>{rules.rulesFileUrl && <a href={rules.rulesFileUrl} target="_blank" rel="noreferrer" className="text-cyan-300">{gt("Open rules file")}</a>}</>}
+      {!rules && <p className="text-sm">{competitionHref ? gt("Check the competition’s published edition rules for squad, scheduling and match requirements.") : gt("For arranged matches, review the agreed playing time and any wager terms before kickoff. Report the score after full time and use the result review to respond to your opponent.")}</p>}
+      {competitionHref && <a href={competitionHref} className="text-cyan-300">{gt("Open competition rules and details →")}</a>}
       </DialogContent></Dialog>
       {isMyMatch && preparationState?.official && preparationState.match_id===game.id && myClub?.id && ['scheduled','confirmed'].includes(game.status) && <OfficialReschedulePanel key={`${game.id}:${myClub.id}`} game={game} clubId={myClub.id} onGameUpdate={onGameUpdate} />}
       {showResultDock && nextStep.target !== "result" && (
@@ -409,11 +411,10 @@ export default function GameDayDetail({
               <button
                 type="button"
                 onClick={() => openResultForm()}
-                title="Final whistle: report the result"
+                title={gt("Final whistle: report the result")}
                 className="inline-flex min-h-11 items-center gap-2 px-2 font-heading text-sm font-bold uppercase tracking-normal text-cyan-300 transition hover:text-cyan-100 hover:drop-shadow-[0_0_6px_rgba(103,232,249,0.65)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300"
               >
-                <Flag className="h-4 w-4" /> Report Result
-              </button>
+                <Flag className="h-4 w-4" />{" "}{gt("Report Result")}</button>
             )}
             {resultControls.showAwayWaitingForHome && (
               <div className="flex items-center gap-2 rounded-sm border border-border bg-secondary/40 px-3 py-2 text-xs text-muted-foreground">
@@ -488,7 +489,7 @@ export default function GameDayDetail({
               {t("matchFlow.liveStream")}
             </DialogTitle>
           </DialogHeader>
-          <p className="gd-modal-intro px-5">Broadcast your match. Share your channel with your opponent and spectators in The Stands.</p>
+          <p className="gd-modal-intro px-5">{gt("Broadcast your match. Share your channel with your opponent and spectators in The Stands.")}</p>
           <StreamLinkSection
             game={game}
             isMyMatch={isMyMatch}
@@ -507,17 +508,17 @@ export default function GameDayDetail({
                 <Ticket className="h-4 w-4 shrink-0 text-success" />
                 <span className="text-sm font-bold text-foreground">{t("matchFlow.gateReceipts")}</span>
                 <span className="ml-auto text-sm font-black text-success">
-                  +{Number(game.home_ticket_revenue).toLocaleString()} STC
+                  +{Number(game.home_ticket_revenue).toLocaleString(gt.language)} STC
                 </span>
               </div>
               <div className="grid grid-cols-3 gap-2 text-center">
                 <div className="rounded-sm bg-black/15 px-2 py-1.5">
                   <p className="text-[9px] uppercase tracking-wider text-muted-foreground">{t("matchFlow.attendance")}</p>
-                  <p className="text-xs font-bold text-foreground">{Number(game.home_ticket_attendance || 0).toLocaleString()}</p>
+                  <p className="text-xs font-bold text-foreground">{Number(game.home_ticket_attendance || 0).toLocaleString(gt.language)}</p>
                 </div>
                 <div className="rounded-sm bg-black/15 px-2 py-1.5">
                   <p className="text-[9px] uppercase tracking-wider text-muted-foreground">{t("matchFlow.capacity")}</p>
-                  <p className="text-xs font-bold text-foreground">{Number(game.home_ticket_capacity || 0).toLocaleString()}</p>
+                  <p className="text-xs font-bold text-foreground">{Number(game.home_ticket_capacity || 0).toLocaleString(gt.language)}</p>
                 </div>
                 <div className="rounded-sm bg-black/15 px-2 py-1.5">
                   <p className="text-[9px] uppercase tracking-wider text-muted-foreground">{t("matchFlow.full")}</p>

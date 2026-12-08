@@ -1,3 +1,4 @@
+import { useGameDayText } from "@/hooks/useGameDayText";
 import { useState, useEffect, useRef } from 'react';
 import { stageClient } from '@/api/stageClient';
 import { Bell, BellOff, MessageSquare, Send } from 'lucide-react';
@@ -6,6 +7,7 @@ import { useChatChannel } from '@/lib/ChatNotificationsContext';
 
 const sort = rows => [...rows].sort((a,b)=>new Date(a.created_date||0)-new Date(b.created_date||0));
 export default function GameDayMatchChat({game,myClub,myPlayer,user}) {
+  const gt = useGameDayText();
   const [messages,setMessages]=useState([]),[draft,setDraft]=useState('');
   const [loading,setLoading]=useState(true),[sending,setSending]=useState(false),[error,setError]=useState('');
   const bottom=useRef(null),busy=useRef(false);
@@ -47,19 +49,19 @@ export default function GameDayMatchChat({game,myClub,myPlayer,user}) {
     }catch(err){setError(err.message||'Message not sent. Please try again.');}
     finally{busy.current=false;setSending(false);}
   }
-  const home=game.home_club_name||game.home_player_name||'Home';
-  const away=game.away_club_name||game.away_player_name||'Away';
+  const home=game.home_club_name||game.home_player_name||gt('Home');
+  const away=game.away_club_name||game.away_player_name||gt('Away');
   return <div className="flex h-[min(480px,58dvh)] min-h-[280px] flex-col">
-    <div className="gd-chat-header"><MessageSquare className="h-5 w-5 shrink-0 text-blue-200"/><div className="min-w-0 flex-1"><strong>Opponent channel</strong><small>{home} vs {away}</small></div><button type="button" aria-label={isMuted?'Unmute chat notifications':'Mute chat notifications'} onClick={toggleMuted} className="p-3 text-blue-100">{isMuted?<BellOff size={18}/>:<Bell size={18}/>}</button></div>
-    <div className="gd-chat-messages" role="log" aria-label="Match conversation" aria-live="polite">
-      {loading?<p className="text-sm text-slate-400">Loading chat…</p>:messages.length===0?<div className="m-auto text-center"><MessageSquare className="mx-auto mb-3 text-slate-500"/><p className="text-sm text-slate-300">Start the matchday conversation.</p><p className="mt-1 text-xs text-slate-500">Coordinate with your opponents before, during or after the match.</p></div>:messages.map(m=>{
+    <div className="gd-chat-header"><MessageSquare className="h-5 w-5 shrink-0 text-blue-200"/><div className="min-w-0 flex-1"><strong>{gt("Opponent channel")}</strong><small>{home} vs {away}</small></div><button type="button" aria-label={gt(isMuted?'Unmute chat notifications':'Mute chat notifications')} onClick={toggleMuted} className="p-3 text-blue-100">{isMuted?<BellOff size={18}/>:<Bell size={18}/>}</button></div>
+    <div className="gd-chat-messages" role="log" aria-label={gt("Match conversation")} aria-live="polite">
+      {loading?<p className="text-sm text-slate-400">{gt("Loading chat…")}</p>:messages.length===0?<div className="m-auto text-center"><MessageSquare className="mx-auto mb-3 text-slate-500"/><p className="text-sm text-slate-300">{gt("Start the matchday conversation.")}</p><p className="mt-1 text-xs text-slate-500">{gt("Coordinate with your opponents before, during or after the match.")}</p></div>:messages.map(m=>{
         const own=String(m.sender_email).toLowerCase()===String(user?.email).toLowerCase();
         const avatar=m.sender_avatar||(own?(myClub?.logo_url||myPlayer?.avatar_url):null);
         const date=m.created_date?new Date(m.created_date):null;
-        return <article key={m.id} className={`gd-chat-message${own?' is-own':''}`}><IdentityAvatar src={avatar} name={m.sender_name||'Player'} className="w-9 shrink-0"/><div><header><strong>{m.sender_name||'Player'}{own?' · You':''}</strong>{date&&Number.isFinite(date.getTime())&&<time dateTime={date.toISOString()}>{date.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})}</time>}</header><p>{m.content}</p></div></article>;
+        return <article key={m.id} className={`gd-chat-message${own?' is-own':''}`}><IdentityAvatar src={avatar} name={m.sender_name||'Player'} className="w-9 shrink-0"/><div><header><strong>{m.sender_name||gt("Player")}{own?gt(" · You"):''}</strong>{date&&Number.isFinite(date.getTime())&&<time dateTime={date.toISOString()}>{gt.date(date,{hour:'2-digit',minute:'2-digit'})}</time>}</header><p>{m.content}</p></div></article>;
       })}<div ref={bottom}/>
     </div>
-    {error&&<p role="alert" className="py-2 text-xs text-red-300">{error}</p>}
-    <form onSubmit={send} className="gd-chat-compose"><input aria-label="Message your opponent" maxLength={2000} value={draft} onChange={e=>setDraft(e.target.value)} placeholder="Message your opponent…"/><button aria-label={sending?'Sending message':'Send message'} type="submit" disabled={sending||!draft.trim()}><Send className="mx-auto h-4 w-4"/></button></form>
+    {error&&<p role="alert" className="py-2 text-xs text-red-300">{gt(error)}</p>}
+    <form onSubmit={send} className="gd-chat-compose"><input aria-label={gt("Message your opponent")} maxLength={2000} value={draft} onChange={e=>setDraft(e.target.value)} placeholder={gt("Message your opponent…")}/><button aria-label={gt(sending?'Sending message':'Send message')} type="submit" disabled={sending||!draft.trim()}><Send className="mx-auto h-4 w-4"/></button></form>
   </div>;
 }

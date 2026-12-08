@@ -1,10 +1,12 @@
+import { useDiscoveryText } from "@/hooks/useDiscoveryText";
 import { CheckCircle, AlertCircle, CalendarDays } from "lucide-react";
-import { formatWindowDeadline } from "@/lib/transferWindowDeadline";
+import { formatWindowDeadline, viewerTimeZone } from "@/lib/transferWindowDeadline";
 import { cn } from "@/lib/utils";
 import { isTransferWindowOpen } from "@/lib/transferWindow";
 
 export default function TransferWindowBanner({ window: currentWindow, officialRecruitment = false }) {
-  if (officialRecruitment) return <div className="border border-border bg-secondary/30 p-3 text-sm"><p className="font-semibold">Official competition transfer rules</p><p className="mt-1 text-muted-foreground">Permanent transfers follow the between-season and week-six windows. Eligible free players may sign outside those windows. The server checks both clubs and the player before accepting a move.</p></div>;
+  const dt = useDiscoveryText();
+  if (officialRecruitment) return <div className="border border-border bg-secondary/30 p-3 text-sm"><p className="font-semibold">{dt("Official competition transfer rules")}</p><p className="mt-1 text-muted-foreground">{dt("Permanent transfers follow the between-season and week-six windows. Eligible free players may sign outside those windows. The server checks both clubs and the player before accepting a move.")}</p></div>;
   const isOpen = isTransferWindowOpen(currentWindow);
 
   return (
@@ -24,28 +26,25 @@ export default function TransferWindowBanner({ window: currentWindow, officialRe
       </div>
 
       <div className="flex-1 min-w-0">
-        <p className={cn("font-bold text-sm", isOpen ? "text-success" : "text-foreground")}>
-          Transfer Window: {isOpen ? "OPEN" : "CLOSED"}
+        <p className={cn("font-bold text-sm", isOpen ? "text-success" : "text-foreground")}> {dt("Transfer Window:")} {isOpen ? dt("OPEN") : dt("CLOSED")}
         </p>
         <p className="text-xs text-muted-foreground mt-0.5">
           {currentWindow?.label && <span className="font-medium">{currentWindow.label} · </span>}
           {isOpen && currentWindow?.end_date
-            ? `Open until ${formatWindowDeadline(currentWindow.end_date)}`
+            ? dt("Open until {v0}", {v0: formatWindowDeadline(currentWindow.end_date, viewerTimeZone(), dt.language)})
             : !isOpen && currentWindow?.end_date
-            ? `Closed ${formatWindowDeadline(currentWindow.end_date)} — contracts accepted now will execute when the next window opens.`
+            ? dt("Closed {v0} — contracts accepted now will execute when the next window opens.", {v0: formatWindowDeadline(currentWindow.end_date, viewerTimeZone(), dt.language)})
             : !isOpen && currentWindow
-            ? "Contracts accepted now will execute when the next window opens."
+            ? dt("Contracts accepted now will execute when the next window opens.")
             : !currentWindow
-            ? "No transfer window has been scheduled yet."
+            ? dt("No transfer window has been scheduled yet.")
             : null}
         </p>
       </div>
 
       {!isOpen && (
         <div className="text-xs text-muted-foreground bg-muted/50 rounded-lg px-3 py-1.5 border border-border shrink-0 hidden sm:flex items-center gap-1.5">
-          <CalendarDays className="w-3 h-3" />
-          Offers queue until window opens
-        </div>
+          <CalendarDays className="w-3 h-3" /> {dt("Offers queue until window opens")} </div>
       )}
     </div>
   );

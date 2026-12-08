@@ -4,9 +4,9 @@ import { SUPPORTED_LANGUAGES, DISPLAY_LANGUAGES, isSupportedLanguage, getLanguag
 import { getCoreTranslations } from '../../translations/coreTranslations.js';
 import { listLoadedPacks } from '../../translations/localePacks.js';
 
-test('only five languages are selectable, resolved and loaded as locale packs', () => {
+test('three languages are visible while five locales remain supported for later', () => {
   assert.deepEqual(SUPPORTED_LANGUAGES.map(item => item.value), ['en','fr','es','pt','nl']);
-  assert.deepEqual(DISPLAY_LANGUAGES, SUPPORTED_LANGUAGES);
+  assert.deepEqual(DISPLAY_LANGUAGES.map(item => item.value), ['en', 'fr', 'nl']);
   for (const code of ['it','de','ar','ja','ru','zh','ko','pl','tr','xx']) {
     assert.equal(isSupportedLanguage(code), false);
     assert.equal(getLanguageMeta(code).value, 'en');

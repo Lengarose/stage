@@ -1,3 +1,4 @@
+import { useLeisureText } from "@/hooks/useLeisureText";
 import { useState, useEffect, useCallback } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useTranslation } from '@/hooks/useTranslation';
@@ -22,6 +23,7 @@ import { useToast } from '@/components/ui/use-toast';
 const VISIBLE_CATEGORIES = LIFESTYLE_CATEGORIES.filter(c => !c.hidden);
 
 export default function Lifestyle() {
+  const lt = useLeisureText();
   const { t } = useTranslation();
   const [searchParams] = useSearchParams();
   const { toast } = useToast();
@@ -100,10 +102,10 @@ export default function Lifestyle() {
       if (newBal != null) setPlayer(prev => prev ? { ...prev, stc: newBal } : prev);
       await reloadPurchases();
       const labels = { buy: 'Purchased', rent: 'Now renting', invest: 'Investment placed', sell: 'Sold' };
-      toast({ title: `${labels[action]}: ${item.name}`, description: newBal != null ? `Balance: ${formatSTC(newBal)} STC` : undefined });
+      toast({ title: lt('{action}: {name}', { action: lt(labels[action]), name: item.name }), description: newBal != null ? lt('Balance: {amount} STC', { amount: formatSTC(newBal) }) : undefined });
       setModal(null);
     } catch (err) {
-      toast({ title: 'Action failed', description: err.response?.data?.error || err.message, variant: 'destructive' });
+      toast({ title: lt('Action failed'), description: err.response?.data?.error || err.message, variant: 'destructive' });
     }
     setActLoad(false);
   }
@@ -114,14 +116,14 @@ export default function Lifestyle() {
       const res = await stageClient.functions.invoke('collectPassiveIncome', {});
       const collected = res?.data?.collected || 0;
       if (collected > 0) {
-        toast({ title: `+${formatSTC(collected)} STC collected`, description: 'Passive income from your assets' });
+        toast({ title: lt('+{amount} STC collected', { amount: formatSTC(collected) }), description: lt('Passive income from your assets') });
         setPlayer(prev => prev ? { ...prev, stc: (Number(prev.stc) || 0) + collected } : prev);
         await reloadPurchases();
       } else {
-        toast({ title: 'Nothing to collect yet', description: 'Passive income resets on its interval' });
+        toast({ title: lt('Nothing to collect yet'), description: lt('Passive income resets on its interval') });
       }
     } catch (err) {
-      toast({ title: 'Failed', description: err.message, variant: 'destructive' });
+      toast({ title: lt('Failed'), description: err.message, variant: 'destructive' });
     }
     setCP(false);
   }
@@ -130,11 +132,11 @@ export default function Lifestyle() {
     try {
       const res = await stageClient.functions.invoke('collectInvestmentReturn', { purchase_id: purchase.id });
       const { total, returns } = res?.data || {};
-      toast({ title: `Investment collected!`, description: `+${formatSTC(total)} STC (${formatSTC(returns)} return)` });
+      toast({ title: lt('Investment collected!'), description: lt('+{amount} STC ({returns} return)', { amount: formatSTC(total), returns: formatSTC(returns) }) });
       if (res?.data?.new_stc_balance != null) setPlayer(prev => prev ? { ...prev, stc: res.data.new_stc_balance } : prev);
       await reloadPurchases();
     } catch (err) {
-      toast({ title: 'Failed', description: err.response?.data?.error || err.message, variant: 'destructive' });
+      toast({ title: lt('Failed'), description: err.response?.data?.error || err.message, variant: 'destructive' });
     }
   }
 
@@ -146,7 +148,7 @@ export default function Lifestyle() {
   };
   const filteredItems = items.filter(item =>
     (activeCat === 'all' || resolveCategory(item.category) === activeCat)
-    && `${item.name || ''} ${item.description || ''} ${categoryLabel(item.category)}`.toLowerCase().includes(search.toLowerCase())
+    && `${item.name || ''} ${item.description || ''} ${lt(categoryLabel(item.category))}`.toLowerCase().includes(search.toLowerCase())
   ).sort((a, b) => {
     if (sort === 'name') return String(a.name).localeCompare(String(b.name));
     if (sort === 'price') return startingPrice(a) - startingPrice(b);
@@ -175,15 +177,15 @@ export default function Lifestyle() {
     <div className="lifestyle-store min-h-screen" style={{ '--ls-accent': LIFESTYLE_ACCENTS[presentation.accent] }}>
       <LifestyleStoreHero items={items} presentation={presentation} onExplore={explore} />
       <div className="ls-shopping-strip">
-        <div><h2>Your game. Your lifestyle.</h2><p>Buy, rent or invest in your next move. Explore the details before you commit.</p></div>
+        <div><h2>{lt("Your game. Your lifestyle.")}</h2><p>{lt("Buy, rent or invest in your next move. Explore the details before you commit.")}</p></div>
         <div className="flex items-center gap-4 flex-wrap">
-          <button type="button" className="ls-wallet" onClick={() => { setActiveTab('wallet'); document.getElementById('lifestyle-shop')?.scrollIntoView(); }} aria-label="Open STC wallet"><Coins size={20}/><strong>{stc.toLocaleString()}</strong><span>STC</span></button>
-          {hasPassiveItems && <Button type="button" variant="outline" onClick={handleCollectPassive} disabled={collectingPassive}>{collectingPassive ? 'Collecting…' : 'Collect income'}</Button>}
+          <button type="button" className="ls-wallet" onClick={() => { setActiveTab('wallet'); document.getElementById('lifestyle-shop')?.scrollIntoView(); }} aria-label={lt("Open STC wallet")}><Coins size={20}/><strong>{stc.toLocaleString(lt.locale)}</strong><span>{lt("STC")}</span></button>
+          {hasPassiveItems && <Button type="button" variant="outline" onClick={handleCollectPassive} disabled={collectingPassive}>{collectingPassive ? lt("Collecting…") : lt("Collect income")}</Button>}
         </div>
       </div>
       <div id="lifestyle-shop" className="ls-content">
-        {presentationError && <p role="status" className="mb-4 text-sm text-muted-foreground">{presentationError}</p>}
-        {loadError && <div role="alert" className="p-4 border border-destructive mb-6">{loadError} <button type="button" onClick={load} className="ml-4 underline">Retry</button></div>}
+        {presentationError && <p role="status" className="mb-4 text-sm text-muted-foreground">{lt(presentationError)}</p>}
+        {loadError && <div role="alert" className="p-4 border border-destructive mb-6">{lt(loadError)} <button type="button" onClick={load} className="ml-4 underline">{lt("Retry")}</button></div>}
 
         {/* Portfolio stats strip */}
         {(ownedPurchases.length > 0 || rentedPurchases.length > 0 || investedPurchases.length > 0) && (
@@ -209,7 +211,7 @@ export default function Lifestyle() {
                 'data-[state=active]:border-primary data-[state=active]:text-primary data-[state=active]:bg-transparent'
               )}>
                 <tab.icon className="w-3.5 h-3.5 shrink-0" />
-                <span className="hidden sm:inline">{tab.label}</span>
+                <span className="hidden sm:inline">{lt(tab.label)}</span>
                 {tab.count > 0 && (
                   <span className="hidden sm:inline text-[9px] px-1.5 py-0.5 rounded-full bg-primary/20 text-primary font-bold ml-0.5">
                     {tab.count}
@@ -222,22 +224,22 @@ export default function Lifestyle() {
           {/* ── STORE ─────────────────────────────────────────── */}
           <TabsContent value="store" className="space-y-5">
             <div className="ls-section-heading">
-              <div><p className="ls-eyebrow">THE STAGE COLLECTION</p><h2>Find your next upgrade.</h2><p>Properties, statement pieces and experiences. All in one place.</p></div>
-              <span className="text-sm text-muted-foreground">{filteredItems.length} items</span>
+              <div><p className="ls-eyebrow">{lt("THE STAGE COLLECTION")}</p><h2>{lt("Find your next upgrade.")}</h2><p>{lt("Properties, statement pieces and experiences. All in one place.")}</p></div>
+              <span className="text-sm text-muted-foreground">{filteredItems.length} {lt("items")}</span>
             </div>
-            <div className="ls-category-list" aria-label="Shop categories">
+            <div className="ls-category-list" aria-label={lt("Shop categories")}>
               <CatPill active={activeCat === 'all'} onClick={() => setActiveCat('all')} label="All collections" emoji="" />
-              {VISIBLE_CATEGORIES.map(cat => <CatPill key={cat.id} active={activeCat === cat.id} onClick={() => setActiveCat(cat.id)} label={cat.label} emoji="" />)}
+              {VISIBLE_CATEGORIES.map(cat => <CatPill key={cat.id} active={activeCat === cat.id} onClick={() => setActiveCat(cat.id)} label={lt(cat.label)} emoji="" />)}
             </div>
             <div className="ls-store-tools">
-              <input type="search" aria-label="Search lifestyle collection" placeholder="Search properties, cars, watches…" value={search} onChange={event => setSearch(event.target.value)} />
-              <select aria-label="Sort lifestyle collection" value={sort} onChange={event => setSort(event.target.value)}><option value="featured">Featured collection</option><option value="name">Name: A–Z</option><option value="price">Starting price: low to high</option></select>
+              <input type="search" aria-label={lt("Search lifestyle collection")} placeholder={lt("Search properties, cars, watches…")} value={search} onChange={event => setSearch(event.target.value)} />
+              <select aria-label={lt("Sort lifestyle collection")} value={sort} onChange={event => setSort(event.target.value)}><option value="featured">{lt("Featured collection")}</option><option value="name">{lt("Name: A–Z")}</option><option value="price">{lt("Starting price: low to high")}</option></select>
             </div>
 
             {filteredItems.length === 0 ? (
               <div className="text-center py-20 text-muted-foreground">
                 <ShoppingBag className="w-12 h-12 mx-auto mb-3 opacity-20" />
-                <p className="text-sm">{search ? 'No items match your search. Try another name or collection.' : t("commonPages.lfNoAssets")}</p>
+                <p className="text-sm">{search ? lt("No items match your search. Try another name or collection.") : t("commonPages.lfNoAssets")}</p>
               </div>
             ) : (
               <div className="ls-store-grid">
@@ -260,7 +262,7 @@ export default function Lifestyle() {
               <EmptyState icon={Package} label="You don't own any assets yet" cta="Browse the store" onCta={() => setActiveTab('store')} />
             ) : (
               <div className="space-y-4">
-                <SectionHeader title="Owned Assets" count={ownedPurchases.length} />
+                <SectionHeader title={lt("Owned Assets")} count={ownedPurchases.length} />
                 <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
                   {ownedPurchases.map(purch => {
                     const item = items.find(i => i.id === purch.item_id);
@@ -295,7 +297,7 @@ export default function Lifestyle() {
               <EmptyState icon={CalendarClock} label="No active rentals" cta="Browse rentable assets" onCta={() => setActiveTab('store')} />
             ) : (
               <div className="space-y-4">
-                <SectionHeader title="Active Rentals" count={rentedPurchases.length} />
+                <SectionHeader title={lt("Active Rentals")} count={rentedPurchases.length} />
                 <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
                   {rentedPurchases.map(purch => {
                     const item = items.find(i => i.id === purch.item_id);
@@ -309,18 +311,18 @@ export default function Lifestyle() {
                         <div className="relative h-36 overflow-hidden">
                           <img src={getAssetImage(item)} alt={item.name} className="w-full h-full object-cover" />
                           <div className="absolute inset-0 bg-gradient-to-t from-black/80 to-transparent" />
-                          <div className={cn('absolute top-2 left-2 text-[10px] font-bold uppercase tracking-widest px-2 py-1 rounded-full', tier.badge)}>{tier.label}</div>
+                          <div className={cn('absolute top-2 left-2 text-[10px] font-bold uppercase tracking-widest px-2 py-1 rounded-full', tier.badge)}>{lt(tier.label)}</div>
                           <div className={cn('absolute bottom-2 right-2 flex items-center gap-1.5 text-[10px] font-bold px-2 py-1.5 rounded-full', expired ? 'bg-destructive/80 text-white' : 'bg-blue-500/80 text-white')}>
                             <Clock className="w-3 h-3" />
-                            {daysLeft !== null ? (expired ? 'Expired' : `${daysLeft}d left`) : 'Active'}
+                            {daysLeft !== null ? (expired ? lt("Expired") : lt("{v0}d left", {v0: daysLeft})) : lt("Active")}
                           </div>
                         </div>
                         <div className="p-3">
                           <p className="font-bold text-foreground text-sm">{item.name}</p>
                           <LocationLine purchase={purch} />
-                          <p className="text-xs text-muted-foreground mt-0.5">Paid: {formatSTC(purch.price_paid_stc)} STC</p>
+                          <p className="text-xs text-muted-foreground mt-0.5">{lt("Paid:")} {formatSTC(purch.price_paid_stc)} {lt("STC")}</p>
                           {endDate && (
-                            <p className="text-xs text-muted-foreground">Expires: {endDate.toLocaleDateString()}</p>
+                            <p className="text-xs text-muted-foreground">{lt("Expires:")} {endDate.toLocaleDateString(lt.locale)}</p>
                           )}
                         </div>
                       </div>
@@ -337,7 +339,7 @@ export default function Lifestyle() {
               <EmptyState icon={TrendingUp} label="No active investments" cta="Browse investable assets" onCta={() => setActiveTab('store')} />
             ) : (
               <div className="space-y-4">
-                <SectionHeader title="Active Investments" count={investedPurchases.length} />
+                <SectionHeader title={lt("Active Investments")} count={investedPurchases.length} />
                 <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
                   {investedPurchases.map(purch => {
                     const item = items.find(i => i.id === purch.item_id);
@@ -353,10 +355,10 @@ export default function Lifestyle() {
                         <div className="relative h-36 overflow-hidden">
                           <img src={getAssetImage(item)} alt={item.name} className="w-full h-full object-cover" />
                           <div className="absolute inset-0 bg-gradient-to-t from-black/80 to-transparent" />
-                          <div className={cn('absolute top-2 left-2 text-[10px] font-bold uppercase tracking-widest px-2 py-1 rounded-full', tier.badge)}>{tier.label}</div>
+                          <div className={cn('absolute top-2 left-2 text-[10px] font-bold uppercase tracking-widest px-2 py-1 rounded-full', tier.badge)}>{lt(tier.label)}</div>
                           <div className={cn('absolute bottom-2 right-2 flex items-center gap-1.5 text-[10px] font-bold px-2 py-1.5 rounded-full', matured ? 'bg-emerald-500/90 text-black' : 'bg-amber-500/80 text-black')}>
                             <Clock className="w-3 h-3" />
-                            {daysLeft !== null ? (matured ? 'Ready!' : `${daysLeft}d left`) : 'Active'}
+                            {daysLeft !== null ? (matured ? lt("Ready!") : lt("{v0}d left", {v0: daysLeft})) : lt("Active")}
                           </div>
                         </div>
                         <div className="p-3 space-y-2">
@@ -365,28 +367,27 @@ export default function Lifestyle() {
                           <div className="text-xs space-y-1">
                             <div className="flex justify-between">
                               <span className="text-muted-foreground">{t("commonPages.lfPrincipal")}</span>
-                              <span className="font-medium">{formatSTC(principal)} STC</span>
+                              <span className="font-medium">{formatSTC(principal)} {lt("STC")}</span>
                             </div>
                             <div className="flex justify-between">
                               <span className="text-muted-foreground">{t("commonPages.lfReturn")}</span>
-                              <span className="font-medium text-emerald-400">+{formatSTC(returns)} STC</span>
+                              <span className="font-medium text-emerald-400">+{formatSTC(returns)} {lt("STC")}</span>
                             </div>
                             <div className="flex justify-between">
                               <span className="text-muted-foreground">{t("commonPages.lfTotalPayout")}</span>
-                              <span className="font-bold text-emerald-400">{formatSTC(principal + returns)} STC</span>
+                              <span className="font-bold text-emerald-400">{formatSTC(principal + returns)} {lt("STC")}</span>
                             </div>
                             {endDate && (
                               <div className="flex justify-between">
                                 <span className="text-muted-foreground">{t("commonPages.lfMatures")}</span>
-                                <span className="font-medium">{endDate.toLocaleDateString()}</span>
+                                <span className="font-medium">{endDate.toLocaleDateString(lt.locale)}</span>
                               </div>
                             )}
                           </div>
                           {matured && (
                             <Button size="sm" className="w-full mt-1 bg-emerald-500 text-black hover:bg-emerald-600 font-bold text-xs h-8 gap-1.5"
                               onClick={() => handleCollectReturn(purch)}>
-                              <ArrowUpRight className="w-3.5 h-3.5" /> Collect Return
-                            </Button>
+                              <ArrowUpRight className="w-3.5 h-3.5" /> {lt("Collect Return")} </Button>
                           )}
                         </div>
                       </div>
@@ -422,6 +423,7 @@ export default function Lifestyle() {
 }
 
 function StatPill({ icon, label, value, color }) {
+  const lt = useLeisureText();
   const colorMap = {
     emerald: 'bg-emerald-500/10 border-emerald-500/20',
     blue:    'bg-blue-500/10 border-blue-500/20',
@@ -432,13 +434,14 @@ function StatPill({ icon, label, value, color }) {
       {icon}
       <div>
         <p className="text-lg font-light leading-none">{value}</p>
-        <p className="text-[10px] text-muted-foreground uppercase tracking-wider">{label}</p>
+        <p className="text-[10px] text-muted-foreground uppercase tracking-wider">{lt(label)}</p>
       </div>
     </div>
   );
 }
 
 function CatPill({ active, onClick, label, emoji }) {
+  const lt = useLeisureText();
   return (
     <button type="button" aria-pressed={active} onClick={onClick} className={cn(
       'flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold border transition-all',
@@ -446,33 +449,36 @@ function CatPill({ active, onClick, label, emoji }) {
         ? 'bg-primary text-primary-foreground border-primary'
         : 'bg-secondary text-muted-foreground border-border hover:border-primary/30 hover:text-foreground'
     )}>
-      <span>{emoji}</span> {label}
+      <span>{emoji}</span> {lt(label)}
     </button>
   );
 }
 
 function SectionHeader({ title, count }) {
+  const lt = useLeisureText();
   return (
     <div className="flex items-center gap-3">
-      <h2 className="font-heading font-bold text-lg uppercase tracking-tight text-foreground">{title}</h2>
+      <h2 className="font-heading font-bold text-lg uppercase tracking-tight text-foreground">{lt(title)}</h2>
       <span className="text-xs px-2 py-0.5 rounded-full bg-primary/20 text-primary font-bold">{count}</span>
     </div>
   );
 }
 
 function EmptyState({ icon: Icon, label, cta, onCta }) {
+  const lt = useLeisureText();
   return (
     <div className="text-center py-16 space-y-3">
       <Icon className="w-10 h-10 mx-auto text-muted-foreground opacity-30" />
-      <p className="text-sm text-muted-foreground">{label}</p>
+      <p className="text-sm text-muted-foreground">{lt(label)}</p>
       {cta && onCta && (
-        <button onClick={onCta} className="text-xs text-primary hover:underline">{cta} →</button>
+        <button onClick={onCta} className="text-xs text-primary hover:underline">{lt(cta)} →</button>
       )}
     </div>
   );
 }
 
 function OwnedCard({ purch, item, img, tier, canCollect, sellPrice, onSell }) {
+  const lt = useLeisureText();
   const { t } = useTranslation();
   const purchasedDate = purch.created_date ? new Date(purch.created_date) : null;
   return (
@@ -480,14 +486,12 @@ function OwnedCard({ purch, item, img, tier, canCollect, sellPrice, onSell }) {
       <div className="relative h-36 overflow-hidden">
         <img src={img} alt={item.name} className="w-full h-full object-cover" />
         <div className="absolute inset-0 bg-gradient-to-t from-black/80 to-transparent" />
-        <div className={cn('absolute top-2 left-2 text-[10px] font-bold uppercase tracking-widest px-2 py-1 rounded-full', tier.badge)}>{tier.label}</div>
+        <div className={cn('absolute top-2 left-2 text-[10px] font-bold uppercase tracking-widest px-2 py-1 rounded-full', tier.badge)}>{lt(tier.label)}</div>
         <div className="absolute bottom-2 left-2 flex items-center gap-1.5 bg-emerald-500/90 text-black text-[10px] font-bold px-2 py-1.5 rounded-full">
-          <Check className="w-3 h-3" /> Owned
-        </div>
+          <Check className="w-3 h-3" /> {lt("Owned")} </div>
         {canCollect && (
           <div className="absolute bottom-2 right-2 flex items-center gap-1 bg-amber-400/90 text-black text-[10px] font-bold px-2 py-1 rounded-full">
-            +{formatSTC(item.passive_income_stc)}/{item.passive_income_interval_days}d
-          </div>
+            +{formatSTC(item.passive_income_stc)}/{item.passive_income_interval_days}{lt("d")} </div>
         )}
       </div>
       <div className="p-3 space-y-2">
@@ -496,25 +500,24 @@ function OwnedCard({ purch, item, img, tier, canCollect, sellPrice, onSell }) {
         <div className="text-xs space-y-1">
           <div className="flex justify-between">
             <span className="text-muted-foreground">{t("commonPages.lfPaid")}</span>
-            <span>{formatSTC(purch.price_paid_stc || item.price_stc || 0)} STC</span>
+            <span>{formatSTC(purch.price_paid_stc || item.price_stc || 0)} {lt("STC")}</span>
           </div>
           {purchasedDate && (
             <div className="flex justify-between">
               <span className="text-muted-foreground">{t("commonPages.lfAcquired")}</span>
-              <span>{purchasedDate.toLocaleDateString()}</span>
+              <span>{purchasedDate.toLocaleDateString(lt.locale)}</span>
             </div>
           )}
           {item.weekly_maintenance_stc > 0 && (
             <div className="flex justify-between">
               <span className="text-muted-foreground">{t("commonPages.lfUpkeep")}</span>
-              <span className="text-orange-400">{formatSTC(item.weekly_maintenance_stc)} STC</span>
+              <span className="text-orange-400">{formatSTC(item.weekly_maintenance_stc)} {lt("STC")}</span>
             </div>
           )}
         </div>
         {item.can_sell && sellPrice > 0 && (
           <Button size="sm" variant="outline" className="w-full text-xs h-8 border-rose-500/30 text-rose-400 hover:bg-rose-500/10 gap-1.5" onClick={onSell}>
-            <Tag className="w-3 h-3" /> Sell for {formatSTC(sellPrice)} STC
-          </Button>
+            <Tag className="w-3 h-3" /> {lt("Sell for")} {formatSTC(sellPrice)} {lt("STC")} </Button>
         )}
       </div>
     </div>
@@ -522,10 +525,11 @@ function OwnedCard({ purch, item, img, tier, canCollect, sellPrice, onSell }) {
 }
 
 function LocationLine({ purchase }) {
+  const lt = useLeisureText();
   if (!purchase?.location_city && !purchase?.location_country) return null;
   return (
     <p className="text-[11px] text-muted-foreground mt-0.5">
-      {purchase.location_emoji ? `${purchase.location_emoji} ` : ''}
+      {purchase.location_emoji ? lt("{v0} ", {v0: purchase.location_emoji}) : ''}
       {purchase.location_city}{purchase.location_city && purchase.location_country ? ', ' : ''}{purchase.location_country}
     </p>
   );

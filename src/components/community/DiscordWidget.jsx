@@ -1,3 +1,4 @@
+import { useLeisureText } from "@/hooks/useLeisureText";
 import { useEffect, useState } from "react";
 import { ExternalLink } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -24,6 +25,7 @@ async function checkWidgetAvailable(serverId) {
 }
 
 export default function DiscordWidget({ theme = "dark", className = "", compact = false }) {
+  const lt = useLeisureText();
   const src = discordWidgetSrc(theme);
   const minH = compact ? "min-h-[200px]" : "min-h-[320px]";
   const iframeH = compact ? 300 : 500;
@@ -51,7 +53,7 @@ export default function DiscordWidget({ theme = "dark", className = "", compact 
             <span className="w-2 h-2 rounded-sm bg-[#5865F2] animate-pulse" />
             <span className="w-2 h-2 rounded-sm bg-[#5865F2] animate-pulse [animation-delay:150ms]" />
           </div>
-          <span>Checking Discord server…</span>
+          <span>{lt("Checking Discord server…")}</span>
         </div>
       </div>
     );
@@ -62,17 +64,14 @@ export default function DiscordWidget({ theme = "dark", className = "", compact 
       <div className={cn("flex flex-col items-center justify-center bg-[#2f3136] p-6 text-center", minH, className)}>
         <DiscordMark className="w-12 h-12 text-[#5865F2] mb-4 opacity-80" />
         <p className="text-white font-semibold text-sm mb-2">
-          {status === "disabled" ? "Discord widget is turned off" : "Could not load server preview"}
+          {status === "disabled" ? lt("Discord widget is turned off") : lt("Could not load server preview")}
         </p>
         <p className="text-white/50 text-xs leading-relaxed max-w-xs mb-4">
           {status === "disabled" ? (
-            <>
-              In Discord: <strong className="text-white/70">Server Settings → Widget</strong> → turn on{" "}
-              <strong className="text-white/70">Enable Server Widget</strong>, then refresh this page.
-              Your invite link still works below.
-            </>
+            <> {lt("In Discord:")} <strong className="text-white/70">{lt("Server Settings → Widget")}</strong> {lt("→ turn on")}{" "}
+              <strong className="text-white/70">{lt("Enable Server Widget")}</strong>{lt(", then refresh this page. Your invite link still works below.")} </>
           ) : (
-            "Use the Join Discord button — the preview is optional."
+            lt("Use the Join Discord button — the preview is optional.")
           )}
         </p>
         {DISCORD_INVITE_URL && (
@@ -81,9 +80,7 @@ export default function DiscordWidget({ theme = "dark", className = "", compact 
             onClick={() => openDiscordInvite(DISCORD_INVITE_URL)}
             className="bg-[#5865F2] hover:bg-[#4752C4] text-white gap-2"
           >
-            <DiscordMark className="w-4 h-4" />
-            Join Discord
-            <ExternalLink className="w-3.5 h-3.5 opacity-80" />
+            <DiscordMark className="w-4 h-4" /> {lt("Join Discord")} <ExternalLink className="w-3.5 h-3.5 opacity-80" />
           </Button>
         )}
       </div>
@@ -93,7 +90,7 @@ export default function DiscordWidget({ theme = "dark", className = "", compact 
   return (
     <iframe
       src={src}
-      title="Discord Server"
+      title={lt("Discord Server")}
       className={className}
       width="100%"
       height={iframeH}

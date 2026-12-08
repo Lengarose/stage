@@ -112,9 +112,12 @@ const THEMES = [
   { id: "theme-custom", label: "Custom",    icon: Palette },
 ];
 
+// Keep hidden theme definitions for later and for removing old root classes.
+const SELECTABLE_THEMES = THEMES.filter((item) => !["theme-purple", "theme-custom"].includes(item.id));
+
 function readStoredTheme() {
   const saved = localStorage.getItem("stage-theme");
-  return THEMES.some((item) => item.id === saved) ? saved : "theme-dark";
+  return SELECTABLE_THEMES.some((item) => item.id === saved) ? saved : "theme-dark";
 }
 
 function getPlayerGroups(t, clubPath) {
@@ -1766,7 +1769,7 @@ function MobileThemeButton({ theme, setTheme }) {
           Theme
         </DropdownMenuLabel>
         <DropdownMenuRadioGroup value={theme} onValueChange={setTheme}>
-          {THEMES.map((t) => {
+          {SELECTABLE_THEMES.map((t) => {
             const ThemeIcon = t.icon;
             return (
               <DropdownMenuRadioItem
@@ -1897,7 +1900,7 @@ function AdminMobileTopBar({ pathname, theme, setTheme }) {
               background: "rgba(255,255,255,0.04)",
             }}
           >
-            {THEMES.map((t) => (
+            {SELECTABLE_THEMES.map((t) => (
               <option key={t.id} value={t.id} className="bg-[#080f1c] text-white normal-case">{t.label}</option>
             ))}
           </select>
@@ -2611,7 +2614,7 @@ export default function Layout() {
                 className="stage-nav-theme cursor-pointer bg-transparent outline-none max-w-[5rem] sm:max-w-none"
                 style={{ ...headingFont, fontWeight: 600, fontSize: 12, letterSpacing: "0.1em", textTransform: "uppercase", color: isWhiteTheme ? "rgba(15,23,42,0.75)" : "rgba(255,255,255,0.55)" }}
               >
-                {THEMES.map((t) => (
+                {SELECTABLE_THEMES.map((t) => (
                   <option key={t.id} value={t.id} className="bg-[#080f1c] text-white normal-case">{t.label}</option>
                 ))}
               </select>

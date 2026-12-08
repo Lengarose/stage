@@ -1,3 +1,4 @@
+import { useCompetitionText } from '@/hooks/useCompetitionText';
 import IdentityAvatar from "@/components/profile/IdentityAvatar";
 import { Link } from 'react-router-dom';
 import { cn } from "@/lib/utils";
@@ -18,6 +19,7 @@ function getZone(rank) {
 }
 
 export default function UCLStandings({ matches, registeredClubs, tournament }) {
+  const ct = useCompetitionText();
   const { t } = useTranslation();
   const { rows: sorted, issues } = calculateStandings(matches, { ...tournament, tournament_id: tournament?.id, participants: registeredClubs, phase: 'ucl_league' });
   // The existing draw engine defines 36 entrants, eight games each and 8/16 zones.
@@ -40,7 +42,7 @@ export default function UCLStandings({ matches, registeredClubs, tournament }) {
         </div>
       ) : (
         <div className="text-xs text-muted-foreground px-1">
-          {standard ? 'Qualification zones await all confirmed league-phase results and resolved qualifying ties.' : 'This roster does not match the supported 36-participant, eight-round UCL configuration. Qualification requires review.'}
+          {standard ? ct('Qualification zones await all confirmed league-phase results and resolved qualifying ties.') : ct('This roster does not match the supported 36-participant, eight-round UCL configuration. Qualification requires review.')}
         </div>
       )}
       <StandingsWarnings issues={issues} />
@@ -51,14 +53,14 @@ export default function UCLStandings({ matches, registeredClubs, tournament }) {
             <tr className="border-b border-white/10 bg-white/[0.035] text-xs text-muted-foreground uppercase tracking-wider">
               <th className="px-2 py-2 text-left w-7">#</th>
               <th className="px-2 py-2 text-left">{tournament?.participant_type === 'player' ? t('competitionFlow.player', 'Player') : t('competitionFlow.club', 'Club')}</th>
-              <th className="px-1.5 py-2 text-center">P</th>
+              <th className="px-1.5 py-2 text-center">{ct("P")}</th>
               <th className="px-1.5 py-2 text-center">W</th>
-              <th className="px-1.5 py-2 text-center">D</th>
-              <th className="px-1.5 py-2 text-center">L</th>
-              <th className="px-1.5 py-2 text-center">GF</th>
-              <th className="px-1.5 py-2 text-center">GA</th>
-              <th className="px-1.5 py-2 text-center">GD</th>
-              <th className="px-1.5 py-2 text-center font-bold text-foreground">Pts</th>
+              <th className="px-1.5 py-2 text-center">{ct("D")}</th>
+              <th className="px-1.5 py-2 text-center">{ct("L")}</th>
+              <th className="px-1.5 py-2 text-center">{ct("GF")}</th>
+              <th className="px-1.5 py-2 text-center">{ct("GA")}</th>
+              <th className="px-1.5 py-2 text-center">{ct("GD")}</th>
+              <th className="px-1.5 py-2 text-center font-bold text-foreground">{ct("Pts")}</th>
             </tr>
           </thead>
           <tbody>
@@ -106,9 +108,7 @@ export default function UCLStandings({ matches, registeredClubs, tournament }) {
             {sorted.length === 0 && (
               <tr>
                 <td colSpan={10} className="px-4 py-8 text-center text-muted-foreground text-sm">
-                  <Trophy className="w-8 h-8 mx-auto mb-2 opacity-30" />
-                  No registered participants yet.
-                </td>
+                  <Trophy className="w-8 h-8 mx-auto mb-2 opacity-30" />{ct("No registered participants yet.")} </td>
               </tr>
             )}
           </tbody>

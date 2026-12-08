@@ -1,3 +1,4 @@
+import { useGameDayText } from "@/hooks/useGameDayText";
 import { useEffect, useState } from "react";
 import { Image as ImageIcon, Loader2, AlertCircle, RotateCcw, Sparkles, Upload } from "lucide-react";
 import { Link } from "react-router-dom";
@@ -98,6 +99,7 @@ export default function GameDayTileBackgroundDialog({
   canCustomize,
   onPlayerChanged,
 }) {
+  const gt = useGameDayText();
   const [backgrounds, setBackgrounds] = useState([]);
   const [loading, setLoading] = useState(false);
   const [saving, setSaving] = useState(null);
@@ -200,8 +202,7 @@ export default function GameDayTileBackgroundDialog({
       <DialogContent className="max-h-[82vh] max-w-lg overflow-y-auto border-white/10 bg-[#111827] p-4 text-white sm:p-5">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2 font-heading text-xs font-black uppercase tracking-[0.18em] text-[#d8dee8]">
-            <ImageIcon className="h-3.5 w-3.5" /> {tileTitle || "GameDay"} background
-          </DialogTitle>
+            <ImageIcon className="h-3.5 w-3.5" /> {gt(tileTitle || "GameDay")}{" "}{gt("background")}</DialogTitle>
         </DialogHeader>
 
         {!canCustomize ? (
@@ -209,30 +210,29 @@ export default function GameDayTileBackgroundDialog({
             <div className="mb-3 flex items-start gap-3">
               <AlertCircle className="mt-0.5 h-5 w-5 shrink-0 text-red-300" />
               <div>
-                <p className="font-heading text-base font-black uppercase text-red-300">STAGE Plus required</p>
+                <p className="font-heading text-base font-black uppercase text-red-300">{gt("STAGE Plus required")}</p>
                 <p className="mt-1 text-sm text-white">
-                  {STAGE_PLUS_TILE_BACKGROUND_ERROR}
+                  {gt(STAGE_PLUS_TILE_BACKGROUND_ERROR)}
                 </p>
               </div>
             </div>
             <Link to="/store">
               <Button type="button" className="gap-2 bg-[#d8dee8] font-black text-[#111827] hover:bg-white">
-                <Sparkles className="h-4 w-4" /> View STAGE Plus
-              </Button>
+                <Sparkles className="h-4 w-4" />{" "}{gt("View STAGE Plus")}</Button>
             </Link>
           </div>
         ) : (
           <div className="space-y-3">
             {error ? (
               <div className="border border-red-300/30 bg-red-500/10 px-3 py-2 text-sm text-red-200">
-                {error}
+                {gt(error)}
               </div>
             ) : null}
 
             <div className="flex flex-wrap items-center justify-between gap-3 border border-white/10 bg-white/[0.04] p-2.5">
               <div>
-                <p className="font-heading text-xs font-black uppercase text-white">{tileTitle || "GameDay tile"}</p>
-                <p className="text-xs text-white/45">This background only changes this GameDay panel.</p>
+                <p className="font-heading text-xs font-black uppercase text-white">{gt(tileTitle || "GameDay tile")}</p>
+                <p className="text-xs text-white/45">{gt("This background only changes this GameDay panel.")}</p>
               </div>
               <Button
                 type="button"
@@ -242,12 +242,11 @@ export default function GameDayTileBackgroundDialog({
                 onClick={() => saveBackground({ type: "default" }, "default")}
                 className="h-8 gap-1.5 border-white/15 bg-black/20 text-xs text-white hover:bg-white/10"
               >
-                <RotateCcw className="h-3.5 w-3.5" /> Reset
-              </Button>
+                <RotateCcw className="h-3.5 w-3.5" />{" "}{gt("Reset")}</Button>
             </div>
 
             <div>
-              <p className="mb-2 text-[10px] font-black uppercase tracking-[0.18em] text-white/45">Official Stage+ designs</p>
+              <p className="mb-2 text-[10px] font-black uppercase tracking-[0.18em] text-white/45">{gt("Official Stage+ designs")}</p>
               {loading ? (
                 <div className="flex items-center justify-center border border-white/10 py-8">
                   <Loader2 className="h-5 w-5 animate-spin text-[#d8dee8]" />
@@ -280,14 +279,12 @@ export default function GameDayTileBackgroundDialog({
                   })}
                 </div>
               ) : (
-                <div className="border border-dashed border-white/10 py-8 text-center text-sm text-white/40">
-                  No official backgrounds are available yet.
-                </div>
+                <div className="border border-dashed border-white/10 py-8 text-center text-sm text-white/40">{gt("No official backgrounds are available yet.")}</div>
               )}
             </div>
 
             <div className="border border-white/10 bg-black/20 p-3">
-              <p className="mb-2 text-[10px] font-black uppercase tracking-[0.18em] text-white/45">Upload your own</p>
+              <p className="mb-2 text-[10px] font-black uppercase tracking-[0.18em] text-white/45">{gt("Upload your own")}</p>
               <div className="flex flex-col gap-3">
                 {preview ? (
                   <div className="grid gap-3 sm:grid-cols-[180px_1fr]">
@@ -306,14 +303,14 @@ export default function GameDayTileBackgroundDialog({
                       />
                       <div aria-hidden className="absolute inset-0 bg-gradient-to-br from-white/10 via-black/45 to-[#202632]/85" />
                       <div className="relative z-[1] flex h-full flex-col justify-between p-3">
-                        <p className="font-heading text-sm font-black uppercase text-white">{tileTitle || "GameDay"}</p>
-                        <p className="text-[9px] font-black uppercase tracking-[0.16em] text-white/55">Preview</p>
+                        <p className="font-heading text-sm font-black uppercase text-white">{gt(tileTitle || "GameDay")}</p>
+                        <p className="text-[9px] font-black uppercase tracking-[0.16em] text-white/55">{gt("Preview")}</p>
                       </div>
                     </div>
                     <div className="space-y-2">
-                      <BackgroundSlider label="Zoom" value={zoom} min={100} max={260} onChange={setZoom} />
-                      <BackgroundSlider label="Horizontal" value={x} min={0} max={100} onChange={setX} />
-                      <BackgroundSlider label="Vertical" value={y} min={0} max={100} onChange={setY} />
+                      <BackgroundSlider label={gt("Zoom")} value={zoom} min={100} max={260} onChange={setZoom} />
+                      <BackgroundSlider label={gt("Horizontal")} value={x} min={0} max={100} onChange={setX} />
+                      <BackgroundSlider label={gt("Vertical")} value={y} min={0} max={100} onChange={setY} />
                     </div>
                   </div>
                 ) : null}
@@ -321,7 +318,7 @@ export default function GameDayTileBackgroundDialog({
                 <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
                   <label className="flex min-h-10 flex-1 cursor-pointer items-center justify-center gap-2 border border-dashed border-[#d8dee8]/35 bg-[#d8dee8]/10 px-3 py-2 text-xs font-bold text-[#dbe4ef]">
                     <Upload className="h-4 w-4" />
-                    <span className="truncate">{file ? file.name : "Choose image"}</span>
+                    <span className="truncate">{file ? file.name : gt("Choose image")}</span>
                     <input
                       type="file"
                       accept="image/*"
@@ -336,9 +333,7 @@ export default function GameDayTileBackgroundDialog({
                     onClick={uploadCustomBackground}
                     className="h-10 gap-2 bg-[#d8dee8] font-black text-[#111827] hover:bg-white"
                   >
-                    {saving === "custom" ? <Loader2 className="h-4 w-4 animate-spin" /> : <Upload className="h-4 w-4" />}
-                    Save
-                  </Button>
+                    {saving === "custom" ? <Loader2 className="h-4 w-4 animate-spin" /> : <Upload className="h-4 w-4" />}{gt("Save")}</Button>
                 </div>
               </div>
             </div>

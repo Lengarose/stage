@@ -1,3 +1,4 @@
+import { useGameDayText } from "@/hooks/useGameDayText";
 import { useState } from "react";
 import { Calendar, XCircle } from "lucide-react";
 import { stageClient } from "@/api/stageClient";
@@ -14,6 +15,7 @@ import {
 } from "@/lib/matchFixtureLifecycle";
 
 export default function GameDayFixtureActions({ game, user, myPlayer, myClub, isMyMatch, onGameUpdate }) {
+  const gt = useGameDayText();
   const { t } = useTranslation();
   const [loading, setLoading] = useState(null);
   const [error, setError] = useState("");
@@ -133,7 +135,7 @@ export default function GameDayFixtureActions({ game, user, myPlayer, myClub, is
           </Button>
         ) : null}
       </div>
-      {error ? <p className="text-[11px] text-destructive">{error}</p> : null}
+      {error ? <p className="text-[11px] text-destructive">{gt(error)}</p> : null}
     </div>
   );
 }

@@ -1,3 +1,4 @@
+import { useGameDayText } from "@/hooks/useGameDayText";
 import { useState, useEffect, useRef } from "react";
 import { stageClient } from "@/api/stageClient";
 import { Radio, ExternalLink, Pencil, X, Plus, Maximize2 } from "lucide-react";
@@ -48,6 +49,7 @@ function isValidUrl(str) {
 }
 
 function StreamEntry({ label, url, isOwn, onEdit, onRemove, canManage }) {
+  const gt = useGameDayText();
   const platform = getStreamPlatform(url);
   return (
     <div className="flex items-center gap-2 bg-secondary/50 border border-border rounded-none px-3 py-2">
@@ -60,8 +62,7 @@ function StreamEntry({ label, url, isOwn, onEdit, onRemove, canManage }) {
         target="_blank"
         rel="noopener noreferrer"
         className="flex-1 min-w-0 flex items-center gap-1 text-xs font-semibold text-primary hover:underline truncate"
-      >
-        Watch on {platform?.name || "Stream"}
+      >{gt("Watch on")}{" "}{platform?.name || "Stream"}
         <ExternalLink className="w-3 h-3 shrink-0" />
       </a>
       {isOwn && canManage && (
@@ -70,7 +71,7 @@ function StreamEntry({ label, url, isOwn, onEdit, onRemove, canManage }) {
             type="button"
             onClick={onEdit}
             className="p-1 rounded hover:bg-secondary text-muted-foreground hover:text-foreground transition-colors"
-            title="Edit link"
+            title={gt("Edit link")}
           >
             <Pencil className="w-3 h-3" />
           </button>
@@ -78,7 +79,7 @@ function StreamEntry({ label, url, isOwn, onEdit, onRemove, canManage }) {
             type="button"
             onClick={onRemove}
             className="p-1 rounded hover:bg-destructive/20 text-muted-foreground hover:text-destructive transition-colors"
-            title="Remove link"
+            title={gt("Remove link")}
           >
             <X className="w-3 h-3" />
           </button>
@@ -89,6 +90,7 @@ function StreamEntry({ label, url, isOwn, onEdit, onRemove, canManage }) {
 }
 
 function StreamInputForm({ defaultValue, defaultHtml, onSave, onSaveHtml, onCancel, saving }) {
+  const gt = useGameDayText();
   const [mode, setMode] = useState(defaultHtml ? "html" : "url");
   const [url, setUrl] = useState(defaultValue || "");
   const [html, setHtml] = useState(defaultHtml || "");
@@ -115,16 +117,12 @@ function StreamInputForm({ defaultValue, defaultHtml, onSave, onSaveHtml, onCanc
             type="button"
           onClick={() => { setMode("url"); setError(""); }}
           className={cn("px-3 py-1 text-[10px] font-semibold rounded-none transition-colors", mode === "url" ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground")}
-        >
-          URL
-        </button>
+        >{gt("URL")}</button>
         <button
             type="button"
           onClick={() => { setMode("html"); setError(""); }}
           className={cn("px-3 py-1 text-[10px] font-semibold rounded-none transition-colors", mode === "html" ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground")}
-        >
-          Embed HTML
-        </button>
+        >{gt("Embed HTML")}</button>
       </div>
 
       {mode === "url" ? (
@@ -132,7 +130,7 @@ function StreamInputForm({ defaultValue, defaultHtml, onSave, onSaveHtml, onCanc
           type="url"
           value={url}
           onChange={e => { setUrl(e.target.value); setError(""); }}
-          placeholder="https://twitch.tv/yourname or YouTube/Kick link..."
+          placeholder={gt("https://twitch.tv/yourname or YouTube/Kick link...")}
           className="w-full px-3 py-2 rounded-none bg-secondary border border-border text-xs text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-primary"
           autoFocus
           onKeyDown={e => { if (e.key === "Escape") onCancel(); }}
@@ -141,7 +139,7 @@ function StreamInputForm({ defaultValue, defaultHtml, onSave, onSaveHtml, onCanc
         <textarea
           value={html}
           onChange={e => { setHtml(e.target.value); setError(""); }}
-          placeholder={'Paste your <iframe> embed code here...\ne.g. <iframe src="https://player.twitch.tv/?channel=xxx&parent=yourdomain" ...></iframe>'}
+          placeholder={gt('Paste your <iframe> embed code here...')+'\n<iframe src="https://player.twitch.tv/?channel=xxx&parent=yourdomain" ...></iframe>'}
           rows={4}
           className="w-full px-3 py-2 rounded-none bg-secondary border border-border text-xs text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-primary font-mono resize-none"
           autoFocus
@@ -149,16 +147,17 @@ function StreamInputForm({ defaultValue, defaultHtml, onSave, onSaveHtml, onCanc
         />
       )}
 
-      {error && <p className="text-[10px] text-destructive">{error}</p>}
+      {error && <p className="text-[10px] text-destructive">{gt(error)}</p>}
       <div className="flex gap-2">
-        <Button type="button" disabled={saving} size="sm" onClick={handleSave} className="text-xs h-7 px-3">{saving?"Saving…":"Save stream"}</Button>
-        <Button type="button" disabled={saving} size="sm" variant="ghost" onClick={onCancel} className="text-xs h-7 px-3">Cancel</Button>
+        <Button type="button" disabled={saving} size="sm" onClick={handleSave} className="text-xs h-7 px-3">{saving?gt("Saving…"):gt("Save stream")}</Button>
+        <Button type="button" disabled={saving} size="sm" variant="ghost" onClick={onCancel} className="text-xs h-7 px-3">{gt("Cancel")}</Button>
       </div>
     </div>
   );
 }
 
 export default function StreamLinkSection({ game, isMyMatch, amIHomeTeam, isCompleted, onGameUpdate, myPlayer }) {
+  const gt = useGameDayText();
   const [editing, setEditing] = useState(false);
   const [saving, setSaving] = useState(false);
   const [saveError,setSaveError]=useState("");
@@ -223,9 +222,7 @@ export default function StreamLinkSection({ game, isMyMatch, amIHomeTeam, isComp
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
           <Radio className="w-3.5 h-3.5 text-primary" />
-          <span className="text-[10px] uppercase tracking-widest text-muted-foreground font-semibold">
-            Live Stream
-          </span>
+          <span className="text-[10px] uppercase tracking-widest text-muted-foreground font-semibold">{gt("Live Stream")}</span>
         </div>
         {canManage && !editing && (
           <button
@@ -233,14 +230,14 @@ export default function StreamLinkSection({ game, isMyMatch, amIHomeTeam, isComp
             onClick={() => setEditing(true)}
             className="flex items-center gap-1 text-[10px] text-primary hover:text-primary/80 font-semibold transition-colors"
           >
-            <Plus className="w-3 h-3" /> {hasAnyStream ? "Edit" : "Add Stream Link"}
+            <Plus className="w-3 h-3" /> {hasAnyStream ? gt("Edit") : gt("Add Stream Link")}
           </button>
         )}
       </div>
 
-      <p className="text-xs text-muted-foreground">Match stream links also appear in <a className="text-cyan-200 hover:text-white" href={`/the-stands?match=${game.id}`}>The Stands ↗</a>, where spectators can watch without entering GameDay.</p>
+      <p className="text-xs text-muted-foreground">{gt("Match stream links also appear in")}{" "}<a className="text-cyan-200 hover:text-white" href={`/the-stands?match=${game.id}`}>The Stands ↗</a>{gt(", where spectators can watch without entering GameDay.")}</p>
 
-      {saveError&&<p role="alert" className="text-sm text-red-300">{saveError}</p>}
+      {saveError&&<p role="alert" className="text-sm text-red-300">{gt(saveError)}</p>}
       {/* Input form */}
       {editing && (
         <StreamInputForm
@@ -256,9 +253,7 @@ export default function StreamLinkSection({ game, isMyMatch, amIHomeTeam, isComp
 
       {saving && !editing && (
         <div className="flex items-center gap-2 text-xs text-muted-foreground">
-          <div className="w-3.5 h-3.5 border-2 border-muted-foreground/30 border-t-primary rounded-full animate-spin" />
-          Saving...
-        </div>
+          <div className="w-3.5 h-3.5 border-2 border-muted-foreground/30 border-t-primary rounded-full animate-spin" />{gt("Saving...")}</div>
       )}
 
       {/* Stream links */}
@@ -266,7 +261,7 @@ export default function StreamLinkSection({ game, isMyMatch, amIHomeTeam, isComp
         <div className="space-y-2">
           {homeStream && (
             <StreamEntry
-              label="Home"
+              label={gt("Home")}
               url={homeStream}
               isOwn={isMyHomeStream}
               canManage={canManage}
@@ -276,7 +271,7 @@ export default function StreamLinkSection({ game, isMyMatch, amIHomeTeam, isComp
           )}
           {awayStream && (
             <StreamEntry
-              label="Away"
+              label={gt("Away")}
               url={awayStream}
               isOwn={!isMyHomeStream}
               canManage={canManage}
@@ -285,10 +280,10 @@ export default function StreamLinkSection({ game, isMyMatch, amIHomeTeam, isComp
             />
           )}
           {!hasAnyStream && !canManage && (
-            <p className="text-xs text-muted-foreground">No stream links added yet.</p>
+            <p className="text-xs text-muted-foreground">{gt("No stream links added yet.")}</p>
           )}
           {!hasAnyStream && canManage && !editing && (
-            <p className="text-xs text-muted-foreground">No stream links yet. Add yours above!</p>
+            <p className="text-xs text-muted-foreground">{gt("No stream links yet. Add yours above!")}</p>
           )}
         </div>
       )}
@@ -326,8 +321,7 @@ export default function StreamLinkSection({ game, isMyMatch, amIHomeTeam, isComp
               onClick={removeEmbedHtml}
               className="flex items-center gap-1 text-[10px] text-destructive hover:text-destructive/80 font-semibold transition-colors"
             >
-              <X className="w-3 h-3" /> Remove embed
-            </button>
+              <X className="w-3 h-3" />{" "}{gt("Remove embed")}</button>
           )}
         </div>
       )}

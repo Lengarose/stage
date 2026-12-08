@@ -1,3 +1,4 @@
+import { useScheduleText } from "@/hooks/useScheduleText";
 import "@/components/schedule/scheduleTypography.css";
 import "@/components/schedule/scheduleDarkRed.css";
 import {useSearchParams} from "react-router-dom";
@@ -15,7 +16,8 @@ import { useTranslation } from "@/hooks/useTranslation";
 import { scheduleResult as getResult } from '@/lib/scheduleResult';
 
 export default function Schedule({ tournamentId: scopedTournamentId } = {}) {
-  const { t } = useTranslation();
+  const { t, language } = useTranslation();
+  const st = useScheduleText();
   const [params] = useSearchParams();
   const [myPlayer, setMyPlayer] = useState(null);
   const [myClub, setMyClub] = useState(null);
@@ -33,7 +35,7 @@ export default function Schedule({ tournamentId: scopedTournamentId } = {}) {
 
   useEffect(() => {
     if (view === 'fixtures') load();
-  }, [view, scopedTournamentId]);
+  }, [view, scopedTournamentId, language]);
 
   useEffect(() => {
     let reloadTimer = null;
@@ -49,7 +51,7 @@ export default function Schedule({ tournamentId: scopedTournamentId } = {}) {
       if (reloadTimer) window.clearTimeout(reloadTimer);
       offSocketListeners(CHANNELS.MATCH, onMatchUpdate);
     };
-  }, [view, scopedTournamentId]);
+  }, [view, scopedTournamentId, language]);
 
   async function load() {
     setLoading(true);
@@ -180,8 +182,8 @@ export default function Schedule({ tournamentId: scopedTournamentId } = {}) {
         competition,
         competitionSlug: cup ? 'regional_cup' : resolveCompetitionSlug(m, tournament, competition),
         competitionHref: cup ? `/leagues?view=cups&edition=${encodeURIComponent(cup.id)}` : null,
-        homeName: m.home_club_name || m.home_player_name || "TBD",
-        awayName: m.away_club_name || m.away_player_name || "TBD",
+        homeName: m.home_club_name || m.home_player_name || t("matchFlow.tbd"),
+        awayName: m.away_club_name || m.away_player_name || t("matchFlow.tbd"),
         status: m.status,
         matchData: m,
         tournament,
@@ -215,14 +217,14 @@ export default function Schedule({ tournamentId: scopedTournamentId } = {}) {
         type: "match",
         source: "gost",
         date: f.confirmed_date || f.scheduled_date || f.window_start || f.home_proposed_date || f.away_proposed_date || null,
-        opposition: isHome ? (f.away_club_name || "TBD") : (f.home_club_name || "TBD"),
-        venue: isHome ? "Home" : "Away",
+        opposition: isHome ? (f.away_club_name || t("matchFlow.tbd")) : (f.home_club_name || t("matchFlow.tbd")),
+        venue: isHome ? t("matchFlow.home") : t("matchFlow.away"),
         venueKey: isHome ? "home" : "away",
         result,
         competition: competitionName,
         competitionSlug: slug || resolveCompetitionSlug(f, null, competitionName),
-        homeName: f.home_club_name || "TBD",
-        awayName: f.away_club_name || "TBD",
+        homeName: f.home_club_name || t("matchFlow.tbd"),
+        awayName: f.away_club_name || t("matchFlow.tbd"),
         homeScore: f.home_score,
         awayScore: f.away_score,
         matchday: f.matchday,
@@ -251,14 +253,14 @@ export default function Schedule({ tournamentId: scopedTournamentId } = {}) {
         type: "match",
         source: "regional",
         date: f.confirmed_date || f.scheduled_date || f.window_start || null,
-        opposition: isHome ? (f.away_club_name || "TBD") : (f.home_club_name || "TBD"),
-        venue: isHome ? "Home" : "Away",
+        opposition: isHome ? (f.away_club_name || t("matchFlow.tbd")) : (f.home_club_name || t("matchFlow.tbd")),
+        venue: isHome ? t("matchFlow.home") : t("matchFlow.away"),
         venueKey: isHome ? "home" : "away",
         result,
-        competition: f.league_name || f.competition_name || "Regional League",
+        competition: f.league_name || f.competition_name || st("Regional League"),
         competitionSlug: null,
-        homeName: f.home_club_name || "TBD",
-        awayName: f.away_club_name || "TBD",
+        homeName: f.home_club_name || t("matchFlow.tbd"),
+        awayName: f.away_club_name || t("matchFlow.tbd"),
         homeScore: f.home_score,
         awayScore: f.away_score,
         matchday: f.matchday,
@@ -373,6 +375,7 @@ export default function Schedule({ tournamentId: scopedTournamentId } = {}) {
     });
 
     setEvents(all);
+    setSelectedEvent(previous => previous ? all.find(event => event.id === previous.id) || null : null);
     setLoading(false);
   }
 
@@ -384,7 +387,7 @@ export default function Schedule({ tournamentId: scopedTournamentId } = {}) {
             <h1 className="font-heading text-4xl font-black uppercase tracking-normal text-foreground sm:text-5xl">{t("matchFlow.scheduleTitle")}</h1>
             <p className="mt-2 text-xs text-muted-foreground">{scopedTournamentId ? t("matchFlow.scheduleSubtitleTournament") : t("matchFlow.scheduleSubtitleAll")}</p>
           </div>
-          <div className="flex flex-wrap items-center gap-5" aria-label="Schedule view">
+          <div className="flex flex-wrap items-center gap-5" aria-label={st("Schedule view")}>
             {[{ key: "fixtures", Icon: List, label: t("matchFlow.fixtures") }, { key: "calendar", Icon: CalendarDays, label: t("matchFlow.calendar") }].map(({key, Icon, label}) => (
               <button type="button" key={key} onClick={() => setView(key)} aria-pressed={view === key}
                 className={cn("flex min-h-11 items-center gap-2 rounded-none border border-transparent bg-transparent px-2 text-sm font-semibold uppercase tracking-wider transition-all hover:text-foreground focus-visible:ring-2 focus-visible:ring-primary", view === key ? "text-foreground [text-shadow:0_0_16px_rgba(110,200,255,0.7)]" : "text-muted-foreground")}
